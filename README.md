@@ -138,6 +138,15 @@ flowchart LR
     B --> D[("MySQL")]
 ```
 
+Aplicación MVC con **Java 21** y **Spring Boot 4.0**, con persistencia en **MySQL**.
+
+| Módulo | Responsable | Tipo | Transacción cabecera → detalle |
+|---|---|:---:|---|
+| `{{modulo_1}}` | {{RESPONSABLE_1}} | Transaccional | `{{Cabecera_1}}` → `{{Detalle_1}}` |
+| `{{modulo_2}}` | {{RESPONSABLE_2}} | Transaccional | `{{Cabecera_2}}` → `{{Detalle_2}}` |
+| `{{modulo_3}}` | {{RESPONSABLE_3}} | Transaccional | `{{Cabecera_3}}` → `{{Detalle_3}}` |
+| `{{modulo_maestro}}` | Común | Maestro | `{{Entidad_A}}`, `{{Entidad_B}}` |
+
 <details open>
 <summary><b>Estructura del proyecto</b></summary>
 <br />
