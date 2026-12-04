@@ -35,7 +35,7 @@
   <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21" />
   <img src="https://img.shields.io/badge/Spring_Boot-4.0-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 4.0" />
   <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/Arquitectura-MVC_%2B_ORM-1F2937?style=flat-square" alt="Arquitectura MVC + ORM" />
+  <img src="https://img.shields.io/badge/Arquitectura-MVC_%2B_DAO-1F2937?style=flat-square" alt="Arquitectura MVC + DAO" />
   <a href="https://github.com/upeu271/271ciclo3-corp-bomstart/actions/workflows/deploy.yml"><img src="https://github.com/upeu271/271ciclo3-corp-bomstart/actions/workflows/deploy.yml/badge.svg" alt="Publicación del sitio" /></a>
 </p>
 
@@ -137,7 +137,7 @@ flowchart LR
     N["Navegador"] -->|HTTP| C["Controlador"]
     C --> V["Vista"]
     C --> S["Servicio"]
-    S --> R["Repositorio (ORM)"]
+    S --> R["DAO (JDBC)"]
     R --> D[("MySQL")]
 ```
 
@@ -148,8 +148,8 @@ Monolito clásico en capas (MVC) con **Java 21** y **Spring Boot 4.0**, con pers
 | Controlador | `controller` | Recibe las peticiones y elige la vista |
 | Vista | `templates` | Páginas que ve el usuario |
 | Servicio | `service` | Reglas de negocio |
-| Repositorio | `repository` | Acceso a datos con ORM |
-| Entidad | `entity` | Clases que representan las tablas |
+| DAO | `dao` | Acceso a datos con JDBC y SQL |
+| Modelo | `model` | Clases del dominio |
 
 | Funcionalidad | Responsable | Tipo | Transacción cabecera → detalle |
 |---|---|:---:|---|
@@ -187,7 +187,7 @@ Monolito clásico en capas (MVC) con **Java 21** y **Spring Boot 4.0**, con pers
 | Capa | Tecnología |
 |---|---|
 | Frontend | HTML, CSS, JavaScript, Tailwind CSS |
-| Backend | Java 21, Spring Boot 4.0: MVC, ORM, CRUD y autenticación básica |
+| Backend | Java 21, Spring Boot 4.0: MVC, DAO con JDBC, CRUD, cabecera–detalle, reportes y control de acceso |
 | Base de datos | MySQL |
 
 </details>
