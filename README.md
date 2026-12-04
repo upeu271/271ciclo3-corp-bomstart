@@ -80,6 +80,7 @@
     <td align="center" valign="top" width="33%">
       <h3>REQ</h3>
       <b>Ingeniería de Requerimientos</b><br />
+      <sub>Docente: {{DOCENTE_REQ}}</sub><br />
       <sub><i>Define el problema</i></sub>
       <p>Especificación de Requerimientos de Software (SRS) documentada</p>
       <a href="req/">Código</a> &nbsp;·&nbsp; <a href="docs/req/index.md">Documentación</a>
@@ -87,6 +88,7 @@
     <td align="center" valign="top" width="33%">
       <h3>BD1</h3>
       <b>Base de Datos I</b><br />
+      <sub>Docente: {{DOCENTE_BD1}}</sub><br />
       <sub><i>Modela los datos</i></sub>
       <p>Base de datos relacional implementada y validada</p>
       <a href="bd1/">Código</a> &nbsp;·&nbsp; <a href="docs/bd1/index.md">Documentación</a>
@@ -94,6 +96,7 @@
     <td align="center" valign="top" width="33%">
       <h3>LP1</h3>
       <b>Lenguaje de Programación I</b><br />
+      <sub>Docente: {{DOCENTE_LP1}}</sub><br />
       <sub><i>Construye la aplicación</i></sub>
       <p>Sistema Web MVC Empresarial</p>
       <a href="lp1/">Código</a> &nbsp;·&nbsp; <a href="docs/lp1/index.md">Documentación</a>
@@ -271,6 +274,8 @@ cd {{CARPETA_FRONTEND}}
 
 ## Equipo
 
+### Equipo de desarrollo
+
 <!-- Reemplaza "ghost" por el usuario de GitHub de cada integrante (foto y enlace). -->
 
 <div align="center">
@@ -300,6 +305,17 @@ cd {{CARPETA_FRONTEND}}
   </tr>
 </table>
 </div>
+
+### Product Owner, patrocinador y stakeholders
+
+| Rol | Nombre | Organización o cargo | Participación |
+|---|---|---|---|
+| **Product Owner** | {{PRODUCT_OWNER}} | {{ORGANIZACION}} | Prioriza las funciones y acepta los entregables |
+| **Patrocinador** | {{PATROCINADOR}} | {{ORGANIZACION}} | Respalda el proyecto y aporta recursos |
+| **Stakeholder: usuario final** | {{USUARIO_FINAL}} | {{ORGANIZACION}} | Usa el sistema y valida que resuelva su necesidad |
+| **Stakeholder: {{OTRO_ROL}}** | {{OTRO_STAKEHOLDER}} | {{ORGANIZACION}} | {{SU_INTERES}} |
+
+<sub>Publica nombres de personas externas solo con su autorización.</sub>
 
 ---
 
