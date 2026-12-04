@@ -42,7 +42,7 @@
 <p align="center">
   <a href="#descripción-general">Descripción</a> &nbsp;·&nbsp;
   <a href="#cursos-integrados">Cursos</a> &nbsp;·&nbsp;
-  <a href="#módulos-principales">Módulos</a> &nbsp;·&nbsp;
+  <a href="#funcionalidades-principales">Funcionalidades</a> &nbsp;·&nbsp;
   <a href="#roles-y-permisos">Roles</a> &nbsp;·&nbsp;
   <a href="#arquitectura">Arquitectura</a> &nbsp;·&nbsp;
   <a href="#instalación">Instalación</a> &nbsp;·&nbsp;
@@ -106,13 +106,13 @@
 
 ---
 
-## Módulos principales
+## Funcionalidades principales
 
-| # | Módulo | Qué hace | Estado |
+| # | Funcionalidad | Qué hace | Estado |
 |:---:|---|---|:---:|
-| 1 | **{{MODULO_1}}** | {{FUNCION_1}} | ⬜ |
-| 2 | **{{MODULO_2}}** | {{FUNCION_2}} | ⬜ |
-| 3 | **{{MODULO_3}}** | {{FUNCION_3}} | ⬜ |
+| 1 | **{{FUNCIONALIDAD_1}}** | {{FUNCION_1}} | ⬜ |
+| 2 | **{{FUNCIONALIDAD_2}}** | {{FUNCION_2}} | ⬜ |
+| 3 | **{{FUNCIONALIDAD_3}}** | {{FUNCION_3}} | ⬜ |
 | 4 | **Seguridad** | Inicio de sesión, roles y permisos | ⬜ |
 
 <sub>⬜ Pendiente &nbsp;·&nbsp; 🟨 En desarrollo &nbsp;·&nbsp; ✅ Terminado</sub>
@@ -134,18 +134,29 @@
 
 ```mermaid
 flowchart LR
-    F["Navegador (web)"] -->|HTTP| B["Aplicación server-side (MVC + ORM)"]
-    B --> D[("MySQL")]
+    N["Navegador"] -->|HTTP| C["Controlador"]
+    C --> V["Vista"]
+    C --> S["Servicio"]
+    S --> R["Repositorio (ORM)"]
+    R --> D[("MySQL")]
 ```
 
-Aplicación MVC con **Java 21** y **Spring Boot 4.0**, con persistencia en **MySQL**.
+Monolito clásico en capas (MVC) con **Java 21** y **Spring Boot 4.0**, con persistencia en **MySQL**: una sola aplicación y un solo despliegue.
 
-| Módulo | Responsable | Tipo | Transacción cabecera → detalle |
+| Capa | Paquete | Responsabilidad |
+|---|---|---|
+| Controlador | `controller` | Recibe las peticiones y elige la vista |
+| Vista | `templates` | Páginas que ve el usuario |
+| Servicio | `service` | Reglas de negocio |
+| Repositorio | `repository` | Acceso a datos con ORM |
+| Entidad | `entity` | Clases que representan las tablas |
+
+| Funcionalidad | Responsable | Tipo | Transacción cabecera → detalle |
 |---|---|:---:|---|
-| `{{modulo_1}}` | {{RESPONSABLE_1}} | Transaccional | `{{Cabecera_1}}` → `{{Detalle_1}}` |
-| `{{modulo_2}}` | {{RESPONSABLE_2}} | Transaccional | `{{Cabecera_2}}` → `{{Detalle_2}}` |
-| `{{modulo_3}}` | {{RESPONSABLE_3}} | Transaccional | `{{Cabecera_3}}` → `{{Detalle_3}}` |
-| `{{modulo_maestro}}` | Común | Maestro | `{{Entidad_A}}`, `{{Entidad_B}}` |
+| {{FUNCIONALIDAD_1}} | {{RESPONSABLE_1}} | Transaccional | `{{Cabecera_1}}` → `{{Detalle_1}}` |
+| {{FUNCIONALIDAD_2}} | {{RESPONSABLE_2}} | Transaccional | `{{Cabecera_2}}` → `{{Detalle_2}}` |
+| {{FUNCIONALIDAD_3}} | {{RESPONSABLE_3}} | Transaccional | `{{Cabecera_3}}` → `{{Detalle_3}}` |
+| Tablas maestras | Común | Maestro | `{{Entidad_A}}`, `{{Entidad_B}}` |
 
 <details open>
 <summary><b>Estructura del proyecto</b></summary>
