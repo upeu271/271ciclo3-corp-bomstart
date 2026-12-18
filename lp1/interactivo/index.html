@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratorios interactivos · LP1 BomStart</title>
+  <meta name="description" content="Explicaciones animadas y laboratorios en vivo de Lenguaje de Programación I: arquitectura web, HTML, CSS, JavaScript y formularios.">
+  <link rel="stylesheet" href="assets/lp1.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="index.html">LP1 · <span>BomStart</span></a>
+      <a class="boton chico" href="../">📘 Curso</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Lenguaje de Programación I · Ciclo 3</span>
+      <h1>Laboratorios interactivos</h1>
+      <p>Cada sesión tiene un diagrama animado que puedes recorrer paso a paso, laboratorios donde cambias valores y ves el efecto al instante, un editor de código en vivo y un mini-quiz. Tu avance se guarda en este navegador.</p>
+      <div class="acciones"><a class="boton primario" href="s01/index.html">Empezar por S1</a></div>
+    </div>
+
+    <section aria-labelledby="t-u1">
+      <h2 id="t-u1">Unidad I · Fundamentos del desarrollo web</h2>
+      <p class="bajada">Todo con HTML, CSS y JavaScript nativos. Evaluación: Quizizz y examen práctico (mockup → landing page en 2 h 30 min).</p>
+      <div class="sesiones-grid" id="sesiones"></div>
+    </section>
+
+    <section aria-labelledby="t-u2">
+      <h2 id="t-u2">Unidad II · Desarrollo de aplicaciones web MVC</h2>
+      <p class="bajada">Spring Boot + Thymeleaf + Bootstrap, DAO con JDBC y ORM; al final, otros frameworks MVC a elección del docente. Evaluación: CRUD de una tabla asignada en 3 horas.</p>
+      <div class="sesiones-grid" id="sesiones-u2"></div>
+    </section>
+
+    <section aria-labelledby="t-u3">
+      <h2 id="t-u3">Unidad III · Proyecto integrador web MVC</h2>
+      <p class="bajada">Autenticación, autorización y sesiones con Spring Security, integración, pruebas automáticas e incidencias. Evaluación: teórico-práctica y sustentación del Sistema Web MVC Empresarial.</p>
+      <div class="sesiones-grid" id="sesiones-u3"></div>
+    </section>
+
+    <p class="nota">¿Usas la página sin internet? Funciona igual: abre este archivo con doble clic. Todo es HTML, CSS y JavaScript nativos: nada se descarga de internet.</p>
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="assets/lp1.js"></script>
+  <script>
+  (function () {
+    var tema = LP1.almacen.leer('tema', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+    document.documentElement.setAttribute('data-tema', tema);
+    var b = document.querySelector('[data-accion="tema"]');
+    function pintar() { var o = document.documentElement.getAttribute('data-tema') === 'oscuro'; b.textContent = o ? '☀️ Claro' : '🌙 Oscuro'; b.setAttribute('aria-pressed', String(o)); }
+    b.addEventListener('click', function () { var n = document.documentElement.getAttribute('data-tema') === 'oscuro' ? 'claro' : 'oscuro'; document.documentElement.setAttribute('data-tema', n); LP1.almacen.guardar('tema', n); pintar(); });
+    pintar();
+    var RES = {
+      1: 'Viaje animado de una petición, disector de URL, servidor HTTP simulado y de objeto Java a JSON.',
+      2: 'Del mockup a la landing, mobile first con media queries, taller de filtros, transformaciones y animaciones, pseudoclases en vivo.',
+      3: 'Árbol DOM animado, generación de vistas, propagación de eventos y validación en vivo.',
+      4: 'Ciclo de vida de un envío, inspector de FormData, estados de carga y error, resúmenes con reduce.',
+      5: 'Simulador del examen de 2 h 30 min con lista de verificación, autoevaluación con la rúbrica y simulacro estilo Quizizz.',
+      6: 'Mapa de frameworks, nativo frente a Bootstrap, viaje por Spring MVC con DAO JDBC o JPA, Initializr y simulador de Thymeleaf.',
+      7: 'Simulador del CRUD por capas con JDBC o JPA, F5 con y sin PRG, data binding de th:field y GET frente a POST.',
+      8: 'Cuatro filtros de validación, anotaciones de Bean Validation, quién atiende cada error y viaje de un 404 por @ControllerAdvice.',
+      9: 'De claves foráneas a objetos, alias del JOIN, del combo al objeto y simulador de reglas de asociación.',
+      10: 'Venta en una transacción con y sin rollback, carrera de dos vendedores por el stock, índices del formulario compuesto y GROUP BY paso a paso.',
+      11: 'Una petición en cualquier framework MVC, comparador de cinco frameworks, reto de capas y stacks.',
+      12: 'Sorteo del caso del banco de tablas, cronómetro de 3 horas, lista de verificación, autoevaluación y preguntas de sustentación.',
+      13: 'Recorrido de un inicio de sesión, simulador de reglas por rol, orden y CSRF, y hash con sal.',
+      14: 'Ataques como vendedor antes y después, severidad de incidencias y ejecución de las pruebas automáticas.',
+      15: 'Simulacro teórico-práctico de S13-S14, ensayo cronometrado de la sustentación y autoevaluación con la rúbrica.',
+      16: 'El camino del curso, retos sorteados de la evaluación final y armado de la reflexión final.'
+    };
+    LP1.SESIONES.forEach(function (s) {
+      var cont = document.getElementById(s.n <= 5 ? 'sesiones' : (s.n <= 12 ? 'sesiones-u2' : 'sesiones-u3'));
+      var pct = LP1.progreso.porcentaje(s.n);
+      var a = LP1.el('a', { class: 'sesion-card', href: 's' + LP1.nn(s.n) + '/index.html' });
+      a.innerHTML = '<div class="tarjeta"><small>Sesión ' + s.n + '</small><h3 style="margin:.2rem 0 .4rem">' + s.titulo + '</h3><p class="pista" style="margin:0">' + RES[s.n] + '</p><div class="barra-progreso" aria-label="Avance ' + pct + ' %"><span style="width:' + pct + '%"></span></div><small>' + pct + ' % completado</small></div>';
+      cont.append(a);
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5355 @@
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Proyecto integrador del ciclo 3 con REQ + BD1 + LP1.">
+      
+      
+      
+        <link rel="canonical" href="https://upeu271.github.io/271ciclo3-corp-bomstart/lp1/sesiones/S06_Frameworks_Bootstrap_Spring_Boot/">
+      
+      
+        <link rel="prev" href="../S05_Evaluacion_Unidad_1/">
+      
+      
+        <link rel="next" href="../S07_CRUD_DAO_Spring_Boot/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+  
+    <title>BOM START - S6 - Frameworks, Bootstrap y Spring Boot MVC</title>
+  
+
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#s6-frameworks-bootstrap-y-arquitectura-web-mvc-con-spring-boot" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../../.." title="BOM START" class="md-header__button md-logo" aria-label="BOM START" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BOM START
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              S6 - Frameworks, Bootstrap y Spring Boot MVC
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/upeu271/271ciclo3-corp-bomstart" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../proyecto-integrador/" class="md-tabs__link">
+          
+  
+  
+  Guía del Proyecto Integrador
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../req/" class="md-tabs__link">
+          
+  
+  
+  REQ
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../bd1/" class="md-tabs__link">
+          
+  
+  
+  BD1
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  LP1
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="BOM START" class="md-nav__button md-logo" aria-label="BOM START" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    BOM START
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/upeu271/271ciclo3-corp-bomstart" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guía del Proyecto Integrador
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guía del Proyecto Integrador
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alineamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/brief/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brief técnico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. {{NOMBRE_CORTE_1}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    1. {{NOMBRE_CORTE_1}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Producto integrado U1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u1/req-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REQ Producto U1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u1/req-matriz-competencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REQ Matriz de competencias U1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u1/bd1-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BD1 Producto U1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u1/bd1-matriz-competencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BD1 Matriz de competencias U1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u1/lp1-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LP1 Producto U1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u1/lp1-matriz-competencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LP1 Matriz de competencias U1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. {{NOMBRE_CORTE_2}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. {{NOMBRE_CORTE_2}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Producto integrado U2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u2/req-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REQ Producto U2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u2/bd1-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BD1 Producto U2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u2/lp1-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LP1 Producto U2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. {{NOMBRE_CORTE_3}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. {{NOMBRE_CORTE_3}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Producto integrado U3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u3/req-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REQ Producto U3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u3/bd1-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BD1 Producto U3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u3/lp1-producto/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LP1 Producto U3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u3/checklist-final/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checklist final
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../proyecto-integrador/u3/guia-sustentacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guía de sustentación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REQ
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    REQ
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silabos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Silabos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/silabo_req_2026_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silabo 2026-2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I. {{NOMBRE_UNIDAD_1}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    I. {{NOMBRE_UNIDAD_1}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S01_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S1 - {{TEMA_S1}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S02_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 - {{TEMA_S2}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S03_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 - {{TEMA_S3}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S04_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S4 - {{TEMA_S4}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S05_Evaluacion_Unidad_1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S5 - Evaluación de la Unidad I
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    II. {{NOMBRE_UNIDAD_2}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    II. {{NOMBRE_UNIDAD_2}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S06_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 - {{TEMA_S6}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S07_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S7 - {{TEMA_S7}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S08_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S8 - {{TEMA_S8}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S09_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S9 - {{TEMA_S9}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S10_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S10 - {{TEMA_S10}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S11_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S11 - {{TEMA_S11}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S12_Evaluacion_Unidad_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S12 - Evaluación de la Unidad II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    III. {{NOMBRE_UNIDAD_3}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    III. {{NOMBRE_UNIDAD_3}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S13_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S13 - {{TEMA_S13}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S14_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S14 - {{TEMA_S14}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S15_Evaluacion_Unidad_3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S15 - Evaluación de la Unidad III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../req/sesiones/S16_Continuacion_Evaluacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S16 - Continuación de la evaluación de la Unidad III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BD1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    BD1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silabos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Silabos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/silabo_bd1_2026_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silabo 2026-2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I. {{NOMBRE_UNIDAD_1}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    I. {{NOMBRE_UNIDAD_1}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S01_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S1 - {{TEMA_S1}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S02_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 - {{TEMA_S2}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S03_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 - {{TEMA_S3}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S04_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S4 - {{TEMA_S4}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S05_Evaluacion_Unidad_1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S5 - Evaluación de la Unidad I
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    II. {{NOMBRE_UNIDAD_2}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    II. {{NOMBRE_UNIDAD_2}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S06_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 - {{TEMA_S6}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S07_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S7 - {{TEMA_S7}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S08_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S8 - {{TEMA_S8}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S09_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S9 - {{TEMA_S9}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S10_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S10 - {{TEMA_S10}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S11_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S11 - {{TEMA_S11}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S12_Evaluacion_Unidad_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S12 - Evaluación de la Unidad II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    III. {{NOMBRE_UNIDAD_3}}
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    III. {{NOMBRE_UNIDAD_3}}
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S13_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S13 - {{TEMA_S13}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S14_Tema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S14 - {{TEMA_S14}}
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S15_Evaluacion_Unidad_3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S15 - Evaluación de la Unidad III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../bd1/sesiones/S16_Continuacion_Evaluacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S16 - Continuación de la evaluación de la Unidad III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LP1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    LP1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../interactivo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    🧩 Laboratorios interactivos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silabos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Silabos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../silabo_lp1_2026_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silabo 2026-2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I. Fundamentos del Desarrollo Web
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    I. Fundamentos del Desarrollo Web
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S01_Arquitectura_Web_HTTP/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S1 - Arquitectura web, HTTP y cliente-servidor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S02_Landing_HTML_CSS_Responsive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S2 - Landing page con HTML y CSS nativo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S03_JavaScript_DOM_Eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S3 - JavaScript, DOM, eventos y validación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S04_Formularios_Procesamiento_Datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S4 - Formularios y procesamiento de datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S05_Evaluacion_Unidad_1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S5 - Evaluación de la Unidad I
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    II. Desarrollo de Aplicaciones Web MVC
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    II. Desarrollo de Aplicaciones Web MVC
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 - Frameworks, Bootstrap y Spring Boot MVC
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S6 - Frameworks, Bootstrap y Spring Boot MVC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-introduccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Introducción
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Introducción">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-presentacion-de-la-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Presentación de la sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-indice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Índice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-proposito-de-aprendizaje" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Propósito de aprendizaje
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-producto-de-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Producto de sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-metodologia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Metodología
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-motivacion-de-la-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 Motivación de la sesión
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.6 Motivación de la sesión">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#161-caso-el-sistema-que-nadie-queria-mantener" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6.1 Caso: el sistema que nadie quería mantener
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#17-ubicacion-en-el-curso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.7 Ubicación en el curso
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-explica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Explica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Explica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-arquitectura-de-la-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Arquitectura de la sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-frameworks-y-librerias-css-frontend-y-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Frameworks y librerías: CSS, frontend y backend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-bootstrap-rejilla-componentes-y-utilidades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Bootstrap: rejilla, componentes y utilidades
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-spring-boot-y-la-arquitectura-web-mvc-por-capas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Spring Boot y la arquitectura Web MVC por capas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-acceso-a-datos-con-el-patron-dao-jdbc-y-orm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Acceso a datos con el patrón DAO: JDBC y ORM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-configuracion-por-ambientes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Configuración por ambientes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-vistas-con-thymeleaf-y-plantillas-reutilizables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 Vistas con Thymeleaf y plantillas reutilizables
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-aplica-actividad-practica-guiada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Aplica: actividad práctica guiada
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Aplica: actividad práctica guiada">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-verificar-el-punto-de-partida" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Verificar el punto de partida
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-rehacer-la-landing-con-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Rehacer la landing con Bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-crear-el-proyecto-con-spring-initializr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Crear el proyecto con Spring Initializr
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-configurar-los-ambientes-y-la-base-de-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Configurar los ambientes y la base de datos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-crear-el-modelo-el-repositorio-y-el-dao-con-jdbc-y-orm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Crear el modelo, el repositorio y el DAO con JDBC y ORM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-crear-el-servicio-y-los-controladores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Crear el servicio y los controladores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-crear-las-vistas-con-thymeleaf-fragmentos-y-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Crear las vistas con Thymeleaf, fragmentos y Bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-crea-actividad-autonoma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Crea: actividad autónoma
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Crea: actividad autónoma">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-actividad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Actividad
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-proposito" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Propósito
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-indicaciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Indicaciones
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.3 Indicaciones">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#431-estructura-del-informe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3.1 Estructura del informe
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-criterios-minimos-de-aceptacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Criterios mínimos de aceptación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-preguntas-de-defensa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Preguntas de defensa
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-rubrica-de-evaluacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Rúbrica de evaluación
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-cierre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Cierre
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bibliografia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bibliografía
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S07_CRUD_DAO_Spring_Boot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S7 - Modelo, DAO y CRUD Web MVC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S08_Validacion_Errores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S8 - Validación y manejo de errores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S09_Objetos_Relacionados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S9 - Objetos relacionados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S10_Cabecera_Detalle_Reportes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S10 - Cabecera–detalle, consultas y reportes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S11_Otros_Frameworks_MVC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S11 - Otros frameworks MVC y stacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S12_Evaluacion_Unidad_2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S12 - Evaluación de la Unidad II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    III. Proyecto Integrador Web MVC
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    III. Proyecto Integrador Web MVC
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S13_Autenticacion_Sesiones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S13 - Autenticación, autorización y sesiones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S14_Integracion_Pruebas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S14 - Integración, pruebas y refinamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S15_Evaluacion_Unidad_3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S15 - Evaluación de la Unidad III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../S16_Continuacion_Evaluacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    S16 - Continuación de la evaluación de la Unidad III
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-introduccion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Introducción
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Introducción">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-presentacion-de-la-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Presentación de la sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-indice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Índice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-proposito-de-aprendizaje" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Propósito de aprendizaje
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-producto-de-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Producto de sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-metodologia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Metodología
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-motivacion-de-la-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 Motivación de la sesión
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.6 Motivación de la sesión">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#161-caso-el-sistema-que-nadie-queria-mantener" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6.1 Caso: el sistema que nadie quería mantener
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#17-ubicacion-en-el-curso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.7 Ubicación en el curso
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-explica" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Explica
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Explica">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-arquitectura-de-la-sesion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Arquitectura de la sesión
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-frameworks-y-librerias-css-frontend-y-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Frameworks y librerías: CSS, frontend y backend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-bootstrap-rejilla-componentes-y-utilidades" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Bootstrap: rejilla, componentes y utilidades
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-spring-boot-y-la-arquitectura-web-mvc-por-capas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Spring Boot y la arquitectura Web MVC por capas
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-acceso-a-datos-con-el-patron-dao-jdbc-y-orm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Acceso a datos con el patrón DAO: JDBC y ORM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-configuracion-por-ambientes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Configuración por ambientes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-vistas-con-thymeleaf-y-plantillas-reutilizables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 Vistas con Thymeleaf y plantillas reutilizables
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-aplica-actividad-practica-guiada" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Aplica: actividad práctica guiada
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Aplica: actividad práctica guiada">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-verificar-el-punto-de-partida" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Verificar el punto de partida
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-rehacer-la-landing-con-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Rehacer la landing con Bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-crear-el-proyecto-con-spring-initializr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Crear el proyecto con Spring Initializr
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-configurar-los-ambientes-y-la-base-de-datos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Configurar los ambientes y la base de datos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-crear-el-modelo-el-repositorio-y-el-dao-con-jdbc-y-orm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Crear el modelo, el repositorio y el DAO con JDBC y ORM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-crear-el-servicio-y-los-controladores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Crear el servicio y los controladores
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-crear-las-vistas-con-thymeleaf-fragmentos-y-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Crear las vistas con Thymeleaf, fragmentos y Bootstrap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-crea-actividad-autonoma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Crea: actividad autónoma
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Crea: actividad autónoma">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-actividad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Actividad
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-proposito" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Propósito
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-indicaciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Indicaciones
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.3 Indicaciones">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#431-estructura-del-informe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3.1 Estructura del informe
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-criterios-minimos-de-aceptacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Criterios mínimos de aceptación
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-preguntas-de-defensa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Preguntas de defensa
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-rubrica-de-evaluacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Rúbrica de evaluación
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-cierre" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Cierre
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bibliografia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bibliografía
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="s6-frameworks-bootstrap-y-arquitectura-web-mvc-con-spring-boot">S6 - Frameworks, Bootstrap y arquitectura Web MVC con Spring Boot<a class="headerlink" href="#s6-frameworks-bootstrap-y-arquitectura-web-mvc-con-spring-boot" title="Permanent link">&para;</a></h1>
+<p><em>Por: Angel Rosendo Condori Coaquira - 2027</em></p>
+<p><a class="md-button md-button--primary" href="../../interactivo/s06/" target="_blank">🧩 Abrir los laboratorios interactivos de S6</a> <a class="md-button" href="https://github.com/upeu271/271ciclo3-corp-bomstart/tree/main/lp1/u2-bomstart-spring" target="_blank">📦 Código de ejemplo BomStart Spring</a></p>
+<h2 id="1-introduccion">1. Introducción<a class="headerlink" href="#1-introduccion" title="Permanent link">&para;</a></h2>
+<p>Tiempo: 20 min.</p>
+<h3 id="11-presentacion-de-la-sesion">1.1 Presentación de la sesión<a class="headerlink" href="#11-presentacion-de-la-sesion" title="Permanent link">&para;</a></h3>
+<p>En la Unidad 1 escribiste a mano cada regla de CSS, repetiste la cabecera en cada página y guardaste los datos en el navegador. Funcionó, pero no escala: un sistema real tiene decenas de pantallas, varios usuarios al mismo tiempo y una base de datos compartida. Los <strong>frameworks</strong> existen para no resolver otra vez lo que ya está resuelto: la rejilla responsive, el enrutamiento de peticiones, la conexión a la base de datos, las plantillas. Hoy conoces el mapa de frameworks, rehaces la landing con Bootstrap en minutos y levantas BomStart en Spring Boot, leyendo los productos desde MySQL.</p>
+<h3 id="12-indice">1.2 Índice<a class="headerlink" href="#12-indice" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Frameworks y librerías: CSS, frontend y backend.</li>
+<li>Bootstrap: rejilla, componentes y utilidades.</li>
+<li>Spring Boot y la arquitectura Web MVC por capas.</li>
+<li>Acceso a datos con el patrón DAO: JDBC y ORM.</li>
+<li>Configuración por ambientes.</li>
+<li>Vistas con Thymeleaf y plantillas reutilizables.</li>
+</ol>
+<h3 id="13-proposito-de-aprendizaje">1.3 Propósito de aprendizaje<a class="headerlink" href="#13-proposito-de-aprendizaje" title="Permanent link">&para;</a></h3>
+<p>Al concluir la clase, estarás en condiciones de:</p>
+<ul>
+<li><strong>Distinguir</strong> los frameworks de CSS, frontend y backend, <strong>crear</strong> un proyecto Web MVC con Spring Boot, <strong>verificar</strong> su conexión a la base de datos y <strong>presentar</strong> en una vista con Bootstrap el listado de una entidad obtenido desde la base de datos.</li>
+</ul>
+<h3 id="14-producto-de-sesion">1.4 Producto de sesión<a class="headerlink" href="#14-producto-de-sesion" title="Permanent link">&para;</a></h3>
+<p>Proyecto <code>u2-bomstart-spring</code> (Spring Boot 4.1, Java 17, Maven) con perfiles <code>dev</code> (MySQL de Laragon) y <code>demo</code> (H2); entidad <code>Producto</code> con JPA y Lombok; <code>ProductoDao</code> con dos implementaciones, <code>ProductoDaoJdbc</code> (<code>JdbcTemplate</code>) y <code>ProductoDaoJpa</code> (Spring Data JPA); servicio, <code>HomeController</code> con la ruta de verificación <code>/estado</code>, <code>ProductoController</code> con <code>GET /productos</code>; vistas Thymeleaf con fragmentos reutilizables y Bootstrap 5: la landing (<code>/</code>) y el listado (<code>/productos</code>).</p>
+<h3 id="15-metodologia">1.5 Metodología<a class="headerlink" href="#15-metodologia" title="Permanent link">&para;</a></h3>
+<p><strong>Tabla 1. Metodología de la sesión</strong></p>
+<table>
+<thead>
+<tr>
+<th>Actividades a Realizar en el Periodo</th>
+<th>Orientaciones generales (Orientaciones Metodológicas)</th>
+<th>Material de estudio recomendado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Revisión previa individual</td>
+<td>Instalar IntelliJ IDEA (licencia educativa), JDK 17 y Laragon. Repasar la landing nativa de la Unidad 1 y las capas de POO.</td>
+<td>Presentaciones <em>Frameworks CSS</em> y <em>Patrón de diseño MVC</em>; <em>Guía Spring Boot</em> (aula virtual); laboratorio interactivo S6, secciones 1 a 3.</td>
+</tr>
+<tr>
+<td>Clase presencial</td>
+<td>Exposición dialogada sobre el mapa de frameworks; el docente rehace la landing con Bootstrap y luego crea BomStart en Spring Boot paso a paso; cada estudiante replica con la entidad principal de su proyecto.</td>
+<td>Pasos 3.1 a 3.7 de esta guía; laboratorio interactivo S6, secciones 4 a 6.</td>
+</tr>
+<tr>
+<td>Evaluación formativa</td>
+<td>Revisión de <code>/estado</code> y <code>/productos</code> funcionando con datos de MySQL, con las dos implementaciones del DAO. La evidencia se completa fuera del aula.</td>
+<td>Indicaciones de entrega (4.3), rúbrica de evaluación (4.6).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="16-motivacion-de-la-sesion">1.6 Motivación de la sesión<a class="headerlink" href="#16-motivacion-de-la-sesion" title="Permanent link">&para;</a></h3>
+<h4 id="161-caso-el-sistema-que-nadie-queria-mantener">1.6.1 Caso: el sistema que nadie quería mantener<a class="headerlink" href="#161-caso-el-sistema-que-nadie-queria-mantener" title="Permanent link">&para;</a></h4>
+<p>Una distribuidora (caso hipotético) tenía un sistema web hecho sin framework por un practicante: cada página abría su propia conexión a la base de datos, armaba el SQL pegando textos y mezclaba HTML, SQL y reglas de negocio en el mismo archivo. Cuando el practicante se fue, nadie se atrevió a tocarlo: cambiar el cálculo del IGV obligaba a revisar 40 archivos y un error de comillas en un formulario permitió que alguien borrara la tabla de clientes. La empresa pagó para rehacerlo con un framework y una arquitectura por capas.</p>
+<p><strong>Preguntas de análisis</strong></p>
+<p><strong>Activación de conocimientos previos</strong></p>
+<ol>
+<li>En POO separaste tu programa en clases de modelo, de lógica y de interfaz. ¿Qué ganaste con esa separación?</li>
+</ol>
+<p><strong>Comprensión</strong></p>
+<ol>
+<li>¿Qué problemas del caso resolvería separar el sistema en capas (vista, controlador, servicio, acceso a datos)?</li>
+<li>¿Qué cosas repetitivas de una aplicación web debería resolver un framework para que el equipo se concentre en el negocio?</li>
+</ol>
+<h3 id="17-ubicacion-en-el-curso">1.7 Ubicación en el curso<a class="headerlink" href="#17-ubicacion-en-el-curso" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Unidad: U2 - Desarrollo de Aplicaciones Web MVC.</li>
+<li>Producto del curso: Sistema Web MVC Empresarial.</li>
+<li>Producto de unidad: Aplicación Web MVC con persistencia mediante DAO (JDBC y ORM), CRUD validado, objetos relacionados, una operación del dominio con cabecera–detalle, consultas y reportes.</li>
+<li>Avance del producto en esta sesión: proyecto Spring Boot conectado a MySQL con el primer listado de la entidad principal.</li>
+</ul>
+<p><strong>Figura 1. Roadmap del producto de la unidad</strong></p>
+<pre class="mermaid"><code>flowchart TB
+    A["S6: Proyecto MVC y primer listado"] --&gt; B["S7: CRUD con DAO"] --&gt; C["S8: Validación y errores"] --&gt; D["S9: Objetos relacionados"] --&gt; E["S10: Cabecera–detalle y reportes"] --&gt; F["S11: Otros frameworks MVC"] --&gt; G["S12: Evaluación U2"]
+    classDef done fill:#e8f5e9,stroke:#2e7d32,color:#111;
+    classDef today fill:#ffe08a,stroke:#9a6b00,stroke-width:2px,color:#111;
+    class A today;</code></pre>
+<h2 id="2-explica">2. Explica<a class="headerlink" href="#2-explica" title="Permanent link">&para;</a></h2>
+<p>Tiempo: 25 min.</p>
+<h3 id="21-arquitectura-de-la-sesion">2.1 Arquitectura de la sesión<a class="headerlink" href="#21-arquitectura-de-la-sesion" title="Permanent link">&para;</a></h3>
+<p><strong>Figura 2. Arquitectura Web MVC por capas de BomStart</strong></p>
+<pre class="mermaid"><code>flowchart TB
+    N["Navegador"] --&gt;|"GET /productos"| C["ProductoController&lt;br/&gt;(@Controller)"]
+    C --&gt; S["ProductoService&lt;br/&gt;(@Service: reglas)"]
+    S --&gt; D{{"ProductoDao&lt;br/&gt;(interfaz)"}}
+    D --&gt;|"bomstart.persistencia=jdbc"| J["ProductoDaoJdbc&lt;br/&gt;JdbcTemplate + SQL"]
+    D --&gt;|"bomstart.persistencia=jpa"| O["ProductoDaoJpa&lt;br/&gt;Spring Data JPA"]
+    O --&gt; H["Hibernate (ORM)"]
+    J --&gt; DB[("MySQL · productos")]
+    H --&gt; DB
+    C --&gt;|"Model + 'productos/listar'"| V["Thymeleaf + Bootstrap&lt;br/&gt;(vista)"]
+    V --&gt;|"HTML"| N</code></pre>
+<p>Lectura del diagrama: el controlador recibe la petición y delega en el servicio; el servicio aplica las reglas y pide los datos al DAO, sin saber cómo se obtienen. El DAO tiene dos implementaciones: una con JDBC, donde escribimos el SQL, y otra con un ORM, donde Hibernate lo genera. Con los datos, el controlador elige la vista; Thymeleaf la arma con Bootstrap y devuelve HTML.</p>
+<h3 id="22-frameworks-y-librerias-css-frontend-y-backend">2.2 Frameworks y librerías: CSS, frontend y backend<a class="headerlink" href="#22-frameworks-y-librerias-css-frontend-y-backend" title="Permanent link">&para;</a></h3>
+<p>Una <strong>librería</strong> es código que tú llamas cuando lo necesitas. Un <strong>framework</strong> es una estructura que llama a tu código: define dónde va cada cosa y cuándo se ejecuta (<em>inversión de control</em>). Con una librería, tú tienes el control del flujo; con un framework, te adaptas a sus reglas a cambio de no reinventar lo común.</p>
+<p><strong>Tabla 2. Tipos de frameworks en el desarrollo web</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué resuelve</th>
+<th>Dónde corre</th>
+<th>Ejemplos</th>
+<th>En la carrera</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSS</td>
+<td>Rejilla responsive, componentes visuales, utilidades de espaciado y color.</td>
+<td>Navegador</td>
+<td>Bootstrap, Tailwind CSS, Bulma</td>
+<td>Bootstrap con Spring Boot (LP1).</td>
+</tr>
+<tr>
+<td>Frontend (JavaScript)</td>
+<td>Interfaces que se actualizan sin recargar; componentes y estado en el navegador.</td>
+<td>Navegador</td>
+<td>React, Angular, Vue</td>
+<td>Angular (LP2).</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Rutas, controladores, acceso a datos, seguridad, plantillas del servidor.</td>
+<td>Servidor</td>
+<td>Spring Boot (Java), Laravel (PHP), Django (Python), Express (Node.js)</td>
+<td>Spring Boot (LP1); otros, a elección del docente (S11).</td>
+</tr>
+<tr>
+<td><em>Full stack</em></td>
+<td>Combina varios para un flujo completo.</td>
+<td>Ambos</td>
+<td>TALL: Tailwind + Alpine.js + Laravel + Livewire</td>
+<td>Otros stacks, a elección del docente (S11).</td>
+</tr>
+</tbody>
+</table>
+<p><em>Nota.</em> Adaptado de la presentación <em>Frameworks CSS</em> y de la infografía <em>Planos y gobernanza</em> del material del curso.</p>
+<p>En el proyecto, BomStart usa <strong>Bootstrap</strong> (CSS) para la interfaz y <strong>Spring Boot</strong> (backend) para todo lo demás; no usa un framework de frontend, porque el servidor arma el HTML con Thymeleaf (monolito MVC).</p>
+<h3 id="23-bootstrap-rejilla-componentes-y-utilidades">2.3 Bootstrap: rejilla, componentes y utilidades<a class="headerlink" href="#23-bootstrap-rejilla-componentes-y-utilidades" title="Permanent link">&para;</a></h3>
+<p><strong>Bootstrap 5</strong> es un framework CSS: trae ya escrito lo que en la Unidad 1 hiciste a mano. Se usa con <strong>clases</strong> en el HTML, sin escribir CSS.</p>
+<p><strong>Tabla 3. De CSS nativo (U1) a Bootstrap</strong></p>
+<table>
+<thead>
+<tr>
+<th>En la Unidad 1 escribiste</th>
+<th>En Bootstrap usas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>display: grid</code> + media queries para 1, 2 y 4 columnas</td>
+<td><code>row</code> + <code>col-12 col-md-6 col-lg-3</code></td>
+</tr>
+<tr>
+<td><code>display: flex; justify-content: space-between</code></td>
+<td><code>d-flex justify-content-between</code></td>
+</tr>
+<tr>
+<td><code>padding</code>, <code>margin</code> en <code>rem</code></td>
+<td><code>p-3</code>, <code>mt-4</code>, <code>gap-2</code></td>
+</tr>
+<tr>
+<td>Menú hamburguesa con <code>menu.js</code></td>
+<td>Componente <code>navbar</code> + <code>navbar-toggler</code> (su JavaScript ya viene)</td>
+</tr>
+<tr>
+<td><code>&lt;dialog&gt;</code> + CSS</td>
+<td>Componente <code>modal</code></td>
+</tr>
+<tr>
+<td>Estilos de tabla con <code>:nth-child</code> y <code>:hover</code></td>
+<td><code>table table-hover table-striped</code></td>
+</tr>
+</tbody>
+</table>
+<p>La <strong>rejilla</strong> divide cada fila en 12 columnas y sus clases se leen "desde este ancho en adelante", igual que tus media queries <code>min-width</code>: es mobile first.</p>
+<p><strong>Tabla 4. Puntos de quiebre de Bootstrap</strong></p>
+<table>
+<thead>
+<tr>
+<th>Prefijo</th>
+<th style="text-align: right;">Ancho mínimo</th>
+<th>Dispositivo típico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(ninguno)</td>
+<td style="text-align: right;">0 px</td>
+<td>Celular</td>
+</tr>
+<tr>
+<td><code>sm</code></td>
+<td style="text-align: right;">576 px</td>
+<td>Celular horizontal</td>
+</tr>
+<tr>
+<td><code>md</code></td>
+<td style="text-align: right;">768 px</td>
+<td>Tablet</td>
+</tr>
+<tr>
+<td><code>lg</code></td>
+<td style="text-align: right;">992 px</td>
+<td>Laptop</td>
+</tr>
+<tr>
+<td><code>xl</code></td>
+<td style="text-align: right;">1200 px</td>
+<td>Escritorio</td>
+</tr>
+<tr>
+<td><code>xxl</code></td>
+<td style="text-align: right;">1400 px</td>
+<td>Pantalla grande</td>
+</tr>
+</tbody>
+</table>
+<p>Lo propio de la marca (colores, animaciones) va en un CSS propio cargado <strong>después</strong> de Bootstrap; nunca se modifica el archivo de Bootstrap.</p>
+<h3 id="24-spring-boot-y-la-arquitectura-web-mvc-por-capas">2.4 Spring Boot y la arquitectura Web MVC por capas<a class="headerlink" href="#24-spring-boot-y-la-arquitectura-web-mvc-por-capas" title="Permanent link">&para;</a></h3>
+<p><strong>Spring Boot</strong> es un framework backend para Java. Arranca con un servidor web embebido (Tomcat), se configura casi solo a partir de las dependencias que agregas (<em>autoconfiguración</em>) y crea e inyecta los objetos que tu aplicación necesita (<em>inversión de control</em> e <em>inyección de dependencias</em>): tú declaras que <code>ProductoController</code> necesita un <code>ProductoService</code> y Spring se lo entrega en el constructor.</p>
+<p>La aplicación se organiza en <strong>capas</strong>; cada una tiene una sola responsabilidad.</p>
+<p><strong>Tabla 5. Capas de BomStart</strong></p>
+<table>
+<thead>
+<tr>
+<th>Capa (paquete)</th>
+<th>Anotación</th>
+<th>Responsabilidad</th>
+<th>No debe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controlador (<code>controller</code>)</td>
+<td><code>@Controller</code></td>
+<td>Recibir la petición, elegir la vista y pasarle datos en el <code>Model</code>.</td>
+<td>Escribir SQL ni reglas de negocio.</td>
+</tr>
+<tr>
+<td>Servicio (<code>services</code>)</td>
+<td><code>@Service</code></td>
+<td>Reglas de negocio y transacciones.</td>
+<td>Conocer HTTP ni el HTML.</td>
+</tr>
+<tr>
+<td>Acceso a datos (<code>dao</code>, <code>repository</code>)</td>
+<td><code>@Repository</code></td>
+<td>Leer y guardar en la base de datos.</td>
+<td>Tener reglas de negocio.</td>
+</tr>
+<tr>
+<td>Modelo (<code>models</code>)</td>
+<td><code>@Entity</code></td>
+<td>Representar los datos del dominio.</td>
+<td>Conocer la vista.</td>
+</tr>
+<tr>
+<td>Vista (<code>templates</code>)</td>
+<td>—</td>
+<td>Mostrar los datos con Thymeleaf y Bootstrap.</td>
+<td>Consultar la base de datos.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>MVC</strong> (Modelo-Vista-Controlador) es el patrón de la capa de presentación: el controlador recibe, el modelo transporta los datos, la vista los muestra. Las capas de servicio y acceso a datos completan la arquitectura por capas.</p>
+<h3 id="25-acceso-a-datos-con-el-patron-dao-jdbc-y-orm">2.5 Acceso a datos con el patrón DAO: JDBC y ORM<a class="headerlink" href="#25-acceso-a-datos-con-el-patron-dao-jdbc-y-orm" title="Permanent link">&para;</a></h3>
+<p>Un <strong>DAO</strong> (<em>Data Access Object</em>) es una interfaz que define <strong>qué</strong> operaciones de datos existen (<code>listar</code>, <code>contar</code>, más adelante <code>guardar</code>, <code>eliminar</code>), separadas de <strong>cómo</strong> se hacen. El servicio solo conoce la interfaz, así que se puede cambiar la tecnología sin tocar el resto.</p>
+<p>BomStart tiene dos implementaciones del mismo DAO:</p>
+<p><strong>Tabla 6. JDBC y ORM en BomStart</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>JDBC (<code>ProductoDaoJdbc</code>)</th>
+<th>ORM (<code>ProductoDaoJpa</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué es</td>
+<td>API estándar de Java para enviar SQL a la base de datos. <code>JdbcTemplate</code> de Spring quita el código repetitivo (abrir, cerrar, excepciones).</td>
+<td><em>Object-Relational Mapping</em>: mapea clases a tablas. JPA es la especificación, Hibernate la implementación y Spring Data genera los repositorios.</td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>Lo escribes tú: <code>SELECT ... FROM productos ORDER BY nombre</code>.</td>
+<td>Lo genera Hibernate: <code>findAll(Sort.by("nombre"))</code>, <code>countByStockLessThan(5)</code>.</td>
+</tr>
+<tr>
+<td>Convertir filas en objetos</td>
+<td>Manual, con un <code>RowMapper</code>.</td>
+<td>Automático, con las anotaciones de la entidad (<code>@Entity</code>, <code>@Column</code>).</td>
+</tr>
+<tr>
+<td>Ventaja</td>
+<td>Control total del SQL y del rendimiento; ves exactamente qué se ejecuta.</td>
+<td>Mucho menos código; cambios de tabla en un solo lugar.</td>
+</tr>
+<tr>
+<td>Cuidado</td>
+<td>Más código; usar siempre parámetros <code>?</code>, nunca concatenar texto (inyección SQL).</td>
+<td>Hay que entender qué SQL genera (<code>show-sql</code>) para no hacer consultas de más.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="c1">// JDBC: el SQL es tuyo; el ? se envía aparte (sin inyección SQL)</span>
+<span class="n">jdbc</span><span class="p">.</span><span class="na">queryForObject</span><span class="p">(</span><span class="s">"SELECT COUNT(*) FROM productos WHERE stock &lt; ?"</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">limite</span><span class="p">);</span>
+
+<span class="c1">// ORM: Spring Data arma el mismo SQL a partir del nombre del método</span>
+<span class="kt">long</span><span class="w"> </span><span class="nf">countByStockLessThan</span><span class="p">(</span><span class="n">Integer</span><span class="w"> </span><span class="n">limite</span><span class="p">);</span>
+</code></pre></div>
+<p>En el proyecto, la línea <code>bomstart.persistencia=jdbc</code> o <code>=jpa</code> de <code>application.properties</code> decide qué implementación se usa (<code>@ConditionalOnProperty</code>). Las pruebas <code>ProductoDaoJdbcTests</code> y <code>ProductoDaoJpaTests</code> comprueban que ambas devuelven lo mismo.</p>
+<h3 id="26-configuracion-por-ambientes">2.6 Configuración por ambientes<a class="headerlink" href="#26-configuracion-por-ambientes" title="Permanent link">&para;</a></h3>
+<p>Una aplicación corre en varios <strong>ambientes</strong>: el equipo del desarrollador, el laboratorio, el servidor de producción. Cada uno tiene su propia base de datos y sus credenciales. Spring Boot lo resuelve con <strong>perfiles</strong>: <code>application.properties</code> guarda lo común y <code>application-&lt;perfil&gt;.properties</code> lo propio de cada ambiente.</p>
+<p><strong>Tabla 7. Perfiles de BomStart</strong></p>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>application.properties</code></td>
+<td>Perfil activo, implementación del DAO, opciones de JPA y Thymeleaf.</td>
+</tr>
+<tr>
+<td><code>application-dev.properties</code></td>
+<td>MySQL de Laragon: <code>jdbc:mysql://localhost:3306/bomstart</code>, usuario <code>root</code>.</td>
+</tr>
+<tr>
+<td><code>application-demo.properties</code></td>
+<td>H2 en memoria: no requiere instalar nada; los datos se pierden al detener.</td>
+</tr>
+</tbody>
+</table>
+<p>Las credenciales reales de producción nunca se suben al repositorio.</p>
+<h3 id="27-vistas-con-thymeleaf-y-plantillas-reutilizables">2.7 Vistas con Thymeleaf y plantillas reutilizables<a class="headerlink" href="#27-vistas-con-thymeleaf-y-plantillas-reutilizables" title="Permanent link">&para;</a></h3>
+<p><strong>Thymeleaf</strong> es el motor de plantillas del servidor: toma un HTML con atributos <code>th:*</code>, lo combina con los datos del <code>Model</code> y envía HTML normal al navegador. Es una <em>plantilla natural</em>: el archivo se puede abrir directamente en el navegador y se ve con datos de ejemplo.</p>
+<p><strong>Tabla 8. Atributos de Thymeleaf usados en S6</strong></p>
+<table>
+<thead>
+<tr>
+<th>Atributo</th>
+<th>Qué hace</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>th:text</code></td>
+<td>Reemplaza el texto (escapado, seguro).</td>
+<td><code>&lt;td th:text="${p.nombre}"&gt;Arroz&lt;/td&gt;</code></td>
+</tr>
+<tr>
+<td><code>th:each</code></td>
+<td>Repite el elemento por cada elemento de una lista.</td>
+<td><code>&lt;tr th:each="p : ${productos}"&gt;</code></td>
+</tr>
+<tr>
+<td><code>th:if</code> / <code>th:unless</code></td>
+<td>Muestra u oculta según una condición.</td>
+<td><code>&lt;span th:if="${p.activo}"&gt;Activo&lt;/span&gt;</code></td>
+</tr>
+<tr>
+<td><code>th:classappend</code></td>
+<td>Agrega una clase según una condición.</td>
+<td><code>th:classappend="${p.stockBajo} ? 'text-danger'"</code></td>
+</tr>
+<tr>
+<td><code>th:href</code>, <code>th:src</code></td>
+<td>Arma URL dentro de la aplicación.</td>
+<td><code>th:href="@{/productos}"</code></td>
+</tr>
+<tr>
+<td><code>th:fragment</code> / <code>th:replace</code></td>
+<td>Define e inserta plantillas reutilizables.</td>
+<td><code>&lt;nav th:replace="~{fragments/layout :: navbar('productos')}"&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>En el proyecto, <code>templates/fragments/layout.html</code> define la cabecera del documento, la barra de navegación y el pie <strong>una sola vez</strong>: es la plantilla reutilizable que en la Unidad 1 tuviste que copiar en cada página.</p>
+<h2 id="3-aplica-actividad-practica-guiada">3. Aplica: actividad práctica guiada<a class="headerlink" href="#3-aplica-actividad-practica-guiada" title="Permanent link">&para;</a></h2>
+<p>Tiempo: 2h.</p>
+<p><strong>Actividad:</strong> rehacer la landing con Bootstrap y crear el proyecto Spring Boot de BomStart con arquitectura por capas, DAO con JDBC y ORM, verificación de la conexión y primer listado (Producto de la sesión en 1.4).</p>
+<p><strong>Propósito de la actividad:</strong> pasar de una página estática a una aplicación MVC conectada a la base de datos, con una estructura que soportará el CRUD de las siguientes sesiones.</p>
+<p><strong>Orientaciones metodológicas:</strong> el docente construye BomStart en vivo y verifica cada paso en el navegador; cada estudiante replica con la entidad principal de su proyecto integrador (la misma de BD1). Un commit por paso.</p>
+<p><strong>Actividades para realizar:</strong></p>
+<ul>
+<li><strong>3.1</strong> Verificar el punto de partida.</li>
+<li><strong>3.2</strong> Rehacer la landing con Bootstrap.</li>
+<li><strong>3.3</strong> Crear el proyecto con Spring Initializr.</li>
+<li><strong>3.4</strong> Configurar los ambientes y la base de datos.</li>
+<li><strong>3.5</strong> Crear el modelo, el repositorio y el DAO con JDBC y ORM.</li>
+<li><strong>3.6</strong> Crear el servicio y los controladores.</li>
+<li><strong>3.7</strong> Crear las vistas con Thymeleaf, fragmentos y Bootstrap.</li>
+</ul>
+<h3 id="31-verificar-el-punto-de-partida">3.1 Verificar el punto de partida<a class="headerlink" href="#31-verificar-el-punto-de-partida" title="Permanent link">&para;</a></h3>
+<p>Comprueba que tienes IntelliJ IDEA, JDK 17 o superior y Laragon con MySQL encendido. En HeidiSQL (Laragon → Base de datos), crea la base vacía:</p>
+<div class="highlight"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">bomstart</span><span class="w"> </span><span class="nb">CHARACTER</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">utf8mb4</span><span class="w"> </span><span class="k">COLLATE</span><span class="w"> </span><span class="n">utf8mb4_unicode_ci</span><span class="p">;</span>
+</code></pre></div>
+<p><strong>Producto del paso:</strong> herramientas listas y base de datos <code>bomstart</code> creada.</p>
+<h3 id="32-rehacer-la-landing-con-bootstrap">3.2 Rehacer la landing con Bootstrap<a class="headerlink" href="#32-rehacer-la-landing-con-bootstrap" title="Permanent link">&para;</a></h3>
+<p>Toma la landing nativa de la Unidad 1 y rehazla con clases de Bootstrap. Enlaza Bootstrap y Bootstrap Icons en el <code>&lt;head&gt;</code> y el JavaScript antes de cerrar el <code>&lt;body&gt;</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"</span><span class="p">&gt;</span>
+...
+<span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>El hero, con texto e imagen en dos columnas desde <code>lg</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">section</span> <span class="na">class</span><span class="o">=</span><span class="s">"hero text-white py-5"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"container"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"row align-items-center g-4"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-lg-6"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">h1</span> <span class="na">class</span><span class="o">=</span><span class="s">"display-5 fw-bold"</span><span class="p">&gt;</span>Tu bodega ordenada<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"lead"</span><span class="p">&gt;</span>Registra productos y controla el stock desde el celular.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"d-flex flex-wrap gap-2"</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-warning btn-lg"</span> <span class="na">href</span><span class="o">=</span><span class="s">"#"</span><span class="p">&gt;</span>Ver productos<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+          <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"btn btn-outline-light btn-lg"</span> <span class="na">href</span><span class="o">=</span><span class="s">"#como-funciona"</span><span class="p">&gt;</span>¿Cómo funciona?<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"col-lg-6 text-center"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">img</span> <span class="na">class</span><span class="o">=</span><span class="s">"img-fluid"</span> <span class="na">src</span><span class="o">=</span><span class="s">"img/hero.svg"</span> <span class="na">alt</span><span class="o">=</span><span class="s">"Ilustración de una bodega"</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Compara el tamaño de tu <code>app.css</code> de la Unidad 1 con el que necesitas ahora (solo colores de marca y animaciones). Este HTML será la vista <code>index.html</code> en el paso 3.7.</p>
+<p><strong>Producto del paso:</strong> landing con Bootstrap, responsive en 375, 768 y 1280 px.</p>
+<h3 id="33-crear-el-proyecto-con-spring-initializr">3.3 Crear el proyecto con Spring Initializr<a class="headerlink" href="#33-crear-el-proyecto-con-spring-initializr" title="Permanent link">&para;</a></h3>
+<p>En IntelliJ IDEA: <strong>File → New → Project → Spring Boot</strong> (o en <code>https://start.spring.io</code>):</p>
+<p><strong>Tabla 9. Datos del proyecto</strong></p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project / Language</td>
+<td>Maven / Java</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>La versión estable que ofrezca (4.1.x)</td>
+</tr>
+<tr>
+<td>Group / Artifact</td>
+<td><code>com.upeu</code> / <code>bomstart</code> (usa el nombre de tu proyecto)</td>
+</tr>
+<tr>
+<td>Packaging / Java</td>
+<td>Jar / 17</td>
+</tr>
+<tr>
+<td>Dependencias</td>
+<td>Spring Web, Thymeleaf, Spring Data JPA, JDBC API, MySQL Driver, H2 Database, Validation, Lombok, Spring Boot DevTools</td>
+</tr>
+</tbody>
+</table>
+<p>Al abrir el proyecto, crea los paquetes <code>models</code>, <code>dao</code>, <code>repository</code>, <code>services</code> y <code>controller</code> dentro de <code>com.upeu.bomstart</code>.</p>
+<p><strong>Error frecuente:</strong> la aplicación no arranca y dice <code>Failed to configure a DataSource: 'url' attribute is not specified</code>. Agregaste el driver de MySQL pero todavía no configuraste la conexión: es el paso 3.4.</p>
+<p><strong>Producto del paso:</strong> proyecto creado, con las dependencias descargadas y los paquetes de cada capa.</p>
+<h3 id="34-configurar-los-ambientes-y-la-base-de-datos">3.4 Configurar los ambientes y la base de datos<a class="headerlink" href="#34-configurar-los-ambientes-y-la-base-de-datos" title="Permanent link">&para;</a></h3>
+<p><code>application.properties</code> (común):</p>
+<div class="highlight"><pre><span></span><code><span class="na">spring.application.name</span><span class="o">=</span><span class="s">bomstart</span>
+<span class="na">spring.profiles.active</span><span class="o">=</span><span class="s">dev</span>
+<span class="na">bomstart.persistencia</span><span class="o">=</span><span class="s">jpa</span>
+
+<span class="na">spring.jpa.hibernate.ddl-auto</span><span class="o">=</span><span class="s">create</span>
+<span class="na">spring.jpa.defer-datasource-initialization</span><span class="o">=</span><span class="s">true</span>
+<span class="na">spring.jpa.show-sql</span><span class="o">=</span><span class="s">true</span>
+<span class="na">spring.jpa.properties.hibernate.hbm2ddl.charset_name</span><span class="o">=</span><span class="s">UTF-8</span>
+<span class="na">spring.thymeleaf.cache</span><span class="o">=</span><span class="s">false</span>
+</code></pre></div>
+<p><code>application-dev.properties</code> (MySQL de Laragon):</p>
+<div class="highlight"><pre><span></span><code><span class="na">spring.datasource.url</span><span class="o">=</span><span class="s">jdbc:mysql://localhost:3306/bomstart?serverTimezone=America/Lima</span>
+<span class="na">spring.datasource.username</span><span class="o">=</span><span class="s">root</span>
+<span class="na">spring.datasource.password</span><span class="o">=</span>
+</code></pre></div>
+<p><code>application-demo.properties</code> (H2 en memoria, para el laboratorio o las pruebas):</p>
+<div class="highlight"><pre><span></span><code><span class="na">spring.datasource.url</span><span class="o">=</span><span class="s">jdbc:h2:mem:bomstart;MODE=MySQL;DATABASE_TO_LOWER=TRUE</span>
+<span class="na">spring.datasource.username</span><span class="o">=</span><span class="s">sa</span>
+<span class="na">spring.datasource.password</span><span class="o">=</span>
+</code></pre></div>
+<p>Con <code>ddl-auto=create</code>, Hibernate borra y crea las tablas en cada arranque y luego ejecuta <code>src/main/resources/import.sql</code> con los datos de prueba (los mismos de <code>data/productos.json</code> de la Unidad 1).</p>
+<p><strong>Producto del paso:</strong> configuración por ambientes y <code>import.sql</code> con al menos ocho registros.</p>
+<h3 id="35-crear-el-modelo-el-repositorio-y-el-dao-con-jdbc-y-orm">3.5 Crear el modelo, el repositorio y el DAO con JDBC y ORM<a class="headerlink" href="#35-crear-el-modelo-el-repositorio-y-el-dao-con-jdbc-y-orm" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>Modelo</strong> (<code>models/Producto.java</code>): la entidad de POO, ahora mapeada a la tabla.</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"productos"</span><span class="p">)</span>
+<span class="nd">@Getter</span><span class="w"> </span><span class="nd">@Setter</span><span class="w"> </span><span class="nd">@NoArgsConstructor</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Producto</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Id</span>
+<span class="w">    </span><span class="nd">@GeneratedValue</span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenerationType</span><span class="p">.</span><span class="na">IDENTITY</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">unique</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">codigo</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">60</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">nombre</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">descripcion</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">precision</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">scale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">precio</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="n">stock</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Boolean</span><span class="w"> </span><span class="n">activo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">LocalDate</span><span class="w"> </span><span class="n">creado</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isStockBajo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">stock</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Repositorio de Spring Data</strong> (<code>repository/ProductoRepository.java</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">ProductoRepository</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">JpaRepository</span><span class="o">&lt;</span><span class="n">Producto</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="nf">countByStockLessThan</span><span class="p">(</span><span class="n">Integer</span><span class="w"> </span><span class="n">limite</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="nf">countByActivoTrue</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Contrato del DAO</strong> (<code>dao/ProductoDao.java</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">ProductoDao</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Producto</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">listar</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="nf">contar</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="nf">contarActivos</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">long</span><span class="w"> </span><span class="nf">contarStockBajo</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">limite</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>DAO con ORM</strong> (<code>dao/ProductoDaoJpa.java</code>), la implementación por defecto:</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Repository</span>
+<span class="nd">@ConditionalOnProperty</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"bomstart.persistencia"</span><span class="p">,</span><span class="w"> </span><span class="n">havingValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"jpa"</span><span class="p">,</span><span class="w"> </span><span class="n">matchIfMissing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ProductoDaoJpa</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">ProductoDao</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ProductoRepository</span><span class="w"> </span><span class="n">repositorio</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ProductoDaoJpa</span><span class="p">(</span><span class="n">ProductoRepository</span><span class="w"> </span><span class="n">repositorio</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">repositorio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">repositorio</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Producto</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">listar</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">repositorio</span><span class="p">.</span><span class="na">findAll</span><span class="p">(</span><span class="n">Sort</span><span class="p">.</span><span class="na">by</span><span class="p">(</span><span class="s">"nombre"</span><span class="p">));</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">contarStockBajo</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">limite</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">repositorio</span><span class="p">.</span><span class="na">countByStockLessThan</span><span class="p">(</span><span class="n">limite</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// contar() y contarActivos() igual, con count() y countByActivoTrue()</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>DAO con JDBC</strong> (<code>dao/ProductoDaoJdbc.java</code>): el SQL lo escribes tú y un <code>RowMapper</code> convierte cada fila en un <code>Producto</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Repository</span>
+<span class="nd">@ConditionalOnProperty</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"bomstart.persistencia"</span><span class="p">,</span><span class="w"> </span><span class="n">havingValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"jdbc"</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ProductoDaoJdbc</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">ProductoDao</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">RowMapper</span><span class="o">&lt;</span><span class="n">Producto</span><span class="o">&gt;</span><span class="w"> </span><span class="n">MAPEADOR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">fila</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Producto</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Producto</span><span class="p">();</span>
+<span class="w">        </span><span class="n">p</span><span class="p">.</span><span class="na">setId</span><span class="p">(</span><span class="n">fila</span><span class="p">.</span><span class="na">getLong</span><span class="p">(</span><span class="s">"id"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">p</span><span class="p">.</span><span class="na">setCodigo</span><span class="p">(</span><span class="n">fila</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="s">"codigo"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">p</span><span class="p">.</span><span class="na">setNombre</span><span class="p">(</span><span class="n">fila</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="s">"nombre"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">p</span><span class="p">.</span><span class="na">setPrecio</span><span class="p">(</span><span class="n">fila</span><span class="p">.</span><span class="na">getBigDecimal</span><span class="p">(</span><span class="s">"precio"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">p</span><span class="p">.</span><span class="na">setStock</span><span class="p">(</span><span class="n">fila</span><span class="p">.</span><span class="na">getInt</span><span class="p">(</span><span class="s">"stock"</span><span class="p">));</span>
+<span class="w">        </span><span class="n">p</span><span class="p">.</span><span class="na">setActivo</span><span class="p">(</span><span class="n">fila</span><span class="p">.</span><span class="na">getBoolean</span><span class="p">(</span><span class="s">"activo"</span><span class="p">));</span>
+<span class="w">        </span><span class="c1">// descripcion y creado igual</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">p</span><span class="p">;</span>
+<span class="w">    </span><span class="p">};</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JdbcTemplate</span><span class="w"> </span><span class="n">jdbc</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ProductoDaoJdbc</span><span class="p">(</span><span class="n">JdbcTemplate</span><span class="w"> </span><span class="n">jdbc</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">jdbc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">jdbc</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Producto</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">listar</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">jdbc</span><span class="p">.</span><span class="na">query</span><span class="p">(</span><span class="s">"SELECT id, codigo, nombre, descripcion, precio, stock, activo, creado "</span>
+<span class="w">                </span><span class="o">+</span><span class="w"> </span><span class="s">"FROM productos ORDER BY nombre"</span><span class="p">,</span><span class="w"> </span><span class="n">MAPEADOR</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">contarStockBajo</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">limite</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">jdbc</span><span class="p">.</span><span class="na">queryForObject</span><span class="p">(</span><span class="s">"SELECT COUNT(*) FROM productos WHERE stock &lt; ?"</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">limite</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// contar() y contarActivos() con SELECT COUNT(*)</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+</ol>
+<p>El código completo está en la carpeta <a href="https://github.com/upeu271/271ciclo3-corp-bomstart/tree/main/lp1/u2-bomstart-spring/src/main/java/com/upeu/bomstart/dao"><code>dao</code></a> del ejemplo.</p>
+<p><strong>Error frecuente:</strong> <code>No qualifying bean of type 'ProductoDao' available</code> o <code>expected single matching bean but found 2</code>. La propiedad <code>bomstart.persistencia</code> no coincide con ninguna implementación, o falta <code>@ConditionalOnProperty</code> en una de ellas: debe quedar activa exactamente una.</p>
+<p><strong>Producto del paso:</strong> entidad, repositorio y DAO con sus dos implementaciones.</p>
+<h3 id="36-crear-el-servicio-y-los-controladores">3.6 Crear el servicio y los controladores<a class="headerlink" href="#36-crear-el-servicio-y-los-controladores" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>Servicio</strong> (<code>services/ProductoService.java</code> y <code>ProductoServiceImpl.java</code>): depende del DAO, no del repositorio.</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Service</span>
+<span class="nd">@Transactional</span><span class="p">(</span><span class="n">readOnly</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ProductoServiceImpl</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">ProductoService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">STOCK_MINIMO</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ProductoDao</span><span class="w"> </span><span class="n">dao</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ProductoServiceImpl</span><span class="p">(</span><span class="n">ProductoDao</span><span class="w"> </span><span class="n">dao</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">dao</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dao</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Producto</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">listar</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">dao</span><span class="p">.</span><span class="na">listar</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">contarStockBajo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">dao</span><span class="p">.</span><span class="na">contarStockBajo</span><span class="p">(</span><span class="n">STOCK_MINIMO</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// contar() y contarActivos() delegan en el DAO</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Controlador de verificación</strong> (<code>controller/HomeController.java</code>): antes de hacer vistas, comprueba que la aplicación llega a la base de datos.</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/estado"</span><span class="p">)</span>
+<span class="nd">@ResponseBody</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">estado</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">"OK: BomStart conectado a la base de datos. Productos registrados: "</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">servicio</span><span class="p">.</span><span class="na">contar</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Controlador de productos</strong> (<code>controller/ProductoController.java</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="nd">@Controller</span>
+<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">"/productos"</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ProductoController</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ProductoService</span><span class="w"> </span><span class="n">servicio</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ProductoController</span><span class="p">(</span><span class="n">ProductoService</span><span class="w"> </span><span class="n">servicio</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">servicio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">servicio</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@GetMapping</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">listar</span><span class="p">(</span><span class="n">Model</span><span class="w"> </span><span class="n">model</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">model</span><span class="p">.</span><span class="na">addAttribute</span><span class="p">(</span><span class="s">"productos"</span><span class="p">,</span><span class="w"> </span><span class="n">servicio</span><span class="p">.</span><span class="na">listar</span><span class="p">());</span>
+<span class="w">        </span><span class="n">model</span><span class="p">.</span><span class="na">addAttribute</span><span class="p">(</span><span class="s">"stockBajo"</span><span class="p">,</span><span class="w"> </span><span class="n">servicio</span><span class="p">.</span><span class="na">contarStockBajo</span><span class="p">());</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="s">"productos/listar"</span><span class="p">;</span><span class="w">   </span><span class="c1">// templates/productos/listar.html</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+</li>
+</ol>
+<p>Ejecuta <code>BomstartApplication</code> y abre <code>http://localhost:8080/estado</code>. Luego cambia a <code>bomstart.persistencia=jdbc</code>, reinicia y vuelve a abrirlo: el resultado debe ser el mismo. Compara en la consola el SQL que genera Hibernate con el que escribiste.</p>
+<p><strong>Error frecuente:</strong> <code>Communications link failure</code>. MySQL no está encendido en Laragon o la base <code>bomstart</code> no existe.</p>
+<p><strong>Producto del paso:</strong> <code>/estado</code> responde con la cantidad de productos, con JPA y con JDBC.</p>
+<h3 id="37-crear-las-vistas-con-thymeleaf-fragmentos-y-bootstrap">3.7 Crear las vistas con Thymeleaf, fragmentos y Bootstrap<a class="headerlink" href="#37-crear-las-vistas-con-thymeleaf-fragmentos-y-bootstrap" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>Plantillas reutilizables</strong> (<code>templates/fragments/layout.html</code>): define <code>head(titulo)</code>, <code>navbar(activo)</code>, <code>footer</code> y <code>scripts</code> con <code>th:fragment</code>. Por ejemplo, la barra de navegación:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">nav</span> <span class="na">th:fragment</span><span class="o">=</span><span class="s">"navbar(activo)"</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar navbar-expand-lg navbar-dark bg-bom"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"container"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar-brand fw-bold"</span> <span class="na">th:href</span><span class="o">=</span><span class="s">"@{/}"</span><span class="p">&gt;&lt;</span><span class="nt">i</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-shop"</span><span class="p">&gt;&lt;/</span><span class="nt">i</span><span class="p">&gt;</span> BomStart<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">button</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar-toggler"</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">data-bs-toggle</span><span class="o">=</span><span class="s">"collapse"</span> <span class="na">data-bs-target</span><span class="o">=</span><span class="s">"#menu"</span>
+            <span class="na">aria-controls</span><span class="o">=</span><span class="s">"menu"</span> <span class="na">aria-expanded</span><span class="o">=</span><span class="s">"false"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Abrir menú"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar-toggler-icon"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"collapse navbar-collapse"</span> <span class="na">id</span><span class="o">=</span><span class="s">"menu"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar-nav ms-auto"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item"</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">th:classappend</span><span class="o">=</span><span class="s">"${activo == 'inicio'} ? 'active'"</span> <span class="na">th:href</span><span class="o">=</span><span class="s">"@{/}"</span><span class="p">&gt;</span>Inicio<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item"</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">th:classappend</span><span class="o">=</span><span class="s">"${activo == 'productos'} ? 'active'"</span> <span class="na">th:href</span><span class="o">=</span><span class="s">"@{/productos}"</span><span class="p">&gt;</span>Productos<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Landing</strong> (<code>templates/index.html</code>): el HTML del paso 3.2, usando los fragmentos y mostrando los indicadores que envía <code>HomeController</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">head</span> <span class="na">th:replace</span><span class="o">=</span><span class="s">"~{fragments/layout :: head('Inicio')}"</span><span class="p">&gt;&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">nav</span> <span class="na">th:replace</span><span class="o">=</span><span class="s">"~{fragments/layout :: navbar('inicio')}"</span><span class="p">&gt;&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+...
+<span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"display-6 fw-bold"</span> <span class="na">th:text</span><span class="o">=</span><span class="s">"${totalProductos}"</span><span class="p">&gt;</span>8<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Listado</strong> (<code>templates/productos/listar.html</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">tr</span> <span class="na">th:each</span><span class="o">=</span><span class="s">"p : ${productos}"</span> <span class="na">th:classappend</span><span class="o">=</span><span class="s">"${!p.activo} ? 'table-secondary'"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">code</span> <span class="na">th:text</span><span class="o">=</span><span class="s">"${p.codigo}"</span><span class="p">&gt;</span>ABR-001<span class="p">&lt;/</span><span class="nt">code</span><span class="p">&gt;&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">td</span> <span class="na">th:text</span><span class="o">=</span><span class="s">"${p.nombre}"</span><span class="p">&gt;</span>Arroz superior 5 kg<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end text-nowrap"</span>
+      <span class="na">th:text</span><span class="o">=</span><span class="s">"'S/ ' + ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}"</span><span class="p">&gt;</span>S/ 24.90<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">td</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-end"</span> <span class="na">th:classappend</span><span class="o">=</span><span class="s">"${p.stockBajo} ? 'text-danger fw-bold'"</span> <span class="na">th:text</span><span class="o">=</span><span class="s">"${p.stock}"</span><span class="p">&gt;</span>18<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">th:if</span><span class="o">=</span><span class="s">"${p.activo}"</span> <span class="na">class</span><span class="o">=</span><span class="s">"badge text-bg-success"</span><span class="p">&gt;</span>Activo<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">th:unless</span><span class="o">=</span><span class="s">"${p.activo}"</span> <span class="na">class</span><span class="o">=</span><span class="s">"badge text-bg-secondary"</span><span class="p">&gt;</span>Inactivo<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">td</span> <span class="na">th:text</span><span class="o">=</span><span class="s">"${#temporals.format(p.creado, 'dd/MM/yyyy')}"</span><span class="p">&gt;</span>01/03/2027<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">tr</span> <span class="na">th:if</span><span class="o">=</span><span class="s">"${#lists.isEmpty(productos)}"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">td</span> <span class="na">colspan</span><span class="o">=</span><span class="s">"6"</span> <span class="na">class</span><span class="o">=</span><span class="s">"text-center"</span><span class="p">&gt;</span>No hay productos registrados.<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Copia tu <code>app.css</code> de marca a <code>static/css/</code> y la ilustración a <code>static/img/</code>.</p>
+</li>
+</ol>
+<p>Abre <code>http://localhost:8080/</code> y <code>http://localhost:8080/productos</code> y verifícalos en 375 y 1280 px.</p>
+<p><strong>Error frecuente:</strong> <code>TemplateInputException: Error resolving template [productos/listar]</code>. El nombre que devuelve el controlador no coincide con la ruta del archivo dentro de <code>templates/</code> (mayúsculas, carpeta o extensión).</p>
+<p><strong>Producto del paso:</strong> landing y listado servidos por Spring Boot, con datos de MySQL, fragmentos reutilizables y Bootstrap.</p>
+<p><strong>Evidencia de aprendizaje:</strong> proyecto Web MVC conectado a la base de datos que presenta el listado de una entidad, con DAO en JDBC y ORM (refleja el 1.4).</p>
+<h2 id="4-crea-actividad-autonoma">4. Crea: actividad autónoma<a class="headerlink" href="#4-crea-actividad-autonoma" title="Permanent link">&para;</a></h2>
+<p>Tiempo: 3h fuera del aula.</p>
+<h3 id="41-actividad">4.1 Actividad<a class="headerlink" href="#41-actividad" title="Permanent link">&para;</a></h3>
+<p>Lleva la arquitectura a tu proyecto integrador.</p>
+<ol>
+<li>Crea el proyecto Spring Boot de tu proyecto integrador con la entidad principal de tu dominio (la misma tabla que diseñaste en BD1) y su <code>import.sql</code> con al menos diez registros.</li>
+<li>Implementa su DAO con las dos versiones (JDBC y ORM) y demuestra que <code>/estado</code> y el listado dan lo mismo con ambas.</li>
+<li>Agrega al DAO un método propio del dominio (por ejemplo, contar los registros que cumplen una condición) en las dos implementaciones, y muéstralo en la vista.</li>
+<li>Pasa tu landing de la Unidad 1 a Bootstrap como <code>index.html</code>, con los fragmentos <code>head</code>, <code>navbar</code> y <code>footer</code>.</li>
+<li>Documenta el flujo de una petición <code>GET</code> de tu listado con un diagrama Mermaid como la Figura 2.</li>
+<li>Recorre el laboratorio interactivo S6 y resuelve su mini-quiz.</li>
+</ol>
+<h3 id="42-proposito">4.2 Propósito<a class="headerlink" href="#42-proposito" title="Permanent link">&para;</a></h3>
+<p>Que tu proyecto integrador tenga desde hoy la arquitectura por capas sobre la que construirás el CRUD, las validaciones, las relaciones y los reportes de la unidad.</p>
+<p>Esta actividad autónoma se desarrolla sobre el proyecto de fin de curso del equipo. El producto de la unidad se construye por acumulación de los avances de cada sesión; por eso, la evidencia de esta sesión debe incorporarse a la documentación del proyecto.</p>
+<h3 id="43-indicaciones">4.3 Indicaciones<a class="headerlink" href="#43-indicaciones" title="Permanent link">&para;</a></h3>
+<p>Entrega un PDF con el siguiente nombre:</p>
+<div class="highlight"><pre><span></span><code>S06_Equipo##_ApellidoNombre.pdf
+</code></pre></div>
+<p>Cada captura de pantalla del informe debe mostrar, sin recortar, el reloj del sistema (fecha y hora) y tu usuario o foto de perfil (Windows, VS Code o navegador) visibles en pantalla.</p>
+<h4 id="431-estructura-del-informe">4.3.1 Estructura del informe<a class="headerlink" href="#431-estructura-del-informe" title="Permanent link">&para;</a></h4>
+<p><strong>Datos del estudiante:</strong> nombre, equipo, sesión, rol o aporte realizado, link de GitHub.</p>
+<p><strong>Evidencia técnica:</strong> capturas con una breve explicación, organizadas en los mismos bloques de la rúbrica (4.6).</p>
+<p><strong>Error o hallazgo:</strong> un error real diagnosticado.</p>
+<p><strong>Reflexión técnica breve</strong> (5 a 8 líneas):</p>
+<div class="highlight"><pre><span></span><code>Compara el SQL que escribiste en el DAO JDBC con el que generó Hibernate en la consola.
+¿Cuándo preferirías JDBC y cuándo un ORM en tu proyecto integrador? ¿Por qué el servicio no debe saberlo?
+</code></pre></div>
+<p><strong>Anexo: Feedback de la sesión</strong> (última hoja del PDF)</p>
+<ol>
+<li>¿Cuál es el aprendizaje más importante que te llevas de la clase de hoy?</li>
+<li>¿Qué punto de la clase te resultó más confuso o te dejó con dudas?</li>
+<li>¿Tienes alguna pregunta que te gustaría que sea respondida la siguiente clase?</li>
+<li>Sobre tu nivel de comprensión: ¡Entendido! / Más o menos / Necesito ayuda.</li>
+<li>¿Cómo puedo ayudarte a comprender mejor el tema?</li>
+<li>¿Cómo te autoevaluarías? Muy comprometido/a / Comprometido/a / Poco comprometido/a.</li>
+<li>Mi satisfacción con la clase fue... (del 1 al 10).</li>
+</ol>
+<h3 id="44-criterios-minimos-de-aceptacion">4.4 Criterios mínimos de aceptación<a class="headerlink" href="#44-criterios-minimos-de-aceptacion" title="Permanent link">&para;</a></h3>
+<ul>
+<li>El archivo respeta el nombre solicitado.</li>
+<li>El proyecto arranca con el perfil <code>dev</code> y se conecta a MySQL; <code>/estado</code> responde con la cantidad de registros.</li>
+<li>El DAO tiene una interfaz y dos implementaciones (JDBC y ORM) seleccionables por propiedad, y ambas devuelven lo mismo (capturas de las dos).</li>
+<li>El listado se genera con <code>th:each</code> desde la base de datos, con Bootstrap y los fragmentos reutilizables.</li>
+<li>La landing está hecha con Bootstrap y se ve bien en 375 y 1280 px.</li>
+<li>Cada captura muestra reloj y usuario o perfil; las fechas son coherentes con los commits de GitHub.</li>
+<li>Incluye un error o hallazgo, la reflexión y el Anexo de feedback.</li>
+</ul>
+<h3 id="45-preguntas-de-defensa">4.5 Preguntas de defensa<a class="headerlink" href="#45-preguntas-de-defensa" title="Permanent link">&para;</a></h3>
+<ol>
+<li>¿Qué diferencia hay entre un framework de CSS, uno de frontend y uno de backend? Da un ejemplo de cada uno.</li>
+<li>Sigue el recorrido de <code>GET /productos</code> por las capas de tu proyecto: ¿qué clase interviene en cada paso?</li>
+<li>¿Qué cambia y qué no cuando pasas de <code>bomstart.persistencia=jpa</code> a <code>jdbc</code>?</li>
+<li>¿Por qué el <code>?</code> del SQL en JDBC protege contra la inyección SQL?</li>
+</ol>
+<h3 id="46-rubrica-de-evaluacion">4.6 Rúbrica de evaluación<a class="headerlink" href="#46-rubrica-de-evaluacion" title="Permanent link">&para;</a></h3>
+<p><strong>Tabla 10. Rúbrica de evaluación</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th style="text-align: right;">Peso (%)</th>
+<th>A (20 pts)</th>
+<th>B (15 pts)</th>
+<th>C (10 pts)</th>
+<th>D (5 pts)</th>
+<th style="text-align: right;">Nivel obtenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Proyecto MVC por capas y configuración por ambientes*</td>
+<td style="text-align: right;">25</td>
+<td>Paquetes por capa, perfiles <code>dev</code> y <code>demo</code>, conexión verificada con <code>/estado</code>.</td>
+<td>Estructura correcta con un detalle de configuración.</td>
+<td>Capas mezcladas o sin perfiles.</td>
+<td>El proyecto no arranca.</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>2. DAO con JDBC y ORM*</td>
+<td style="text-align: right;">30</td>
+<td>Interfaz y dos implementaciones seleccionables por propiedad, con el mismo resultado; SQL con parámetros.</td>
+<td>Dos implementaciones con un detalle (p. ej. un método solo en una).</td>
+<td>Solo una implementación o SQL concatenado.</td>
+<td>Acceso a datos en el controlador.</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>3. Listado con Thymeleaf, fragmentos y Bootstrap*</td>
+<td style="text-align: right;">25</td>
+<td>Listado con <code>th:each</code>, condicionales y formatos; fragmentos reutilizables; responsive.</td>
+<td>Listado correcto sin fragmentos o con detalles de diseño.</td>
+<td>Listado con datos fijos o sin Bootstrap.</td>
+<td>Sin vista.</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>4. Comprensión de frameworks y arquitectura*</td>
+<td style="text-align: right;">20</td>
+<td>Distingue tipos de frameworks, explica el flujo por capas y JDBC vs ORM con ejemplos propios.</td>
+<td>Explicación correcta con imprecisiones menores.</td>
+<td>Explicación superficial.</td>
+<td>Confunde los conceptos centrales.</td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>* Agregado manual (el criterio no es cita literal del sílabo).</p>
+<p>Nota final = suma de (<code>Peso</code> / 100 × <code>Puntos del nivel obtenido</code>) = ____ / 20.</p>
+<p>Para usar la rúbrica con IA, solicita:</p>
+<div class="highlight"><pre><span></span><code>Evalúa el PDF usando la rúbrica de la sesión (A=20, B=15, C=10, D=5).
+Justifica cada nivel, verifica reloj y usuario visibles y coherencia con los commits.
+Calcula la nota: suma de (Peso/100 × Puntos). Indica 2 fortalezas y 2 recomendaciones.
+</code></pre></div>
+<h2 id="5-cierre">5. Cierre<a class="headerlink" href="#5-cierre" title="Permanent link">&para;</a></h2>
+<p>Tiempo: 5 min.</p>
+<p><strong>Resumen breve:</strong> un framework resuelve lo repetitivo para que te concentres en el negocio: Bootstrap la interfaz, Spring Boot el servidor. BomStart ya es una aplicación MVC por capas que lee productos de MySQL con un DAO que puede usar JDBC u ORM sin que el resto lo note.</p>
+<p><strong>Dinámica participativa:</strong> el docente nombra una tecnología (Tailwind, Angular, Laravel, Hibernate, JdbcTemplate, Thymeleaf, React...) y el aula la ubica en la capa o el tipo de framework que corresponde.</p>
+<p><strong>Metacognición:</strong> ¿qué capa de tu proyecto podrías explicar ya sin mirar el código y cuál todavía no?</p>
+<p><strong>Proyección:</strong> en S7 completas el CRUD de la entidad principal: formularios con Thymeleaf, <code>@PostMapping</code>, y los métodos <code>guardar</code>, <code>buscarPorId</code> y <code>eliminar</code> del DAO en sus dos versiones.</p>
+<h2 id="bibliografia">Bibliografía<a class="headerlink" href="#bibliografia" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Richards, M., &amp; Ford, N. (2025). <em>Fundamentals of software architecture: A modern engineering approach</em> (2.ª ed.). O'Reilly Media.</li>
+<li>Reddy, K. S. P., &amp; Upadhyayula, S. (2022). <em>Beginning Spring Boot 3: Build dynamic cloud-native Java applications and microservices</em> (2.ª ed.). Apress. <a href="https://doi.org/10.1007/978-1-4842-8792-7">https://doi.org/10.1007/978-1-4842-8792-7</a></li>
+<li>Tudose, C. (2023). <em>Java persistence with Spring Data and Hibernate</em>. Manning.</li>
+<li>Walls, C. (2022). <em>Spring in action</em> (6.ª ed.). Manning.</li>
+<li>Álvarez Caules, C. (2024). <em>Arquitectura Java sólida y patrones</em>. Arquitectura Java.</li>
+<li>Bootstrap Team. (s. f.). <em>Bootstrap 5.3 documentation</em>. <a href="https://getbootstrap.com/docs/5.3/">https://getbootstrap.com/docs/5.3/</a></li>
+<li>Spring. (s. f.). <em>Spring Boot reference documentation</em>. <a href="https://docs.spring.io/spring-boot/">https://docs.spring.io/spring-boot/</a></li>
+<li>Spring. (s. f.). <em>Spring Data JPA reference documentation</em>. <a href="https://docs.spring.io/spring-data/jpa/reference/">https://docs.spring.io/spring-data/jpa/reference/</a></li>
+<li>Thymeleaf. (s. f.). <em>Tutorial: Using Thymeleaf</em>. <a href="https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html">https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.top", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S6 · Frameworks, Bootstrap y Spring Boot · LP1 BomStart</title>
+  <meta name="description" content="Mapa de frameworks, Bootstrap frente a CSS nativo, el viaje de una petición por Spring MVC, DAO con JDBC y ORM, y un simulador de Thymeleaf.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .bandeja { display: grid; gap: .8rem; }
+    @media (min-width: 760px) { .bandeja { grid-template-columns: repeat(3, 1fr); } }
+    .cesta { border: 2px dashed var(--borde); border-radius: 12px; padding: .7rem; min-height: 150px; transition: border-color .2s, background .2s; cursor: pointer; }
+    .cesta:hover, .cesta.lista { border-color: var(--marca); background: var(--marca-suave); }
+    .cesta h3 { margin: 0 0 .4rem; font-size: 1rem; }
+    .ficha { display: inline-block; margin: .2rem; padding: .3rem .7rem; border-radius: 999px; font: 700 .85rem var(--fuente); border: 2px solid var(--borde); background: var(--superficie); color: var(--texto); cursor: pointer; transition: transform .15s; }
+    .ficha:hover { transform: translateY(-2px); }
+    .ficha[aria-pressed="true"] { border-color: var(--acento); box-shadow: 0 0 0 3px rgba(245,165,36,.35); }
+    .ficha.ok { border-color: var(--ok); background: var(--ok-suave); cursor: default; }
+    .ficha.mal { animation: sacudir .35s; border-color: var(--error); }
+    .comparar { display: grid; gap: .8rem; }
+    @media (min-width: 900px) { .comparar { grid-template-columns: 1fr 1fr; } }
+    .pantalla { margin: .8rem auto 0; border: 10px solid #2b3240; border-radius: 16px; background: #fff; padding: 10px; transition: width .25s; overflow: hidden; }
+    .rej { display: flex; flex-wrap: wrap; margin: -5px; }
+    .rej > div { padding: 5px; transition: width .35s; }
+    .rej .card-sim { background: #e3f0f8; border: 1px solid #b8d8ea; border-radius: 8px; padding: .5rem; font: 600 .75rem var(--fuente); color: #0f5f8c; min-height: 60px; }
+    .bp { display: flex; gap: 4px; flex-wrap: wrap; margin-top: .5rem; }
+    .bp span { font: 700 .75rem var(--mono); padding: .15rem .5rem; border-radius: 6px; background: var(--borde); color: var(--suave); }
+    .bp span.on { background: var(--marca); color: #fff; }
+    .interruptor { display: inline-flex; border: 2px solid var(--marca); border-radius: 999px; overflow: hidden; margin-bottom: .8rem; }
+    .interruptor button { border: 0; background: var(--superficie); color: var(--texto); padding: .4rem 1rem; font: 700 .85rem var(--mono); cursor: pointer; }
+    .interruptor button[aria-pressed="true"] { background: var(--marca); color: #fff; }
+    :root[data-tema="oscuro"] .interruptor button[aria-pressed="true"] { color: #0b1020; }
+    .deps label { display: flex; gap: .5rem; align-items: flex-start; padding: .35rem 0; border-bottom: 1px solid var(--borde); cursor: pointer; }
+    .deps input { margin-top: .3rem; accent-color: var(--marca); }
+    .deps small { display: block; color: var(--suave); }
+    .arbol { font: .8rem/1.55 var(--mono); white-space: pre; }
+    .salida-thy { border: 1px solid var(--borde); border-radius: 10px; background: #fff; color: #1d2433; padding: .6rem; overflow-x: auto; }
+    .salida-thy table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    .salida-thy th, .salida-thy td { border-bottom: 1px solid #dfe3ec; padding: .35rem .5rem; text-align: left; }
+    .salida-thy .text-danger { color: #c2362b; font-weight: 700; } .salida-thy .table-secondary { background: #eceef2; color: #5b6476; }
+    .salida-thy .badge { padding: .1rem .45rem; border-radius: 6px; font-size: .75rem; color: #fff; } .salida-thy .ok { background: #1f8a4c; } .salida-thy .off { background: #7f8ba3; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 2 · Sesión 6</span>
+      <h1>Frameworks, Bootstrap y arquitectura Web MVC con Spring Boot</h1>
+      <p>De escribir todo a mano a apoyarte en frameworks: Bootstrap para la interfaz y Spring Boot para el servidor. Sigue una petición por las capas de BomStart y compara el acceso a datos con <strong>JDBC</strong> y con un <strong>ORM</strong>.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#viaje">Viaje por Spring MVC</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="mapa" aria-labelledby="t-mapa">
+      <h2 id="t-mapa">1. Laboratorio: ¿qué tipo de framework es?</h2>
+      <p class="bajada">Toca una tecnología y luego la caja donde corresponde. Si aciertas, se queda; si no, te dice por qué.</p>
+      <div class="tarjeta">
+        <div id="fichas" style="margin-bottom:1rem"></div>
+        <div class="bandeja" id="cestas"></div>
+        <p class="nota" id="mapa-nota" aria-live="polite" style="margin-bottom:0">Elige una tecnología.</p>
+      </div>
+    </section>
+
+    <section id="bootstrap" aria-labelledby="t-bs">
+      <h2 id="t-bs">2. Laboratorio: CSS nativo frente a Bootstrap</h2>
+      <p class="bajada">La misma tarjeta de categoría, dos formas de hacerla. Debajo, la rejilla de Bootstrap: elige las clases y arrastra el ancho de la pantalla.</p>
+      <div class="tarjeta">
+        <div class="comparar">
+          <div><strong>Unidad 1 · CSS nativo</strong><pre class="codigo" id="cmp-nativo"></pre></div>
+          <div><strong>Unidad 2 · Bootstrap</strong><pre class="codigo" id="cmp-bs"></pre></div>
+        </div>
+        <div class="fila" style="margin-top:1rem">
+          <div class="campo"><label for="g-xs">Base</label><select id="g-xs"></select></div>
+          <div class="campo"><label for="g-sm">≥ 576 px (sm)</label><select id="g-sm"></select></div>
+          <div class="campo"><label for="g-md">≥ 768 px (md)</label><select id="g-md"></select></div>
+          <div class="campo"><label for="g-lg">≥ 992 px (lg)</label><select id="g-lg"></select></div>
+        </div>
+        <div class="campo"><label for="g-ancho">Ancho de pantalla: <output id="g-o-ancho">1024</output> px</label><input id="g-ancho" type="range" min="320" max="1400" value="1024" step="2"></div>
+        <div class="chips" id="g-dispositivos"></div>
+        <div class="bp" id="g-bp" aria-live="polite"></div>
+        <pre class="codigo" id="g-codigo"></pre>
+        <div style="overflow:hidden" id="g-marco"><div class="pantalla" id="g-pantalla"><div class="rej" id="g-rej"></div></div></div>
+      </div>
+    </section>
+
+    <section id="viaje" aria-labelledby="t-viaje">
+      <h2 id="t-viaje">3. El viaje de GET /productos por las capas</h2>
+      <p class="bajada">Elige la implementación del DAO y recorre la petición. Fíjate en lo que cambia (solo la capa de acceso a datos) y en lo que no.</p>
+      <div class="tarjeta">
+        <div class="interruptor" role="group" aria-label="Implementación del DAO">
+          <button type="button" data-dao="jpa" aria-pressed="true">bomstart.persistencia=jpa</button>
+          <button type="button" data-dao="jdbc" aria-pressed="false">=jdbc</button>
+        </div>
+        <div id="recorrido-mvc"></div>
+      </div>
+    </section>
+
+    <section id="initializr" aria-labelledby="t-init">
+      <h2 id="t-init">4. Laboratorio: arma tu proyecto en Spring Initializr</h2>
+      <p class="bajada">Marca las dependencias. Verás qué agrega cada una al <code>pom.xml</code> y qué pasa si falta alguna que BomStart necesita.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta deps" id="deps"></div>
+        <div class="tarjeta">
+          <div id="init-diagnostico" class="nota" aria-live="polite"></div>
+          <pre class="codigo" id="init-pom"></pre>
+          <strong>Paquetes del proyecto</strong>
+          <pre class="codigo arbol" id="init-arbol"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="dao" aria-labelledby="t-dao">
+      <h2 id="t-dao">5. Laboratorio: el mismo DAO, con JDBC y con ORM</h2>
+      <p class="bajada">Elige una operación. A la izquierda, lo que escribes con JDBC; a la derecha, con Spring Data JPA y el SQL que genera Hibernate. Abajo, el resultado: debe ser idéntico.</p>
+      <div class="tarjeta">
+        <div class="chips" id="dao-ops" role="group" aria-label="Operación"></div>
+        <div class="rejilla dos" style="margin-top:.8rem">
+          <div><strong>ProductoDaoJdbc</strong><pre class="codigo" id="dao-jdbc"></pre></div>
+          <div><strong>ProductoDaoJpa + Hibernate</strong><pre class="codigo" id="dao-jpa"></pre></div>
+        </div>
+        <div class="tabla-desliza"><table class="tabla-lab" id="dao-resultado"></table></div>
+        <p class="nota" id="dao-nota" style="margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section id="thymeleaf" aria-labelledby="t-thy">
+      <h2 id="t-thy">6. Laboratorio: simulador de Thymeleaf</h2>
+      <p class="bajada">Edita la plantilla o los datos del <code>Model</code> y mira el HTML que llegaría al navegador. Soporta <code>th:text</code>, <code>th:each</code>, <code>th:if</code>, <code>th:unless</code> y <code>th:classappend</code>. Reto: agrega la columna Estado con <code>&lt;span class="badge ok"&gt;Activo&lt;/span&gt;</code> usando <code>th:if</code>, y <code>class="badge off"</code> para Inactivo con <code>th:unless</code>.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta">
+          <div class="campo"><label for="thy-plantilla">Plantilla (templates/productos/listar.html)</label><textarea id="thy-plantilla" rows="14" spellcheck="false" style="font:.8rem/1.5 var(--mono)"></textarea></div>
+          <div class="campo"><label for="thy-modelo">Model (lo que puso el controlador)</label><textarea id="thy-modelo" rows="9" spellcheck="false" style="font:.8rem/1.5 var(--mono)"></textarea></div>
+        </div>
+        <div class="tarjeta">
+          <strong>Resultado en el navegador</strong>
+          <div class="salida-thy" id="thy-salida" aria-live="polite"></div>
+          <strong style="display:block;margin-top:.8rem">HTML generado</strong>
+          <pre class="codigo" id="thy-html" style="max-height:260px"></pre>
+          <p id="thy-error" class="mal"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">7. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 6, el = LP1.el, R = LP1.resaltar, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ========== 1. Clasificador de frameworks ==========
+    var CESTAS = { css: ['🎨 Framework CSS', 'Estilos, rejilla y componentes visuales'], front: ['🖥️ Framework frontend', 'Interfaces que se actualizan en el navegador'], back: ['⚙️ Framework backend', 'Rutas, controladores, datos y seguridad en el servidor'] };
+    var TECNO = [
+      ['Bootstrap', 'css', 'Clases como row, col-md-6, btn: estilos y rejilla. Lo usarás con Spring Boot.'],
+      ['Tailwind CSS', 'css', 'Clases utilitarias (p-4, flex, text-center). La T del TALL stack.'],
+      ['Bulma', 'css', 'Framework CSS sin JavaScript, solo clases.'],
+      ['React', 'front', 'Librería de componentes de interfaz en el navegador (Meta).'],
+      ['Angular', 'front', 'Framework completo de frontend con TypeScript. Lo verás en LP2.'],
+      ['Vue', 'front', 'Framework progresivo de frontend.'],
+      ['Spring Boot', 'back', 'Backend en Java: el de esta unidad.'],
+      ['Laravel', 'back', 'Backend en PHP: la L de TALL (Tailwind, Alpine.js, Laravel, Livewire).'],
+      ['Django', 'back', 'Backend en Python, "baterías incluidas".'],
+      ['Express', 'back', 'Backend minimalista en Node.js.']
+    ];
+    var elegida = null, aciertos = 0;
+    var cFichas = document.getElementById('fichas'), cCestas = document.getElementById('cestas'), nota = document.getElementById('mapa-nota');
+    TECNO.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (t) {
+      var f = el('button', { type: 'button', class: 'ficha', texto: t[0], 'aria-pressed': 'false' });
+      f.addEventListener('click', function () {
+        if (f.classList.contains('ok')) return;
+        elegida = { t: t, f: f };
+        cFichas.querySelectorAll('.ficha').forEach(function (x) { x.setAttribute('aria-pressed', String(x === f)); });
+        cCestas.querySelectorAll('.cesta').forEach(function (c) { c.classList.add('lista'); });
+        nota.innerHTML = '¿Dónde va <strong>' + t[0] + '</strong>? Toca una caja.';
+      });
+      cFichas.append(f);
+    });
+    Object.keys(CESTAS).forEach(function (k) {
+      var c = el('div', { class: 'cesta', role: 'button', tabindex: '0', 'data-tipo': k, html: '<h3>' + CESTAS[k][0] + '</h3><p class="pista" style="margin:0 0 .4rem">' + CESTAS[k][1] + '</p><div class="dentro"></div>' });
+      function soltar() {
+        if (!elegida) return;
+        cCestas.querySelectorAll('.cesta').forEach(function (x) { x.classList.remove('lista'); });
+        if (elegida.t[1] === k) {
+          elegida.f.classList.add('ok'); elegida.f.setAttribute('aria-pressed', 'false');
+          c.querySelector('.dentro').append(elegida.f); aciertos++;
+          nota.innerHTML = '<strong class="ok">¡Bien!</strong> ' + elegida.t[2] + (aciertos === TECNO.length ? ' <strong>Completaste el mapa. 🎉</strong>' : '');
+        } else {
+          var f = elegida.f; f.classList.remove('mal'); void f.offsetWidth; f.classList.add('mal');
+          nota.innerHTML = '<strong class="mal">No es ahí.</strong> Pista: ' + elegida.t[2];
+        }
+        elegida = null;
+      }
+      c.addEventListener('click', soltar);
+      c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); soltar(); } });
+      cCestas.append(c);
+    });
+
+    // ========== 2. Nativo vs Bootstrap + rejilla ==========
+    document.getElementById('cmp-nativo').innerHTML = R('<div class="rejilla cuatro">\n  <article class="tarjeta">\n    <h3>Bebidas</h3>\n    <a class="boton" href="#">Ver</a>\n  </article>\n</div>', 'html') + '\n\n' + R('.rejilla { display: grid; gap: 1rem;\n  grid-template-columns: 1fr; }\n@media (min-width: 600px) {\n  .rejilla.cuatro { grid-template-columns: repeat(2, 1fr); } }\n@media (min-width: 900px) {\n  .rejilla.cuatro { grid-template-columns: repeat(4, 1fr); } }\n.tarjeta { border: 1px solid #dfe3ec;\n  border-radius: 12px; padding: 1.2rem; }\n.boton { padding: .6rem 1.1rem;\n  border-radius: 10px; background: #0f5f8c; color: #fff; }', 'css');
+    document.getElementById('cmp-bs').innerHTML = R('<div class="row g-3">\n  <div class="col-12 col-sm-6 col-lg-3">\n    <article class="card h-100">\n      <div class="card-body">\n        <h3 class="h5">Bebidas</h3>\n        <a class="btn btn-primary" href="#">Ver</a>\n      </div>\n    </article>\n  </div>\n</div>', 'html') + '\n\n<span class="c">/* Sin CSS propio: las clases ya traen\n   la rejilla, los bordes, el padding y el botón.\n   Solo agregas lo de tu marca en app.css */</span>';
+    var BPS = [['xs', 0], ['sm', 576], ['md', 768], ['lg', 992], ['xl', 1200], ['xxl', 1400]];
+    var sel = { xs: document.getElementById('g-xs'), sm: document.getElementById('g-sm'), md: document.getElementById('g-md'), lg: document.getElementById('g-lg') };
+    var inicial = { xs: '12', sm: '6', md: '', lg: '3' };
+    Object.keys(sel).forEach(function (k) {
+      var ops = (k === 'xs' ? [] : [['', '(hereda)']]).concat(['12', '6', '4', '3'].map(function (v) { return [v, 'col-' + (k === 'xs' ? '' : k + '-') + v + ' (' + (12 / v) + ' por fila)']; }));
+      sel[k].innerHTML = ops.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+      sel[k].value = inicial[k]; sel[k].addEventListener('change', rejilla);
+    });
+    var ancho = document.getElementById('g-ancho');
+    [['📱 Celular', 375], ['📱 Tablet', 820], ['💻 Laptop', 1280]].forEach(function (d) {
+      document.getElementById('g-dispositivos').append(el('button', { type: 'button', texto: d[0] + ' ' + d[1] + ' px', onclick: function () { ancho.value = d[1]; rejilla(); } }));
+    });
+    ancho.addEventListener('input', rejilla);
+    function rejilla() {
+      var w = +ancho.value; document.getElementById('g-o-ancho').textContent = w;
+      var actual = BPS.filter(function (b) { return w >= b[1]; }).pop()[0];
+      document.getElementById('g-bp').innerHTML = BPS.map(function (b) { return '<span class="' + (b[0] === actual ? 'on' : '') + '">' + b[0] + (b[1] ? ' ≥' + b[1] : '') + '</span>'; }).join('');
+      var span = 12;
+      ['xs', 'sm', 'md', 'lg'].forEach(function (k) { var minimo = BPS.filter(function (b) { return b[0] === k; })[0][1]; if (w >= minimo && sel[k].value) span = +sel[k].value; });
+      var clases = ['xs', 'sm', 'md', 'lg'].filter(function (k) { return sel[k].value; }).map(function (k) { return 'col-' + (k === 'xs' ? '' : k + '-') + sel[k].value; }).join(' ');
+      document.getElementById('g-codigo').innerHTML = R('<div class="row g-3">\n  <div class="' + clases + '"> ... </div>\n</div>', 'html');
+      var pant = document.getElementById('g-pantalla'), marco = document.getElementById('g-marco');
+      var escala = Math.min(1, (marco.clientWidth - 10) / w);
+      pant.style.width = w + 'px'; pant.style.transform = 'scale(' + escala + ')'; pant.style.transformOrigin = 'top left';
+      document.getElementById('g-rej').innerHTML = ['Abarrotes', 'Bebidas', 'Lácteos', 'Limpieza', 'Panadería', 'Snacks'].map(function (n) { return '<div style="width:' + (span / 12 * 100) + '%"><div class="card-sim">' + n + '<br><small>' + span + '/12</small></div></div>'; }).join('');
+      marco.style.height = (pant.offsetHeight * escala + 16) + 'px';
+    }
+    rejilla();
+    window.addEventListener('resize', rejilla);
+
+    // ========== 3. Viaje por Spring MVC ==========
+    var dao = 'jpa', contRec = document.getElementById('recorrido-mvc');
+    function viaje() {
+      contRec.innerHTML = '';
+      var jpa = dao === 'jpa';
+      LP1.recorrido(contRec, {
+        id: 'mvc-' + dao, ancho: 960, alto: 330, intervalo: 4200, descripcion: 'Capas de Spring MVC en BomStart',
+        nodos: [
+          { id: 'nav', x: 10, y: 20, w: 140, h: 70, texto: 'Navegador', icono: '🧭' },
+          { id: 'ctl', x: 200, y: 20, w: 170, h: 70, texto: 'ProductoController', icono: '🎛️' },
+          { id: 'srv', x: 420, y: 20, w: 160, h: 70, texto: 'ProductoService', icono: '🧠' },
+          { id: 'dao', x: 630, y: 20, w: 150, h: 70, texto: 'ProductoDao\n(interfaz)', icono: '🔌' },
+          { id: 'impl', x: 630, y: 140, w: 150, h: 70, texto: jpa ? 'ProductoDaoJpa' : 'ProductoDaoJdbc', icono: jpa ? '🧩' : '🛠️' },
+          { id: 'tec', x: 820, y: 140, w: 130, h: 70, texto: jpa ? 'Hibernate\n(ORM)' : 'JdbcTemplate', icono: jpa ? '🐻' : '📜' },
+          { id: 'bd', x: 820, y: 250, w: 130, h: 70, texto: 'MySQL', icono: '🗄️' },
+          { id: 'vista', x: 200, y: 200, w: 170, h: 80, texto: 'Thymeleaf\nlistar.html', icono: '📄' }
+        ],
+        aristas: [
+          { id: 'n-c', de: 'nav', a: 'ctl', texto: 'GET /productos' }, { id: 'c-s', de: 'ctl', a: 'srv' }, { id: 's-d', de: 'srv', a: 'dao' },
+          { id: 'd-i', de: 'dao', a: 'impl' }, { id: 'i-t', de: 'impl', a: 'tec' }, { id: 't-b', de: 'tec', a: 'bd', texto: 'SQL' },
+          { id: 'c-v', de: 'ctl', a: 'vista', texto: 'Model' }, { id: 'v-n', de: 'vista', a: 'nav', texto: 'HTML' }
+        ],
+        pasos: [
+          { titulo: 'La petición llega al controlador', activos: ['nav', 'ctl'], aristas: ['n-c'], paquete: { arista: 'n-c', texto: 'GET /productos' }, html: '<p>Spring busca qué método atiende <code>GET /productos</code>: el que tiene <code>@GetMapping</code> dentro de <code>@RequestMapping("/productos")</code>.</p><pre class="codigo">' + R('@GetMapping\npublic String listar(Model model) { ... }', 'js') + '</pre>' },
+          { titulo: 'El controlador delega en el servicio', activos: ['ctl', 'srv'], aristas: ['c-s'], paquete: { arista: 'c-s', texto: 'servicio.listar()' }, html: '<p>El controlador no sabe de SQL: pide los datos al servicio, que Spring le inyectó por el constructor.</p>' },
+          { titulo: 'El servicio usa el contrato del DAO', activos: ['srv', 'dao'], aristas: ['s-d'], paquete: { arista: 's-d', texto: 'dao.listar()' }, html: '<p>El servicio aplica las reglas (por ejemplo, el mínimo de stock) y llama a <code>ProductoDao</code>, una <strong>interfaz</strong>. No sabe si detrás hay JDBC o JPA.</p>' },
+          { titulo: 'Spring eligió la implementación: ' + (jpa ? 'JPA' : 'JDBC'), activos: ['dao', 'impl'], aristas: ['d-i'], paquete: { arista: 'd-i', texto: jpa ? 'ProductoDaoJpa' : 'ProductoDaoJdbc', color: '#6d4bd1' }, html: '<p>Con <code>bomstart.persistencia=' + dao + '</code>, <code>@ConditionalOnProperty</code> activó <strong>' + (jpa ? 'ProductoDaoJpa' : 'ProductoDaoJdbc') + '</strong>. Cambia el interruptor de arriba y vuelve a este paso: solo cambia esta parte del camino.</p>' },
+          { titulo: jpa ? 'El ORM genera el SQL' : 'Tú escribiste el SQL', activos: ['impl', 'tec'], aristas: ['i-t'], paquete: { arista: 'i-t', texto: jpa ? 'findAll(Sort.by("nombre"))' : 'jdbc.query(...)' }, html: jpa ? '<p>Spring Data traduce <code>findAll(Sort.by("nombre"))</code> y Hibernate genera el SQL a partir de las anotaciones de <code>Producto</code>.</p>' : '<p><code>JdbcTemplate</code> envía tu SQL tal cual y un <code>RowMapper</code> convierte cada fila en un <code>Producto</code>.</p><pre class="codigo">SELECT id, codigo, nombre, ... FROM productos ORDER BY nombre</pre>' },
+          { titulo: 'La base de datos responde', activos: ['tec', 'bd'], aristas: ['t-b'], paquete: { arista: 't-b', texto: 'SELECT ... ORDER BY nombre', color: '#c2362b' }, html: '<p>MySQL devuelve las filas; ' + (jpa ? 'Hibernate' : 'el RowMapper') + ' las convierte en una <code>List&lt;Producto&gt;</code> que sube por las capas hasta el controlador.</p>' },
+          { titulo: 'El controlador llena el Model y elige la vista', activos: ['ctl', 'vista'], aristas: ['c-v'], paquete: { arista: 'c-v', texto: 'model + "productos/listar"', color: '#1f8a4c' }, html: '<pre class="codigo">' + R('model.addAttribute("productos", servicio.listar());\nreturn "productos/listar";', 'js') + '</pre><p>Spring busca <code>templates/productos/listar.html</code>.</p>' },
+          { titulo: 'Thymeleaf arma el HTML', activos: ['vista', 'nav'], aristas: ['v-n'], paquete: { arista: 'v-n', texto: '200 OK + HTML', color: '#1f8a4c' }, html: '<p><code>th:each</code> repite la fila por cada producto y Bootstrap le da el estilo. El navegador recibe HTML normal: no sabe que hubo Java detrás.</p>' }
+        ]
+      }, N);
+    }
+    document.querySelectorAll('[data-dao]').forEach(function (b) {
+      b.addEventListener('click', function () { dao = b.dataset.dao; document.querySelectorAll('[data-dao]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); viaje(); });
+    });
+    viaje();
+
+    // ========== 4. Spring Initializr ==========
+    var DEPS = [
+      ['webmvc', 'Spring Web', 'spring-boot-starter-webmvc', 'Spring MVC y Tomcat embebido: controladores y rutas.', true],
+      ['thymeleaf', 'Thymeleaf', 'spring-boot-starter-thymeleaf', 'Motor de plantillas del servidor.', true],
+      ['jpa', 'Spring Data JPA', 'spring-boot-starter-data-jpa', 'ORM: Hibernate + repositorios de Spring Data.', true],
+      ['jdbc', 'JDBC API', 'spring-boot-starter-jdbc', 'JdbcTemplate para el DAO con SQL nativo.', true],
+      ['mysql', 'MySQL Driver', 'mysql-connector-j', 'Controlador para hablar con MySQL.', true],
+      ['h2', 'H2 Database', 'h2', 'Base de datos en memoria (perfil demo y pruebas).', false],
+      ['validation', 'Validation', 'spring-boot-starter-validation', '@NotBlank, @Positive... (S8).', false],
+      ['lombok', 'Lombok', 'lombok', 'Genera getters, setters y constructores.', true],
+      ['devtools', 'Spring Boot DevTools', 'spring-boot-devtools', 'Reinicia la app al guardar.', false],
+      ['security', 'Spring Security', 'spring-boot-starter-security', 'Login y roles (Unidad 3). Si lo agregas ahora, ¡todo pedirá contraseña!', false]
+    ];
+    var marcadas = { webmvc: true, thymeleaf: true, jpa: true, jdbc: true, mysql: true, h2: true, validation: true, lombok: true, devtools: true };
+    var cDeps = document.getElementById('deps');
+    cDeps.append(el('strong', { texto: 'Dependencies' }));
+    DEPS.forEach(function (d) {
+      var c = el('input', { type: 'checkbox' }); c.checked = !!marcadas[d[0]];
+      c.addEventListener('change', function () { marcadas[d[0]] = c.checked; initializr(); });
+      cDeps.append(el('label', {}, [c, el('span', { html: '<strong>' + d[1] + '</strong><small>' + d[3] + '</small>' })]));
+    });
+    function initializr() {
+      var pom = DEPS.filter(function (d) { return marcadas[d[0]]; }).map(function (d) {
+        var g = d[2] === 'mysql-connector-j' ? 'com.mysql' : d[2] === 'h2' ? 'com.h2database' : d[2] === 'lombok' ? 'org.projectlombok' : 'org.springframework.boot';
+        return '<dependency>\n  <groupId>' + g + '</groupId>\n  <artifactId>' + d[2] + '</artifactId>\n</dependency>';
+      }).join('\n');
+      document.getElementById('init-pom').innerHTML = R(pom || '<!-- sin dependencias -->', 'html');
+      var avisos = [];
+      if (!marcadas.webmvc) avisos.push('Sin <strong>Spring Web</strong> no hay servidor ni controladores: la aplicación arranca y se apaga.');
+      if (!marcadas.thymeleaf) avisos.push('Sin <strong>Thymeleaf</strong>, <code>return "productos/listar"</code> no encuentra la vista (error 500).');
+      if (!marcadas.jpa) avisos.push('Sin <strong>Spring Data JPA</strong> no compilan <code>@Entity</code> ni <code>ProductoRepository</code>: no hay ORM.');
+      if (!marcadas.jdbc && !marcadas.jpa) avisos.push('Sin <strong>JDBC API</strong> no hay <code>JdbcTemplate</code> para <code>ProductoDaoJdbc</code>.');
+      if (!marcadas.mysql) avisos.push('Sin <strong>MySQL Driver</strong> el perfil dev falla: <em>Cannot load driver class: com.mysql.cj.jdbc.Driver</em>.');
+      if (!marcadas.lombok) avisos.push('Sin <strong>Lombok</strong>, <code>@Getter</code> y <code>@Setter</code> no compilan: tendrías que escribir getters y setters a mano.');
+      if (marcadas.security) avisos.push('Con <strong>Spring Security</strong> ahora, todas las rutas piden usuario y contraseña. Se agrega en la Unidad 3.');
+      if (marcadas.mysql && marcadas.jpa) avisos.push('Recuerda: con el driver de MySQL debes configurar <code>spring.datasource.url</code>, o la app no arranca (<em>Failed to configure a DataSource</em>).');
+      document.getElementById('init-diagnostico').innerHTML = avisos.length === 1 && avisos[0].indexOf('Recuerda') === 0 ? '<strong class="ok">✔ Proyecto listo para BomStart.</strong> ' + avisos[0] : avisos.map(function (a) { return '⚠ ' + a; }).join('<br>');
+      document.getElementById('init-arbol').textContent = 'com.upeu.bomstart/\n├── BomstartApplication.java\n├── models/        Producto (@Entity)\n├── dao/           ProductoDao, ProductoDaoJdbc, ProductoDaoJpa\n├── repository/    ProductoRepository (JpaRepository)\n├── services/      ProductoService, ProductoServiceImpl\n└── controller/    HomeController, ProductoController\nresources/\n├── application.properties, -dev, -demo\n├── import.sql\n├── templates/     index.html, productos/listar.html, fragments/layout.html\n└── static/        css/app.css, img/';
+    }
+    initializr();
+
+    // ========== 5. JDBC vs ORM ==========
+    var DATOS = [
+      { id: 1, codigo: 'ABR-001', nombre: 'Arroz superior 5 kg', precio: 24.9, stock: 18, activo: true },
+      { id: 2, codigo: 'ABR-002', nombre: 'Azúcar rubia 1 kg', precio: 4.2, stock: 40, activo: true },
+      { id: 3, codigo: 'ABR-003', nombre: 'Aceite vegetal 1 L', precio: 9.5, stock: 4, activo: true },
+      { id: 4, codigo: 'BEB-001', nombre: 'Agua mineral 625 ml', precio: 1.8, stock: 60, activo: true },
+      { id: 5, codigo: 'BEB-002', nombre: 'Gaseosa 1.5 L', precio: 6.5, stock: 0, activo: false },
+      { id: 6, codigo: 'LAC-001', nombre: 'Leche evaporada 400 g', precio: 4.3, stock: 36, activo: true },
+      { id: 7, codigo: 'LAC-002', nombre: 'Yogur de fresa 1 L', precio: 7.9, stock: 3, activo: true },
+      { id: 8, codigo: 'LIM-001', nombre: 'Detergente 900 g', precio: 11.4, stock: 15, activo: true }
+    ];
+    var OPS = {
+      listar: { n: 'listar()', jdbc: 'return jdbc.query(\n  "SELECT id, codigo, nombre, precio, stock, activo " +\n  "FROM productos ORDER BY nombre",\n  MAPEADOR);', jpa: '// ProductoRepository extends JpaRepository\nreturn repositorio.findAll(Sort.by("nombre"));\n\n/* Hibernate genera:\nselect p1_0.id, p1_0.activo, p1_0.codigo, ...\nfrom productos p1_0 order by p1_0.nombre */', run: function () { return DATOS.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }); }, nota: 'JDBC: tú eliges las columnas y el orden. JPA: Hibernate lee la entidad y pide todas las columnas mapeadas.' },
+      porId: { n: 'buscarPorId(3)', jdbc: 'return jdbc.queryForObject(\n  "SELECT ... FROM productos WHERE id = ?",\n  MAPEADOR, 3);', jpa: 'return repositorio.findById(3L);   // Optional<Producto>\n\n/* select ... from productos p1_0\n   where p1_0.id=? */', run: function () { return DATOS.filter(function (p) { return p.id === 3; }); }, nota: 'findById devuelve un Optional: obliga a pensar en el caso "no existe" (lo usarás en S7 para editar).' },
+      stockBajo: { n: 'contarStockBajo(5)', jdbc: 'return jdbc.queryForObject(\n  "SELECT COUNT(*) FROM productos WHERE stock < ?",\n  Long.class, 5);', jpa: '// en ProductoRepository:\nlong countByStockLessThan(Integer limite);\n\n/* select count(p1_0.id) from productos p1_0\n   where p1_0.stock<? */', run: function () { return [{ resultado: DATOS.filter(function (p) { return p.stock < 5; }).length }]; }, nota: 'Una <strong>consulta derivada</strong>: Spring Data entiende countBy + Stock + LessThan y arma el SQL. En JDBC lo escribes tú.' },
+      buscar: { n: 'buscarPorNombre("le")', jdbc: 'return jdbc.query(\n  "SELECT ... FROM productos " +\n  "WHERE LOWER(nombre) LIKE ? ORDER BY nombre",\n  MAPEADOR, "%le%");', jpa: 'List<Producto> findByNombreContainingIgnoreCaseOrderByNombre(String t);\n\n/* where upper(p1_0.nombre) like upper(?)\n   escape \'\\\' order by p1_0.nombre */', run: function () { return DATOS.filter(function (p) { return p.nombre.toLowerCase().indexOf('le') >= 0; }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }); }, nota: '¡Nunca concatenes el texto del usuario en el SQL! <code>"... LIKE \'%" + t + "%\'"</code> abre la puerta a la inyección SQL. Usa siempre <code>?</code>.' },
+      activos: { n: 'contarActivos()', jdbc: 'return jdbc.queryForObject(\n  "SELECT COUNT(*) FROM productos WHERE activo = TRUE",\n  Long.class);', jpa: 'long countByActivoTrue();\n\n/* select count(p1_0.id) from productos p1_0\n   where p1_0.activo */', run: function () { return [{ resultado: DATOS.filter(function (p) { return p.activo; }).length }]; }, nota: 'True y False también se pueden usar en el nombre del método.' }
+    };
+    var op = 'listar', cOps = document.getElementById('dao-ops');
+    Object.keys(OPS).forEach(function (k) {
+      var b = el('button', { type: 'button', texto: OPS[k].n, 'aria-pressed': String(k === op) });
+      b.addEventListener('click', function () { op = k; cOps.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); daoLab(); });
+      cOps.append(b);
+    });
+    function daoLab() {
+      var o = OPS[op];
+      document.getElementById('dao-jdbc').innerHTML = R(o.jdbc, 'js');
+      document.getElementById('dao-jpa').innerHTML = R(o.jpa, 'js');
+      var filas = o.run(), cols = Object.keys(filas[0] || {});
+      document.getElementById('dao-resultado').innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th>JDBC = JPA</th></tr>' + filas.map(function (f) { return '<tr class="aparecer">' + cols.map(function (c) { return '<td>' + E(f[c]) + '</td>'; }).join('') + '<td class="ok">✔</td></tr>'; }).join('');
+      document.getElementById('dao-nota').innerHTML = o.nota;
+    }
+    daoLab();
+
+    // ========== 6. Simulador de Thymeleaf ==========
+    var plantilla = document.getElementById('thy-plantilla'), modelo = document.getElementById('thy-modelo');
+    plantilla.value = '<p th:text="${#lists.size(productos)} + \' productos\'">0 productos</p>\n<table>\n  <tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Stock</th></tr>\n  <tr th:each="p : ${productos}" th:classappend="${!p.activo} ? \'table-secondary\'">\n    <td th:text="${p.codigo}">ABR-001</td>\n    <td th:text="${p.nombre}">Arroz</td>\n    <td th:text="\'S/ \' + ${#numbers.formatDecimal(p.precio, 1, \'COMMA\', 2, \'POINT\')}">S/ 0.00</td>\n    <td th:text="${p.stock}" th:classappend="${p.stock < 5} ? \'text-danger\'">0</td>\n  </tr>\n  <tr th:if="${#lists.isEmpty(productos)}"><td colspan="4">Sin productos</td></tr>\n</table>';
+    modelo.value = JSON.stringify({ productos: DATOS.slice(2, 6).map(function (p) { return { codigo: p.codigo, nombre: p.nombre, precio: p.precio, stock: p.stock, activo: p.activo }; }) }, null, 1);
+    function expr(src, scope) {
+      var js = src.trim()
+        .replace(/#numbers\.formatDecimal\(([^,]+),[^)]*\)/g, '(Number($1)).toFixed(2)')
+        .replace(/#lists\.size\(([^)]+)\)/g, '($1).length').replace(/#lists\.isEmpty\(([^)]+)\)/g, '(($1).length===0)')
+        .replace(/\$\{([^}]*)\}/g, '($1)')
+        .replace(/\(([^()]*?)\)\s*\?\s*('[^']*')(?!\s*:)/g, '(($1) ? $2 : "")');
+      var nombres = Object.keys(scope);
+      /* eslint no-new-func: 0 */
+      return Function.apply(null, nombres.concat(['"use strict"; return (' + js + ');'])).apply(null, nombres.map(function (k) { return scope[k]; }));
+    }
+    function procesar(node, scope) {
+      Array.prototype.slice.call(node.children).forEach(function (n) {
+        if (n.hasAttribute('th:each')) {
+          var partes = n.getAttribute('th:each').split(':'), v = partes[0].trim(), lista = expr(partes.slice(1).join(':'), scope);
+          n.removeAttribute('th:each');
+          var ancla = n;
+          (lista || []).forEach(function (item) {
+            var c = n.cloneNode(true), s = Object.assign({}, scope); s[v] = item;
+            ancla.after(c); ancla = c; procesarNodo(c, s);
+          });
+          n.remove(); return;
+        }
+        procesarNodo(n, scope);
+      });
+    }
+    function procesarNodo(n, scope) {
+      if (n.hasAttribute('th:if')) { var si = expr(n.getAttribute('th:if'), scope); n.removeAttribute('th:if'); if (!si) { n.remove(); return; } }
+      if (n.hasAttribute('th:unless')) { var no = expr(n.getAttribute('th:unless'), scope); n.removeAttribute('th:unless'); if (no) { n.remove(); return; } }
+      if (n.hasAttribute('th:classappend')) { var cl = expr(n.getAttribute('th:classappend'), scope); n.removeAttribute('th:classappend'); if (cl) n.classList.add.apply(n.classList, String(cl).split(/\s+/)); }
+      if (n.hasAttribute('th:text')) { var t = expr(n.getAttribute('th:text'), scope); n.removeAttribute('th:text'); n.textContent = t; }
+      procesar(n, scope);
+    }
+    function thymeleaf() {
+      var err = document.getElementById('thy-error'); err.textContent = '';
+      try {
+        var datos = JSON.parse(modelo.value);
+        var doc = new DOMParser().parseFromString('<div id="raiz">' + plantilla.value + '</div>', 'text/html');
+        var raiz = doc.getElementById('raiz');
+        procesar(raiz, datos);
+        var html = raiz.innerHTML;
+        document.getElementById('thy-salida').innerHTML = html;
+        document.getElementById('thy-html').innerHTML = R(html.replace(/></g, '>\n<'), 'html');
+      } catch (e) { err.textContent = 'Error: ' + e.message; }
+    }
+    var espera;
+    [plantilla, modelo].forEach(function (x) { x.addEventListener('input', function () { clearTimeout(espera); espera = setTimeout(thymeleaf, 400); }); });
+    thymeleaf();
+
+    // ========== 7. Quiz ==========
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Qué tipo de framework es Tailwind CSS?', o: ['Backend', 'Frontend (JavaScript)', 'CSS', 'ORM'], c: 2, e: 'Tailwind es un framework CSS de clases utilitarias; es la T del TALL stack.' },
+      { p: '¿Cuál es la diferencia principal entre una librería y un framework?', o: ['El framework es más pequeño', 'Tú llamas a la librería; el framework llama a tu código y define la estructura (inversión de control)', 'Las librerías solo existen en Java', 'No hay diferencia'], c: 1, e: 'Con un framework te adaptas a su estructura: por ejemplo, Spring decide cuándo llamar a tu @Controller.' },
+      { p: 'En BomStart, ¿qué capa no debería contener SQL?', o: ['El DAO JDBC', 'El controlador', 'El repositorio', 'Ninguna, todas pueden'], c: 1, e: 'El controlador recibe la petición y elige la vista; el acceso a datos es tarea del DAO.' },
+      { p: '¿Qué ventaja da que el servicio dependa de la interfaz <code>ProductoDao</code> y no de una implementación?', o: ['Es más rápido', 'Se puede cambiar JDBC por JPA (o viceversa) sin tocar el servicio ni el controlador', 'No necesita base de datos', 'Evita usar Spring'], c: 1, e: 'Es el sentido del patrón DAO: el contrato no cambia, la implementación sí.' },
+      { p: '¿Qué hace <code>long countByStockLessThan(Integer limite);</code> en un repositorio de Spring Data?', o: ['Nada, falta el SQL', 'Spring genera la consulta SELECT COUNT(*) ... WHERE stock &lt; ? a partir del nombre', 'Cuenta todos los productos', 'Ordena por stock'], c: 1, e: 'Es una consulta derivada: el nombre del método describe la consulta.' },
+      { p: 'En JDBC, ¿por qué se usa <code>WHERE stock &lt; ?</code> en lugar de concatenar el valor en el texto del SQL?', o: ['Porque es más corto', 'Porque el parámetro viaja aparte y evita la inyección SQL', 'Porque MySQL no acepta números', 'No importa'], c: 1, e: 'Con parámetros, lo que escribe el usuario nunca se interpreta como SQL.' },
+      { p: '¿Qué atributo de Thymeleaf repite una fila por cada producto?', o: ['<code>th:text</code>', '<code>th:each</code>', '<code>th:if</code>', '<code>th:replace</code>'], c: 1, e: 'th:each="p : ${productos}" recorre la lista que el controlador puso en el Model.' },
+      { p: 'Con <code>col-12 col-md-6 col-lg-4</code>, ¿cuántas tarjetas por fila hay en 820 px?', o: ['1', '2', '3', '4'], c: 1, e: '820 ≥ 768 (md) pero < 992 (lg): rige col-md-6, dos por fila.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

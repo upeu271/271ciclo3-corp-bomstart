@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S15 · Evaluación de la Unidad III · LP1 BomStart</title>
+  <meta name="description" content="Prepárate para la evaluación de la Unidad III de LP1: simulacro teórico-práctico de seguridad y pruebas, ensayo cronometrado de la sustentación y autoevaluación con la rúbrica.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .reloj-grande { font: 800 clamp(2.4rem, 8vw, 4rem) var(--mono); text-align: center; letter-spacing: .04em; }
+    .reloj-grande.urgente { color: var(--error); animation: latido 1s ease-in-out infinite; }
+    @keyframes latido { 50% { opacity: .55; } }
+    .fases { display: grid; gap: .35rem; margin-top: 1rem; }
+    .fase { display: grid; grid-template-columns: 4.5rem 1fr; gap: .6rem; align-items: center; padding: .45rem .6rem; border-radius: 10px; border: 1px solid var(--borde); transition: background .3s, border-color .3s; }
+    .fase small { font: 700 .78rem var(--mono); color: var(--suave); }
+    .fase.actual { background: var(--marca-suave); border-color: var(--marca); }
+    .fase.hecha { opacity: .55; text-decoration: line-through; }
+    .barra-tiempo { height: 10px; background: var(--borde); border-radius: 999px; overflow: hidden; margin-top: .8rem; }
+    .barra-tiempo span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ok), var(--acento), var(--error)); transition: width 1s linear; }
+    .lista-verif label { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem 0; border-bottom: 1px solid var(--borde); cursor: pointer; }
+    .lista-verif input { margin-top: .3rem; width: 1.1rem; height: 1.1rem; accent-color: var(--ok); flex: none; }
+    .lista-verif input:checked + span { color: var(--suave); text-decoration: line-through; }
+    .rubrica-fila { display: grid; gap: .5rem; padding: .7rem 0; border-bottom: 1px solid var(--borde); }
+    @media (min-width: 760px) { .rubrica-fila { grid-template-columns: 2fr 3fr; align-items: center; } }
+    .niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+    .niveles button { border: 1px solid var(--borde); border-radius: 8px; background: var(--superficie); color: var(--texto); padding: .35rem; font: 600 .78rem var(--fuente); cursor: pointer; text-align: left; line-height: 1.3; }
+    .niveles button[aria-pressed="true"] { border-color: var(--marca); background: var(--marca-suave); box-shadow: inset 0 0 0 1px var(--marca); }
+    .nota-final { font-size: 2.2rem; font-weight: 800; }
+      .caso { border: 1px solid var(--borde); border-radius: 12px; padding: .8rem 1rem; }
+    .caso h3 { margin: .1rem 0 .4rem; }
+    .caso ul { margin: .3rem 0; padding-left: 1.2rem; }
+    .caso code { font-size: .85rem; }
+    .giro { animation: giro .5s ease; }
+    @keyframes giro { from { opacity: 0; transform: translateY(8px); } }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 3 · Sesión 15 · Evaluación</span>
+      <h1>Evaluación de la Unidad III</h1>
+      <p>Dos partes: una <strong>evaluación teórico-práctica individual</strong> de seguridad y pruebas (S13 y S14) y la <strong>sustentación del Sistema Web MVC Empresarial</strong> del equipo. Aquí practicas las dos.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Leer las reglas de la evaluación</a>
+        <a class="boton" href="#simulacro">Simulacro teórico-práctico</a>
+        <a class="boton" href="#ensayo">Ensayo de la sustentación</a>
+      </div>
+    </div>
+
+    <section id="simulacro" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">1. Simulacro teórico-práctico (S13-S14)</h2>
+      <p class="bajada">Doce preguntas del estilo de la evaluación: varias se resuelven leyendo código de BomStart.</p>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <section id="ensayo" aria-labelledby="t-sim">
+      <h2 id="t-sim">2. Ensayo cronometrado de la sustentación</h2>
+      <p class="bajada">15 minutos para el equipo: pitch, presentación técnica y demo. Marca cada paso del guion mínimo cuando lo muestres.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta">
+          <div class="reloj-grande" id="reloj" aria-live="off">0:15:00</div>
+          <div class="barra-tiempo"><span id="barra"></span></div>
+          <div class="acciones" style="justify-content:center;margin-top:.8rem">
+            <button class="boton primario" id="iniciar" type="button">▶ Iniciar</button>
+            <button class="boton" id="reiniciar" type="button">↺ Reiniciar</button>
+            <label class="pista" style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="rapido"> modo demo (×20)</label>
+          </div>
+          <p class="nota" id="aviso-fase" aria-live="polite" style="margin-bottom:0">Cuando inicies, aquí verás qué deberías estar mostrando.</p>
+          <div class="fases" id="fases"></div>
+        </div>
+        <div class="tarjeta lista-verif">
+          <strong>Guion mínimo de la demo</strong>
+          <div id="lista"></div>
+          <p class="puntaje" id="cumplidos" aria-live="polite"></p>
+          <button class="boton chico" id="limpiar-lista" type="button">↺ Desmarcar todo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="autoevaluacion" aria-labelledby="t-auto">
+      <h2 id="t-auto">3. Autoevaluación con la rúbrica</h2>
+      <p class="bajada">Califica el sistema de tu equipo con la rúbrica del producto U3 y escribe tu nota del simulacro. La nota es orientativa y usa los pesos reales: evaluación teórico-práctica 30 % y sistema con sustentación 70 %.</p>
+      <div class="tarjeta">
+        <div id="rubrica"></div>
+        <div class="fila" style="margin-top:1rem;align-items:end">
+          <div class="campo" style="flex:0 1 220px"><label for="nota-teo">Nota teórico-práctica (0 a 20)</label><input id="nota-teo" type="number" min="0" max="20" step="0.5" placeholder="p. ej. 16"></div>
+          <div><span class="pista">Sistema y sustentación (70 %)</span><div class="nota-final" id="nota-practica">—</div></div>
+          <div><span class="pista">Producto U3 (30 % + 70 %)</span><div class="nota-final" id="nota-producto">—</div></div>
+        </div>
+        <div id="consejo" class="nota" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 15, el = LP1.el;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ========== 1. Simulacro ==========
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '[S13] Con las reglas de BomStart, un vendedor con sesión pide <code>GET /productos/nuevo</code>. ¿Qué recibe?', o: ['200', '403: la regla /productos/** exige ADMIN', '302 al login', '404'], c: 1, e: 'Tiene sesión (no va al login), pero su rol no cumple la regla 3.' },
+      { p: '[S13] Alguien sin sesión pide <code>GET /ventas</code>. ¿Qué recibe?', o: ['403', '302 a /login; tras iniciar sesión vuelve a /ventas', '200', '500'], c: 1, e: 'Sin autenticación, el punto de entrada redirige al login y guarda la petición.' },
+      { p: '[S13] ¿Qué guarda la columna <code>password</code>?', o: ['La contraseña cifrada con una clave del servidor', 'Un hash BCrypt con sal y costo, que no se puede revertir', 'La contraseña en Base64', 'La contraseña en texto plano'], c: 1, e: 'Cifrar es reversible con la clave; un hash no.' },
+      { p: '[S13] ¿Por qué el login dice "Usuario o contraseña incorrectos" sin precisar cuál?', o: ['Por brevedad', 'Para no revelar qué usuarios existen', 'Porque Spring no lo sabe', 'Por accesibilidad'], c: 1, e: 'Un mensaje distinto para "usuario no existe" facilita enumerar cuentas.' },
+      { p: '[S13] ¿Qué pasa si <code>anyRequest().authenticated()</code> es la primera regla?', o: ['Nada', 'Cualquiera con sesión entra a todo: las reglas de rol nunca se evalúan', 'Nadie entra', 'Solo entra ADMIN'], c: 1, e: 'La primera regla que coincide decide.' },
+      { p: '[S13] ¿En qué formulario hay que agregar el token CSRF a mano?', o: ['En los que usan th:action', 'En el que no usa th:action, como el modal cuya URL pone JavaScript', 'En los GET', 'En ninguno'], c: 1, e: 'Thymeleaf agrega el token solo cuando procesa th:action.' },
+      { p: '[S13] ¿Qué diferencia un filtro de Spring Security de un interceptor?', o: ['Ninguna', 'El filtro actúa antes de Spring MVC y puede cortar la petición; el interceptor actúa alrededor del controlador', 'El interceptor protege rutas', 'El filtro renderiza vistas'], c: 1, e: 'Por eso la seguridad va en filtros y el registro de accesos en un interceptor.' },
+      { p: '[S14] ¿Qué protege <code>if (!esAdmin(auth) && !auth.getName().equals(venta.getVendedor())) throw new AccessDeniedException(...)</code>?', o: ['La ruta /ventas', 'Cada venta concreta: un vendedor no abre la de otro', 'El login', 'El token CSRF'], c: 1, e: 'Es control por dato, que las reglas por ruta no pueden hacer.' },
+      { p: '[S14] ¿Para qué sirve <code>binder.setDisallowedFields("id", "password", "activo")</code>?', o: ['Para validar', 'Para impedir la asignación masiva: esos campos no se pueden enviar desde el formulario', 'Para ocultar columnas', 'Para cifrar'], c: 1, e: 'Sin eso, alguien podría enviar activo=true o un hash propio.' },
+      { p: '[S14] Completa: <code>mvc.perform(get("/reportes/ventas")).andExpect(status().____())</code> para un vendedor.', o: ['isOk', 'isForbidden', 'isNotFound', 'is3xxRedirection'], c: 1, e: 'Con @WithMockUser(roles = "VENDEDOR") la regla devuelve 403.' },
+      { p: '[S14] ¿Qué prueba <code>formLogin("/login").user("lucia").password("lucia1234")</code> con <code>unauthenticated()</code>?', o: ['Que la contraseña es incorrecta', 'Que un usuario desactivado no puede entrar aunque su contraseña sea correcta', 'Que lucia es ADMIN', 'Que no hay CSRF'], c: 1, e: 'UsuarioDetailsService marca disabled = !activo.' },
+      { p: '[S14] Tres incidencias: botón desalineado, venta ajena visible por URL, reporte lento. ¿Cuál se corrige primero?', o: ['El botón', 'La venta ajena visible: expone datos (severidad alta)', 'El reporte lento', 'Cualquiera'], c: 1, e: 'Primero lo que expone datos o permite acciones no autorizadas.' }
+    ], N);
+
+    // ========== 2. Ensayo cronometrado ==========
+    var FASES = [
+      [1, 'Pitch: problema, usuarios y valor del sistema.'],
+      [7, 'Presentación técnica: capas, DAO JDBC/JPA, modelo de datos, seguridad, decisiones y comparación con otro framework.'],
+      [7, 'Demo: guion mínimo (lista de la derecha).']
+    ];
+    var TOTAL = 15 * 60;
+    var contFases = document.getElementById('fases'), acumulado = 0;
+    FASES.forEach(function (f, i) {
+      var desde = acumulado; acumulado += f[0];
+      contFases.append(el('div', { class: 'fase', 'data-i': i, html: '<small>' + desde + '–' + acumulado + ' min</small><span>' + f[1] + '</span>' }));
+    });
+    var estado = LP1.almacen.leer('ensayo-u3', { transcurrido: 0 });
+    var corriendo = false, intervalo = null, ultimo = 0;
+    var reloj = document.getElementById('reloj'), barra = document.getElementById('barra'), bIni = document.getElementById('iniciar');
+    function fmt(s) { s = Math.max(0, Math.round(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+    function pintarReloj() {
+      var resta = TOTAL - estado.transcurrido;
+      reloj.textContent = fmt(resta);
+      reloj.classList.toggle('urgente', resta <= 60 && resta > 0);
+      barra.style.width = Math.min(100, estado.transcurrido / TOTAL * 100) + '%';
+      var min = estado.transcurrido / 60, acu = 0, actual = FASES.length - 1;
+      for (var i = 0; i < FASES.length; i++) { if (min < acu + FASES[i][0]) { actual = i; break; } acu += FASES[i][0]; }
+      contFases.querySelectorAll('.fase').forEach(function (f, i) { f.classList.toggle('actual', estado.transcurrido > 0 && i === actual && resta > 0); f.classList.toggle('hecha', i < actual && estado.transcurrido > 0); });
+      var aviso = document.getElementById('aviso-fase');
+      if (resta <= 0) aviso.innerHTML = '<strong class="mal">⏰ Tiempo.</strong> En la sustentación real el jurado corta aquí: ensaya hasta terminar con un minuto de margen.';
+      else if (estado.transcurrido > 0) aviso.innerHTML = '<strong>Ahora:</strong> ' + FASES[actual][1];
+      LP1.almacen.guardar('ensayo-u3', estado);
+    }
+    function tic(ahora) {
+      var factor = document.getElementById('rapido').checked ? 20 : 1;
+      estado.transcurrido = Math.min(TOTAL, estado.transcurrido + (ahora - ultimo) / 1000 * factor);
+      ultimo = ahora; pintarReloj();
+      if (estado.transcurrido >= TOTAL) pausar();
+    }
+    function pausar() { corriendo = false; clearInterval(intervalo); bIni.textContent = estado.transcurrido >= TOTAL ? '▶ Iniciar' : '▶ Continuar'; }
+    bIni.addEventListener('click', function () {
+      if (corriendo) return pausar();
+      if (estado.transcurrido >= TOTAL) estado.transcurrido = 0;
+      corriendo = true; ultimo = performance.now(); bIni.textContent = '⏸ Pausar';
+      intervalo = setInterval(function () { tic(performance.now()); }, 250);
+    });
+    document.getElementById('reiniciar').addEventListener('click', function () { pausar(); estado.transcurrido = 0; bIni.textContent = '▶ Iniciar'; pintarReloj(); });
+    pintarReloj();
+
+    var GUION = [
+      'Rol operativo: registrar la operación cabecera–detalle.',
+      'Rol operativo: el listado muestra solo sus registros.',
+      'Rol operativo: abrir un reporte por URL → 403.',
+      'Rol operativo: abrir un registro ajeno cambiando el número → 403.',
+      'ADMIN: CRUD con error de validación y de regla de negocio.',
+      'ADMIN: reporte con filtro de fechas.',
+      'ADMIN: administración de usuarios (hash visible en la tabla).',
+      'Cambiar jdbc ↔ jpa, reiniciar y seguir funcionando.',
+      './mvnw test en verde.',
+      'INCIDENCIAS.md: una corrección con su prueba.'
+    ];
+    var marcados = LP1.almacen.leer('guion-u3', {});
+    var lista = document.getElementById('lista');
+    function contar() {
+      var n = GUION.filter(function (r, i) { return marcados[i]; }).length;
+      document.getElementById('cumplidos').innerHTML = n + ' / ' + GUION.length + ' pasos' + (n === GUION.length ? ' · <span class="ok">¡Demo completa! 🎉</span>' : '');
+    }
+    GUION.forEach(function (r, i) {
+      var c = el('input', { type: 'checkbox' }); c.checked = !!marcados[i];
+      c.addEventListener('change', function () { marcados[i] = c.checked; LP1.almacen.guardar('guion-u3', marcados); contar(); });
+      lista.append(el('label', {}, [c, el('span', { texto: r })]));
+    });
+    document.getElementById('limpiar-lista').addEventListener('click', function () { marcados = {}; LP1.almacen.guardar('guion-u3', marcados); lista.querySelectorAll('input').forEach(function (c) { c.checked = false; }); contar(); });
+    contar();
+
+    // ========== 3. Rúbrica ==========
+    var CRITERIOS = [
+      { c: 'Autenticación, autorización, sesiones y protección de rutas', peso: 25 },
+      { c: 'Integración de módulos, consultas y reportes', peso: 25 },
+      { c: 'Pruebas funcionales, incidencias y correcciones', peso: 20 },
+      { c: 'Sustentación técnica de la arquitectura y decisiones', peso: 15 },
+      { c: 'Presentación del sistema completo', peso: 15 }
+    ];
+    var NIVELES = [['A', 20, 'Completo'], ['B', 15, 'Detalles menores'], ['C', 10, 'A medias'], ['D', 5, 'Casi nada']];
+    var elegidos = LP1.almacen.leer('rubrica-u3', {});
+    var cont = document.getElementById('rubrica'), notaTeo = document.getElementById('nota-teo');
+    notaTeo.value = LP1.almacen.leer('nota-teo-u3', '');
+    CRITERIOS.forEach(function (cr, i) {
+      var niveles = el('div', { class: 'niveles', role: 'group', 'aria-label': 'Nivel: ' + cr.c });
+      NIVELES.forEach(function (n) {
+        var b = el('button', { type: 'button', 'aria-pressed': String(elegidos[i] === n[0]), html: '<strong>' + n[0] + '</strong> · ' + n[1] + ' pts<br><span class="pista">' + n[2] + '</span>' });
+        b.addEventListener('click', function () { elegidos[i] = n[0]; LP1.almacen.guardar('rubrica-u3', elegidos); niveles.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); calcular(); });
+        niveles.append(b);
+      });
+      cont.append(el('div', { class: 'rubrica-fila' }, [el('div', { html: '<strong>' + (i + 1) + '.</strong> ' + cr.c + ' <span class="pista">(' + cr.peso + ' %)</span>' }), niveles]));
+    });
+    notaTeo.addEventListener('input', function () { LP1.almacen.guardar('nota-teo-u3', notaTeo.value); calcular(); });
+    function calcular() {
+      var total = 0, completos = 0, debiles = [];
+      CRITERIOS.forEach(function (cr, i) {
+        var n = NIVELES.filter(function (x) { return x[0] === elegidos[i]; })[0];
+        if (n) { completos++; total += cr.peso / 100 * n[1]; if (n[1] <= 10) debiles.push(cr.c.toLowerCase()); }
+      });
+      var np = document.getElementById('nota-practica'), nprod = document.getElementById('nota-producto'), consejo = document.getElementById('consejo');
+      if (completos < CRITERIOS.length) { np.textContent = '—'; nprod.textContent = '—'; consejo.innerHTML = 'Elige un nivel en los ' + CRITERIOS.length + ' criterios (' + completos + ' de ' + CRITERIOS.length + ').'; return; }
+      np.textContent = total.toFixed(1); np.className = 'nota-final ' + (total >= 13 ? 'ok' : 'mal');
+      var q = parseFloat(notaTeo.value);
+      if (isNaN(q)) nprod.textContent = '—'; else { var p = 0.3 * Math.min(20, Math.max(0, q)) + 0.7 * total; nprod.textContent = p.toFixed(1); nprod.className = 'nota-final ' + (p >= 13 ? 'ok' : 'mal'); }
+      consejo.innerHTML = debiles.length ? 'Refuerza: <strong>' + debiles.join(', ') + '</strong>. Repasa los laboratorios de S13 (reglas y CSRF) y S14 (pruebas e incidencias).' : 'Vas bien. Ensaya la demo completa con el cronómetro.';
+    }
+    calcular();
+  })();
+  </script>
+</body>
+</html>

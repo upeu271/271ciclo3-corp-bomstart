@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S3 · JavaScript, DOM y eventos · LP1 BomStart</title>
+  <meta name="description" content="Mira cómo el HTML se convierte en el árbol DOM, cómo viajan los eventos y cómo JavaScript genera vistas y valida formularios.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .capas-evento { padding: 18px; border-radius: 12px; border: 2px solid var(--borde); background: var(--superficie); transition: background .25s, border-color .25s; position: relative; }
+    .capas-evento .capas-evento { margin-top: 10px; }
+    .capas-evento > .nombre-capa { font: 700 .8rem var(--mono); color: var(--suave); }
+    .capas-evento.captura { background: #e8ecff; border-color: #3a4bc2; }
+    .capas-evento.objetivo { background: #fff1db; border-color: #f5a524; }
+    .capas-evento.burbuja { background: var(--ok-suave); border-color: var(--ok); }
+    :root[data-tema="oscuro"] .capas-evento.captura { background: #1f2550; }
+    :root[data-tema="oscuro"] .capas-evento.objetivo { background: #3d2c0d; }
+    .registro { font: .82rem/1.6 var(--mono); max-height: 240px; overflow: auto; background: var(--codigo); color: #e6edf7; border-radius: 10px; padding: .6rem .8rem; }
+    .registro .fase-captura { color: #9fb0ff; } .registro .fase-objetivo { color: #ffd479; } .registro .fase-burbuja { color: #a5e3a1; }
+    .estado-validez { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .35rem; font: .78rem var(--mono); }
+    .estado-validez span { padding: .2rem .45rem; border-radius: 6px; background: var(--fondo); border: 1px solid var(--borde); }
+    .estado-validez span.true { background: var(--error-suave); border-color: var(--error); color: var(--error); font-weight: 700; }
+    .estado-validez span.valid-true { background: var(--ok-suave); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .lab-form input { width: 100%; }
+    .lab-form input.inval { border-color: var(--error); box-shadow: 0 0 0 3px var(--error-suave); }
+    .lab-form input.val { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-suave); }
+    .flash { animation: flash .8s ease; }
+    @keyframes flash { from { background: rgba(245,165,36,.55); } }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 1 · Sesión 3</span>
+      <h1>Interactividad web con JavaScript, DOM y eventos</h1>
+      <p>Hasta ahora la tabla de productos estaba escrita a mano. Hoy la <strong>genera JavaScript</strong> a partir de los datos, reacciona a lo que hace el usuario y le avisa al instante si escribe algo inválido.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#lab-eventos">Propagación de eventos</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="dom" aria-labelledby="t-dom">
+      <h2 id="t-dom">1. Del HTML al árbol DOM, y JavaScript cambiándolo</h2>
+      <p class="bajada">El navegador convierte el HTML en un árbol de objetos: el <strong>DOM</strong> (Document Object Model). JavaScript no edita el archivo: modifica ese árbol, y la pantalla se actualiza.</p>
+      <div class="tarjeta">
+        <div class="rejilla dos">
+          <div id="recorrido-dom"></div>
+          <div>
+            <strong>Así se ve la página en este paso</strong>
+            <div id="dom-vista" class="tarjeta" style="margin-top:.5rem;box-shadow:none"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab-generar" aria-labelledby="t-gen">
+      <h2 id="t-gen">2. Laboratorio: generar la vista desde los datos</h2>
+      <p class="bajada">Edita los datos (JSON) o el filtro: el código de la derecha recorre el arreglo con <code>filter</code> y <code>map</code>, arma el HTML con plantillas de texto (<code>`...${}`</code>) y lo pone con <code>innerHTML</code>.</p>
+      <div class="tarjeta">
+        <div class="rejilla dos">
+          <div>
+            <div class="campo"><label for="gen-datos">Datos (arreglo de productos)</label><textarea id="gen-datos" rows="11" spellcheck="false" style="font:.8rem var(--mono)"></textarea></div>
+            <div class="fila">
+              <div class="campo"><label for="gen-filtro">Filtro por nombre (evento <code>input</code>)</label><input id="gen-filtro" placeholder="ej. leche"></div>
+              <label style="display:flex;gap:.4rem;align-items:center;font-weight:600;margin-bottom:.7rem"><input type="checkbox" id="gen-bajo"> solo stock &lt; 5</label>
+            </div>
+          </div>
+          <div>
+            <pre class="codigo" id="gen-codigo"></pre>
+            <p id="gen-error" class="mal" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="tabla-desliza"><table class="tabla-lab" id="gen-tabla"></table></div>
+      </div>
+    </section>
+
+    <section id="lab-eventos" aria-labelledby="t-ev">
+      <h2 id="t-ev">3. Laboratorio: ¿a dónde viaja un clic?</h2>
+      <p class="bajada">Un clic no ocurre solo en el botón: baja desde <code>document</code> hasta el botón (<span style="color:#3a4bc2;font-weight:700">captura</span>), lo toca (<span style="color:#a35d00;font-weight:700">objetivo</span>) y sube de vuelta (<span style="color:var(--ok);font-weight:700">burbuja</span>). Esa subida es la que permite la <strong>delegación de eventos</strong>.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta">
+          <div class="capas-evento" data-capa="tabla"><span class="nombre-capa">&lt;tbody id="tabla-productos"&gt;</span>
+            <div class="capas-evento" data-capa="fila"><span class="nombre-capa">&lt;tr data-id="3"&gt; Aceite vegetal</span>
+              <div class="capas-evento" data-capa="celda"><span class="nombre-capa">&lt;td&gt;</span>
+                <button class="boton chico peligro" type="button" data-capa-boton>🗑 &lt;button data-accion="eliminar"&gt;</button>
+              </div>
+            </div>
+          </div>
+          <div class="fila" style="margin-top:.8rem">
+            <label style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="ev-stop"> <code>stopPropagation()</code> en la fila</label>
+            <label style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="ev-lento" checked> cámara lenta</label>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <strong>Registro de listeners</strong>
+          <div class="registro" id="ev-registro" aria-live="polite">Haz clic en el botón 🗑.</div>
+          <div class="nota" style="margin-bottom:0"><strong>Delegación:</strong> en <code>productos.js</code> hay <em>un solo</em> listener en el <code>&lt;tbody&gt;</code>. Cuando el clic sube, pregunta <code>evento.target.closest('button[data-accion]')</code> y sabe qué botón y qué fila fue. Funciona incluso con filas creadas después.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab-validar" aria-labelledby="t-val">
+      <h2 id="t-val">4. Laboratorio: validación en vivo</h2>
+      <p class="bajada">Escribe en los campos. Verás qué <strong>eventos</strong> se disparan, el objeto <code>validity</code> que calcula HTML5 y la regla propia que agrega JavaScript.</p>
+      <div class="rejilla dos">
+        <form class="tarjeta lab-form" id="val-form" novalidate>
+          <div class="campo"><label for="val-codigo">Código (<code>required</code> + regla <code>AAA-000</code>)</label><input id="val-codigo" name="codigo" required maxlength="7" placeholder="BEB-003" autocomplete="off"><small id="val-msg-codigo" class="mal" aria-live="polite"></small></div>
+          <div class="campo"><label for="val-precio">Precio (<code>type="number" min="0.10" step="0.10"</code>)</label><input id="val-precio" name="precio" type="number" required min="0.10" step="0.10"><small id="val-msg-precio" class="mal" aria-live="polite"></small></div>
+          <div class="campo"><label for="val-categoria">Categoría (<code>required</code>)</label><select id="val-categoria" name="categoria" required><option value="">Elige...</option><option value="1">Abarrotes</option><option value="2">Bebidas</option></select><small id="val-msg-categoria" class="mal"></small></div>
+          <button class="boton primario" type="submit">Guardar</button>
+          <p id="val-resultado" aria-live="polite"></p>
+        </form>
+        <div class="tarjeta">
+          <strong>Campo enfocado: <code id="val-campo">—</code></strong>
+          <div class="estado-validez" id="val-validez" style="margin:.5rem 0 1rem"></div>
+          <strong>Eventos disparados</strong>
+          <div class="registro" id="val-eventos"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab-editor" aria-labelledby="t-ed">
+      <h2 id="t-ed">5. Editor en vivo: calculadora de subtotal</h2>
+      <p class="bajada">Reto: el subtotal ya se calcula al cambiar la cantidad. Haz que también reaccione al precio, que muestre "Stock insuficiente" en rojo si la cantidad supera el stock y deshabilite el botón. Mira la consola debajo de la vista previa.</p>
+      <div id="editor-s3"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">6. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 3, el = LP1.el, R = LP1.resaltar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ========== 1. Árbol DOM ==========
+    var vistas = [
+      '<h4 style="margin:0">Productos</h4><table class="tabla-lab"><tbody><tr><td><em>(vacío)</em></td></tr></tbody></table>',
+      '<h4 style="margin:0">Productos</h4><table class="tabla-lab"><tbody><tr><td><em>(vacío)</em></td></tr></tbody></table>',
+      '<h4 style="margin:0" class="flash">Productos</h4><table class="tabla-lab"><tbody><tr><td><em>(vacío)</em></td></tr></tbody></table>',
+      '<h4 style="margin:0">Productos (3)</h4><table class="tabla-lab"><tbody><tr><td><em>(vacío)</em></td></tr></tbody></table>',
+      '<h4 style="margin:0">Productos (3)</h4><table class="tabla-lab"><tbody class="flash"><tr><td>Arroz</td><td>S/ 24.90</td></tr><tr><td>Leche</td><td>S/ 4.30</td></tr><tr><td>Aceite</td><td>S/ 9.50</td></tr></tbody></table>',
+      '<h4 style="margin:0">Productos (3)</h4><table class="tabla-lab"><tbody><tr><td>Arroz</td><td>S/ 24.90</td></tr><tr><td>Leche</td><td>S/ 4.30</td></tr><tr class="flash" style="color:var(--error)"><td>Aceite</td><td>S/ 9.50 ⚠</td></tr></tbody></table>'
+    ];
+    var vistaDom = document.getElementById('dom-vista');
+    LP1.recorrido(document.getElementById('recorrido-dom'), {
+      id: 'dom', ancho: 520, alto: 330, intervalo: 4200, descripcion: 'Árbol DOM de la página de productos',
+      nodos: [
+        { id: 'doc', x: 190, y: 8, w: 140, h: 40, texto: 'document' },
+        { id: 'body', x: 190, y: 78, w: 140, h: 40, texto: '<body>' },
+        { id: 'h1', x: 30, y: 158, w: 140, h: 40, texto: '<h1>' },
+        { id: 'table', x: 300, y: 158, w: 160, h: 40, texto: '<tbody id="tabla">' },
+        { id: 'txt', x: 30, y: 240, w: 140, h: 40, texto: '"Productos"' },
+        { id: 'tr', x: 300, y: 240, w: 160, h: 40, texto: '<tr> × n' }
+      ],
+      aristas: [{ id: 'd-b', de: 'doc', a: 'body' }, { id: 'b-h', de: 'body', a: 'h1' }, { id: 'b-t', de: 'body', a: 'table' }, { id: 'h-x', de: 'h1', a: 'txt' }, { id: 't-r', de: 'table', a: 'tr' }],
+      alCambiar: function (i) { vistaDom.innerHTML = vistas[Math.min(i, vistas.length - 1)]; },
+      pasos: [
+        { titulo: 'El navegador arma el árbol', activos: ['doc', 'body', 'h1', 'table', 'txt'], aristas: ['d-b', 'b-h', 'b-t', 'h-x'], html: '<p>Cada etiqueta es un <strong>nodo</strong>; el texto también. <code>document</code> es la raíz y la puerta de entrada de JavaScript.</p>' },
+        { titulo: 'Seleccionar un nodo', activos: ['table'], html: '<pre class="codigo">' + R("const tabla = document.getElementById('tabla');\nconst titulo = document.querySelector('h1');", 'js') + '</pre><p><code>querySelector</code> acepta cualquier selector CSS de S2.</p>' },
+        { titulo: 'Cambiar su texto', activos: ['h1', 'txt'], aristas: ['h-x'], html: '<pre class="codigo">' + R("titulo.textContent = 'Productos';", 'js') + '</pre><p><code>textContent</code> pone texto plano: es seguro, no interpreta HTML.</p>' },
+        { titulo: 'Usar los datos', activos: ['h1'], html: '<pre class="codigo">' + R("const productos = await Api.listar('productos');\ntitulo.textContent = `Productos (${productos.length})`;", 'js') + '</pre><p>Los datos llegan con una petición (S1) y el título se calcula, no se escribe a mano.</p>' },
+        { titulo: 'Generar las filas', activos: ['table', 'tr'], aristas: ['t-r'], paquete: { arista: 't-r', texto: 'innerHTML', color: '#1f8a4c' }, html: '<pre class="codigo">' + R("tabla.innerHTML = productos\n  .map(p => `<tr><td>${p.nombre}</td><td>${p.precio}</td></tr>`)\n  .join('');", 'js') + '</pre><p>Una plantilla de texto por producto, unidas en un solo HTML. Si el texto viene del usuario, escápalo antes (<code>UI.escapar</code>).</p>' },
+        { titulo: 'Marcar según una regla', activos: ['tr'], html: '<pre class="codigo">' + R("if (p.stock < 5) fila.classList.add('stock-bajo');", 'js') + '</pre><p><code>classList</code> agrega o quita clases: el estilo sigue en CSS, la decisión la toma JS.</p>' }
+      ]
+    }, N);
+
+    // ========== 2. Generación dinámica ==========
+    var datosIni = [
+      { nombre: 'Arroz superior 5 kg', precio: 24.9, stock: 18 },
+      { nombre: 'Aceite vegetal 1 L', precio: 9.5, stock: 4 },
+      { nombre: 'Leche evaporada 400 g', precio: 4.3, stock: 36 },
+      { nombre: 'Yogur de fresa 1 L', precio: 7.9, stock: 3 }
+    ];
+    var gDatos = document.getElementById('gen-datos'), gFiltro = document.getElementById('gen-filtro'), gBajo = document.getElementById('gen-bajo');
+    gDatos.value = JSON.stringify(datosIni, null, 2);
+    function generar() {
+      var datos;
+      try { datos = JSON.parse(gDatos.value); document.getElementById('gen-error').textContent = ''; }
+      catch (e) { document.getElementById('gen-error').textContent = 'JSON inválido: ' + e.message; return; }
+      var f = gFiltro.value.trim().toLowerCase();
+      var lista = datos.filter(function (p) { return (!f || String(p.nombre).toLowerCase().indexOf(f) >= 0) && (!gBajo.checked || p.stock < 5); });
+      document.getElementById('gen-codigo').innerHTML = R("const texto = '" + f.replace(/'/g, '') + "';\nconst lista = productos\n  .filter(p => p.nombre.toLowerCase().includes(texto))" + (gBajo.checked ? "\n  .filter(p => p.stock < 5)" : '') + ";\n\ntabla.innerHTML = lista.map(p => `\n  <tr class=\"${p.stock < 5 ? 'bajo' : ''}\">\n    <td>${p.nombre}</td>\n    <td>S/ ${p.precio.toFixed(2)}</td>\n    <td>${p.stock}</td>\n  </tr>`).join('');\n// → " + lista.length + ' fila(s)', 'js');
+      var t = document.getElementById('gen-tabla');
+      t.innerHTML = '<tr><th>Nombre</th><th>Precio</th><th>Stock</th></tr>' + (lista.length ? lista.map(function (p) {
+        var bajo = p.stock < 5;
+        return '<tr class="aparecer"' + (bajo ? ' style="color:var(--error);font-weight:600"' : '') + '><td>' + LP1.escapar(p.nombre) + '</td><td>S/ ' + Number(p.precio).toFixed(2) + '</td><td>' + LP1.escapar(p.stock) + (bajo ? ' ⚠' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="3" class="pista">Sin resultados para el filtro.</td></tr>');
+    }
+    [gDatos, gFiltro].forEach(function (x) { x.addEventListener('input', generar); }); gBajo.addEventListener('change', generar);
+    generar();
+
+    // ========== 3. Propagación de eventos ==========
+    var capas = { tabla: document.querySelector('[data-capa="tabla"]'), fila: document.querySelector('[data-capa="fila"]'), celda: document.querySelector('[data-capa="celda"]') };
+    var botonEv = document.querySelector('[data-capa-boton]');
+    var reg = document.getElementById('ev-registro');
+    var secuencia = [], animando = false;
+    function anotar(nombre, fase) { secuencia.push([nombre, fase]); }
+    ['tabla', 'fila', 'celda'].forEach(function (k) {
+      capas[k].addEventListener('click', function () { anotar(k, 'captura'); }, true);
+      capas[k].addEventListener('click', function (e) {
+        anotar(k, 'burbuja');
+        if (k === 'fila' && document.getElementById('ev-stop').checked) e.stopPropagation();
+      });
+    });
+    botonEv.addEventListener('click', function () { anotar('boton', 'objetivo'); });
+    function limpiarCapas() { Object.keys(capas).forEach(function (k) { capas[k].classList.remove('captura', 'objetivo', 'burbuja'); }); botonEv.style.outline = ''; }
+    // Se escucha en captura sobre document: corre antes que todo y no lo detiene stopPropagation().
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-capa-boton]')) return;
+      if (animando) { e.stopPropagation(); return; }
+      secuencia = [];
+      // setTimeout corre después del despacho completo: ya tenemos la secuencia
+      setTimeout(function () {
+        var pasos = secuencia.slice(); secuencia = []; animando = true;
+        reg.innerHTML = '';
+        var lento = document.getElementById('ev-lento').checked ? 650 : 0;
+        var NOMBRES = { tabla: 'tbody', fila: 'tr', celda: 'td', boton: 'button' };
+        pasos.forEach(function (p, i) {
+          setTimeout(function () {
+            limpiarCapas();
+            if (p[0] === 'boton') botonEv.style.outline = '3px solid #f5a524'; else capas[p[0]].classList.add(p[1]);
+            reg.append(el('div', { class: 'fase-' + p[1], texto: (i + 1) + '. [' + p[1] + '] listener en <' + NOMBRES[p[0]] + '>' + (p[0] === 'fila' && p[1] === 'burbuja' && document.getElementById('ev-stop').checked ? ' → stopPropagation(): no sigue subiendo' : '') }));
+            if (i === pasos.length - 1) setTimeout(function () { limpiarCapas(); animando = false; if (pasos.length < 7) reg.append(el('div', { class: 'fase-objetivo', texto: '⚠ El <tbody> no se enteró: la delegación dejaría de funcionar.' })); }, lento + 300);
+          }, i * lento);
+        });
+      }, 0);
+    }, true);
+
+    // ========== 4. Validación en vivo ==========
+    var form = document.getElementById('val-form'), regVal = document.getElementById('val-eventos');
+    var PROPS = ['valueMissing', 'typeMismatch', 'patternMismatch', 'tooLong', 'rangeUnderflow', 'rangeOverflow', 'stepMismatch', 'badInput', 'valid'];
+    var reglaPropia = { codigo: function (v) { return /^[A-Z]{3}-\d{3}$/.test(v) ? '' : 'Usa el formato AAA-000.'; } };
+    function evento(nombre, campo) {
+      var linea = el('div', { texto: nombre.padEnd(7) + ' → ' + (campo ? campo.name + ' = "' + campo.value + '"' : 'form') });
+      regVal.prepend(linea);
+      while (regVal.children.length > 12) regVal.lastChild.remove();
+    }
+    function validar(campo) {
+      var v = campo.validity, msg = '';
+      if (v.valueMissing) msg = 'Este campo es obligatorio.';
+      else if (v.rangeUnderflow) msg = 'El mínimo es ' + campo.min + '.';
+      else if (v.stepMismatch) msg = 'Usa múltiplos de ' + campo.step + '.';
+      else if (v.badInput) msg = 'Escribe un número.';
+      else if (reglaPropia[campo.name]) msg = reglaPropia[campo.name](campo.value);
+      campo.classList.toggle('inval', !!msg); campo.classList.toggle('val', !msg);
+      var m = document.getElementById('val-msg-' + campo.name); if (m) m.textContent = msg;
+      return !msg;
+    }
+    function mostrarValidez(campo) {
+      document.getElementById('val-campo').textContent = campo.name;
+      document.getElementById('val-validez').innerHTML = PROPS.map(function (p) {
+        var val = campo.validity[p];
+        return '<span class="' + (p === 'valid' ? (val ? 'valid-true' : 'true') : String(val)) + '">' + p + ': ' + val + '</span>';
+      }).join('') + (reglaPropia[campo.name] ? '<span class="' + (reglaPropia[campo.name](campo.value) ? 'true' : 'valid-true') + '">reglaPropia: ' + (reglaPropia[campo.name](campo.value) ? 'falla' : 'ok') + '</span>' : '');
+    }
+    form.querySelectorAll('input, select').forEach(function (c) {
+      ['focus', 'input', 'change', 'blur'].forEach(function (t) {
+        c.addEventListener(t, function () {
+          evento(t, c);
+          if (c.name === 'codigo' && t === 'input') c.value = c.value.toUpperCase();
+          mostrarValidez(c);
+          if (t === 'blur' || ((t === 'input' || t === 'change') && (c.classList.contains('inval') || c.classList.contains('val')))) validar(c);
+        });
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); evento('submit');
+      var ok = [].map.call(form.querySelectorAll('input, select'), validar).every(Boolean);
+      var r = document.getElementById('val-resultado');
+      r.innerHTML = ok ? '<strong class="ok">✔ Válido: aquí se procesarían los datos (S4).</strong>' : '<strong class="mal">✖ Corrige los campos marcados.</strong>';
+      if (!ok) { form.classList.remove('sacudir'); void form.offsetWidth; form.classList.add('sacudir'); form.querySelector('.inval').focus(); }
+    });
+    mostrarValidez(form.codigo);
+
+    // ========== 5. Editor ==========
+    LP1.editor(document.getElementById('editor-s3'), {
+      html: '<h3>Agregar a la venta</h3>\n<p>Aceite vegetal 1 L · stock: <span id="stock">4</span></p>\n<label>Precio S/ <input id="precio" type="number" value="9.50" step="0.10"></label><br>\n<label>Cantidad <input id="cantidad" type="number" value="1" min="1"></label>\n<p>Subtotal: <strong id="subtotal">S/ 9.50</strong></p>\n<p id="aviso"></p>\n<button id="agregar">Agregar</button>',
+      css: 'body { font-family: system-ui; padding: 1rem; }\ninput { width: 6rem; margin: .3rem 0; }\n#aviso { color: #c2362b; font-weight: 600; }\nbutton:disabled { opacity: .5; }',
+      js: "const precio = document.getElementById('precio');\nconst cantidad = document.getElementById('cantidad');\nconst subtotal = document.getElementById('subtotal');\nconst stock = Number(document.getElementById('stock').textContent);\n\nfunction calcular() {\n  const total = Number(precio.value) * Number(cantidad.value);\n  subtotal.textContent = `S/ ${total.toFixed(2)}`;\n  console.log('cantidad:', cantidad.value, '→ subtotal:', total.toFixed(2));\n  // TODO: si cantidad > stock, mostrar aviso y deshabilitar #agregar\n}\n\ncantidad.addEventListener('input', calcular);\n// TODO: que también reaccione al precio\n\ndocument.getElementById('agregar').addEventListener('click', () => {\n  console.log('Agregado a la venta');\n});\n\ncalcular();"
+    });
+
+    // ========== 6. Quiz ==========
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Qué es el DOM?', o: ['El archivo .html guardado en el disco', 'El árbol de objetos que el navegador construye a partir del HTML y que JavaScript puede modificar', 'Una librería de JavaScript', 'El servidor de la página'], c: 1, e: 'JavaScript no edita el archivo: modifica el árbol en memoria y el navegador repinta.' },
+      { p: 'Quieres mostrar el nombre que escribió un usuario. ¿Qué es más seguro?', o: ['<code>elemento.innerHTML = nombre</code>', '<code>elemento.textContent = nombre</code>', 'Las dos son iguales', '<code>document.write(nombre)</code>'], c: 1, e: 'textContent trata todo como texto; innerHTML interpretaría etiquetas que el usuario haya escrito.' },
+      { p: 'En la tabla hay un botón "eliminar" por fila y las filas se generan dinámicamente. ¿Cuál es la mejor estrategia?', o: ['Un listener por botón cada vez que se pinta', 'Un solo listener en el &lt;tbody&gt; y usar <code>evento.target.closest(...)</code> (delegación)', 'Usar <code>onclick</code> en el HTML', 'Recargar la página'], c: 1, e: 'El clic sube (burbuja) hasta el tbody; un solo listener atiende todas las filas, incluso las nuevas.' },
+      { p: '¿Qué evento se dispara en <strong>cada tecla</strong> mientras el usuario escribe en un input?', o: ['<code>change</code>', '<code>blur</code>', '<code>input</code>', '<code>submit</code>'], c: 2, e: 'input ocurre con cada cambio; change al confirmar (salir del campo o elegir en un select); blur al perder el foco.' },
+      { p: 'Si ya validas el formulario con JavaScript, ¿hay que validar también en el servidor (U2)?', o: ['No, ya está validado', 'Sí: cualquiera puede desactivar JS o enviar la petición directamente', 'Solo si hay contraseñas', 'Solo en producción'], c: 1, e: 'La validación del cliente ayuda al usuario; la del servidor protege los datos. Son complementarias.' },
+      { p: '¿Qué devuelve <code>[3, 8, 1].map(n =&gt; n * 2)</code>?', o: ['<code>[3, 8, 1]</code>', '<code>[6, 16, 2]</code>', '<code>24</code>', '<code>[8]</code>'], c: 1, e: 'map transforma cada elemento y devuelve un arreglo nuevo del mismo tamaño; filter lo reduciría.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

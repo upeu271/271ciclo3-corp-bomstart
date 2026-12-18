@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S7 · CRUD con DAO en Spring Boot · LP1 BomStart</title>
+  <meta name="description" content="Simulador del CRUD de BomStart por capas con DAO JDBC o JPA, patrón Post/Redirect/Get, data binding de Thymeleaf y eliminación segura.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .mapa-crud td code { white-space: nowrap; }
+    .mapa-crud tr.activa td { background: var(--marca-suave); }
+    .mapa-crud tr { cursor: pointer; transition: background .2s; }
+    .interruptor { display: inline-flex; border: 2px solid var(--marca); border-radius: 999px; overflow: hidden; }
+    .interruptor button { border: 0; background: var(--superficie); color: var(--texto); padding: .35rem .9rem; font: 700 .8rem var(--mono); cursor: pointer; }
+    .interruptor button[aria-pressed="true"] { background: var(--marca); color: #fff; }
+    :root[data-tema="oscuro"] .interruptor button[aria-pressed="true"] { color: #0b1020; }
+    .controles { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-bottom: .8rem; }
+    .navegador { border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; background: #fff; color: #1d2433; }
+    .navegador .url { display: flex; gap: .4rem; align-items: center; background: #eef1f6; padding: .4rem .6rem; font: .8rem var(--mono); border-bottom: 1px solid #dfe3ec; }
+    .navegador .url span { flex: 1; background: #fff; border-radius: 6px; padding: .2rem .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .navegador .url button { border: 1px solid #c9d0dc; background: #fff; border-radius: 6px; padding: .15rem .45rem; cursor: pointer; font: 600 .75rem var(--fuente); color: #1d2433; }
+    .navegador .pagina { padding: .8rem; min-height: 300px; }
+    .navegador h4 { margin: 0 0 .6rem; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .bs-btn { border: 1px solid #0d6efd; background: #0d6efd; color: #fff; border-radius: 6px; padding: .25rem .6rem; font: 600 .8rem var(--fuente); cursor: pointer; }
+    .bs-btn.sec { background: #fff; color: #495057; border-color: #adb5bd; }
+    .bs-btn.warn { background: #ffc107; border-color: #ffc107; color: #1d2433; }
+    .bs-btn.del { background: #fff; color: #dc3545; border-color: #dc3545; }
+    .bs-btn.edit { background: #fff; color: #0d6efd; }
+    .bs-alert { border-radius: 6px; padding: .45rem .7rem; margin-bottom: .6rem; font-size: .85rem; }
+    .bs-alert.ok { background: #d1e7dd; color: #0f5132; } .bs-alert.err { background: #f8d7da; color: #842029; }
+    .bs-tabla { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .bs-tabla th, .bs-tabla td { border-bottom: 1px solid #dee2e6; padding: .35rem .4rem; text-align: left; }
+    .bs-tabla th { background: #f8f9fa; }
+    .bs-tabla tr.nueva td { animation: brillo 1.6s ease; }
+    @keyframes brillo { from { background: #fff3cd; } to { background: transparent; } }
+    .bs-form { display: grid; gap: .5rem; grid-template-columns: 1fr 1fr; }
+    .bs-form label { display: grid; gap: .15rem; font-size: .8rem; font-weight: 600; }
+    .bs-form input { font: inherit; padding: .35rem .5rem; border: 1px solid #ced4da; border-radius: 6px; }
+    .bs-form .ancho { grid-column: 1 / -1; }
+    .registro { font: .75rem/1.5 var(--mono); background: #0b1020; color: #d6deeb; border-radius: 10px; padding: .6rem; max-height: 380px; overflow-y: auto; }
+    .registro div { padding: .1rem 0; border-bottom: 1px dashed #26304a; }
+    .registro .http { color: #82aaff; } .registro .ctl { color: #c792ea; } .registro .srv { color: #ffcb6b; }
+    .registro .dao { color: #addb67; } .registro .sql { color: #f78c6c; } .registro .res { color: #7fdbca; } .registro .err { color: #ff5370; }
+    dialog.modal-sim { border: 0; border-radius: 12px; padding: 0; max-width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    dialog.modal-sim::backdrop { background: rgba(0,0,0,.45); }
+    dialog.modal-sim .cab { padding: .7rem 1rem; border-bottom: 1px solid #dee2e6; font-weight: 700; }
+    dialog.modal-sim .cue { padding: 1rem; } dialog.modal-sim .pie { padding: .7rem 1rem; display: flex; justify-content: flex-end; gap: .5rem; border-top: 1px solid #dee2e6; }
+    .binding { display: grid; gap: .6rem; }
+    .binding .flecha { text-align: center; font-weight: 700; color: var(--suave); }
+    .verbos .tarea { display: flex; gap: .5rem; align-items: center; justify-content: space-between; padding: .45rem 0; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+    .verbos .tarea span { flex: 1 1 220px; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 2 · Sesión 7</span>
+      <h1>Modelo, DAO y CRUD Web MVC con Spring Boot</h1>
+      <p>Registra, edita y elimina productos en un BomStart simulado y mira qué hace cada capa: la petición HTTP, el controlador, las reglas del servicio y el SQL del DAO, con <strong>JDBC</strong> o con <strong>JPA</strong>.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#simulador">Simulador CRUD</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="mapa" aria-labelledby="t-mapa">
+      <h2 id="t-mapa">1. El mapa del CRUD</h2>
+      <p class="bajada">Toca una fila: verás la ruta, el verbo HTTP y lo que hace cada capa, con el código de las dos implementaciones del DAO.</p>
+      <div class="tarjeta">
+        <div class="tabla-desliza">
+          <table class="tabla-lab mapa-crud" id="mapa-tabla">
+            <thead><tr><th>Operación</th><th>Petición</th><th>Controlador</th><th>Servicio</th><th>DAO</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="rejilla dos" style="margin-top:.8rem">
+          <div><strong>ProductoDaoJdbc</strong><pre class="codigo" id="mapa-jdbc"></pre></div>
+          <div><strong>ProductoDaoJpa</strong><pre class="codigo" id="mapa-jpa"></pre></div>
+        </div>
+        <p class="nota" id="mapa-nota" style="margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section id="simulador" aria-labelledby="t-sim">
+      <h2 id="t-sim">2. Simulador: BomStart por dentro</h2>
+      <p class="bajada">Usa la aplicación como un usuario y mira el registro de la derecha. Prueba: registrar con el código <code>abr-001</code> (repetido), editar un producto, eliminar y presionar <strong>F5</strong> después de guardar con y sin PRG.</p>
+      <div class="tarjeta">
+        <div class="controles">
+          <div class="interruptor" role="group" aria-label="Implementación del DAO">
+            <button type="button" data-dao="jpa" aria-pressed="true">persistencia=jpa</button>
+            <button type="button" data-dao="jdbc" aria-pressed="false">=jdbc</button>
+          </div>
+          <label class="pista" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="sim-prg" checked> Usar Post/Redirect/Get</label>
+          <button type="button" class="boton chico" id="sim-reiniciar">↺ Reiniciar datos</button>
+        </div>
+        <div class="rejilla dos">
+          <div class="navegador" aria-label="Navegador simulado">
+            <div class="url"><button type="button" id="sim-f5" title="Recargar (F5)">⟳ F5</button><span id="sim-url">localhost:8080/productos</span></div>
+            <div class="pagina" id="sim-pagina" aria-live="polite"></div>
+          </div>
+          <div>
+            <div class="vista-titulo"><span>Registro de capas (consola del servidor)</span><button type="button" class="boton chico" id="sim-limpiar">Limpiar</button></div>
+            <div class="registro" id="sim-registro" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="nota" id="sim-nota" style="margin-bottom:0">Empieza con <strong>Nuevo producto</strong>.</p>
+      </div>
+      <dialog class="modal-sim" id="sim-modal">
+        <div class="cab">🗑 Eliminar producto</div>
+        <div class="cue">¿Seguro que quieres eliminar <strong id="sim-modal-nombre"></strong>? Esta acción no se puede deshacer.</div>
+        <div class="pie"><button type="button" class="bs-btn sec" id="sim-modal-no">Cancelar</button><button type="button" class="bs-btn" style="background:#dc3545;border-color:#dc3545" id="sim-modal-si">Sí, eliminar</button></div>
+      </dialog>
+    </section>
+
+    <section id="viaje" aria-labelledby="t-viaje">
+      <h2 id="t-viaje">3. El viaje de un POST con redirección</h2>
+      <p class="bajada">Recorre paso a paso lo que pasa entre que presionas <em>Registrar</em> y ves el mensaje verde.</p>
+      <div class="tarjeta" id="recorrido-post"></div>
+    </section>
+
+    <section id="binding" aria-labelledby="t-bind">
+      <h2 id="t-bind">4. Laboratorio: th:field y el data binding</h2>
+      <p class="bajada">Arriba, el objeto que el controlador puso en el <code>Model</code>. Al medio, el HTML que genera Thymeleaf con <code>th:field</code>. Abajo, lo que hace Spring al recibir el formulario. Cambia los valores del formulario.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta binding">
+          <strong>1. Plantilla</strong>
+          <pre class="codigo" id="bind-plantilla"></pre>
+          <strong>2. HTML generado (con el producto <code id="bind-cual"></code>)</strong>
+          <pre class="codigo" id="bind-html"></pre>
+          <div class="chips" id="bind-elegir" role="group" aria-label="Objeto en el Model"></div>
+        </div>
+        <div class="tarjeta binding">
+          <strong>3. El formulario en el navegador</strong>
+          <form id="bind-form" class="bs-form" style="background:#fff;color:#1d2433;padding:.7rem;border-radius:10px" onsubmit="return false">
+            <input type="hidden" name="id">
+            <label>Código<input name="codigo"></label>
+            <label>Nombre<input name="nombre"></label>
+            <label>Precio (S/)<input name="precio"></label>
+            <label>Stock<input name="stock"></label>
+            <label class="ancho" style="display:flex;gap:.4rem;align-items:center;font-weight:600"><input type="checkbox" name="activo"> Activo</label>
+          </form>
+          <div class="flecha">↓ POST /productos/guardar</div>
+          <strong>4. Spring llena el objeto (data binding)</strong>
+          <pre class="codigo" id="bind-setters"></pre>
+          <p class="pista" id="bind-modo" style="margin:0"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="verbos" aria-labelledby="t-verbos">
+      <h2 id="t-verbos">5. Laboratorio: ¿GET o POST?</h2>
+      <p class="bajada">Para cada acción, elige el verbo correcto. Recuerda la regla: si cambia datos, nunca con un enlace.</p>
+      <div class="tarjeta verbos" id="verbos-caja"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">6. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 7, el = LP1.el, R = LP1.resaltar, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ================= 1. Mapa del CRUD =================
+    var OPS = [
+      { op: 'Listar', pet: 'GET /productos', ctl: 'listar(model)', srv: 'listar()', dao: 'listar()',
+        jdbc: 'jdbc.query("SELECT id, codigo, ... FROM productos ORDER BY nombre", MAPEADOR);',
+        jpa: 'repositorio.findAll(Sort.by("nombre"));',
+        nota: 'Ya lo hiciste en S6. GET solo consulta: puedes repetirlo sin riesgo.' },
+      { op: 'Formulario nuevo', pet: 'GET /productos/nuevo', ctl: 'nuevo(model)', srv: '—', dao: '—',
+        jdbc: '// no toca la base de datos', jpa: '// no toca la base de datos',
+        nota: 'El controlador pone un <code>new Producto()</code> vacío en el Model y devuelve <code>productos/formulario</code>.' },
+      { op: 'Formulario editar', pet: 'GET /productos/{id}/editar', ctl: 'editar(id, model, flash)', srv: 'buscar(id)', dao: 'buscarPorId(id)',
+        jdbc: 'List<Producto> filas = jdbc.query(\n  "SELECT ... FROM productos WHERE id = ?", MAPEADOR, id);\nreturn filas.stream().findFirst();',
+        jpa: 'return repositorio.findById(id);  // Optional<Producto>',
+        nota: 'El mismo formulario, ahora con los datos. Si el id no existe, el servicio lanza <code>RecursoNoEncontradoException</code> y el controlador redirige con un mensaje.' },
+      { op: 'Registrar', pet: 'POST /productos/guardar (id vacío)', ctl: 'guardar(producto, ...)', srv: 'guardar(p)', dao: 'existeCodigo + guardar',
+        jdbc: 'insertar.executeAndReturnKey(valores);\n// INSERT INTO productos (codigo, ...) VALUES (?, ?, ...)',
+        jpa: 'repositorio.existsByCodigo(codigo);\nrepositorio.save(producto);   // id null → INSERT',
+        nota: 'El servicio normaliza el código, comprueba que no esté repetido y pone la fecha. Después, <code>redirect:/productos</code> con un mensaje flash.' },
+      { op: 'Actualizar', pet: 'POST /productos/guardar (con id)', ctl: 'guardar(producto, ...)', srv: 'guardar(p)', dao: 'existeCodigo + guardar',
+        jdbc: 'jdbc.update("UPDATE productos SET codigo = ?, nombre = ?, ...\n  WHERE id = ?", ..., p.getId());',
+        jpa: 'repositorio.existsByCodigoAndIdNot(codigo, id);\nrepositorio.save(producto);   // id con valor → UPDATE',
+        nota: 'Mismo método que registrar: la diferencia es el campo oculto <code>id</code>. Al editar se excluye el propio id al revisar el código repetido.' },
+      { op: 'Eliminar', pet: 'POST /productos/{id}/eliminar', ctl: 'eliminar(id, flash)', srv: 'eliminar(id)', dao: 'eliminar(id)',
+        jdbc: 'jdbc.update("DELETE FROM productos WHERE id = ?", id);', jpa: 'repositorio.deleteById(id);',
+        nota: 'Siempre con POST y confirmación: un enlace GET podría dispararlo un buscador o un clic accidental.' }
+    ];
+    var tbody = document.querySelector('#mapa-tabla tbody');
+    OPS.forEach(function (o, i) {
+      var tr = el('tr', { tabindex: '0', html: '<td><strong>' + o.op + '</strong></td><td><code>' + E(o.pet) + '</code></td><td><code>' + o.ctl + '</code></td><td><code>' + o.srv + '</code></td><td><code>' + o.dao + '</code></td>' });
+      function elegir() {
+        tbody.querySelectorAll('tr').forEach(function (x) { x.classList.toggle('activa', x === tr); });
+        document.getElementById('mapa-jdbc').innerHTML = R(o.jdbc, 'js');
+        document.getElementById('mapa-jpa').innerHTML = R(o.jpa, 'js');
+        document.getElementById('mapa-nota').innerHTML = o.nota;
+      }
+      tr.addEventListener('click', elegir);
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+      tbody.append(tr);
+      if (i === 3) elegir();
+    });
+
+    // ================= 2. Simulador =================
+    var INICIAL = [
+      { codigo: 'ABR-001', nombre: 'Arroz superior 5 kg', precio: 24.9, stock: 18, activo: true },
+      { codigo: 'ABR-002', nombre: 'Azúcar rubia 1 kg', precio: 4.2, stock: 40, activo: true },
+      { codigo: 'ABR-003', nombre: 'Aceite vegetal 1 L', precio: 9.5, stock: 4, activo: true },
+      { codigo: 'BEB-001', nombre: 'Agua mineral 625 ml', precio: 1.8, stock: 60, activo: true },
+      { codigo: 'LAC-001', nombre: 'Leche evaporada 400 g', precio: 4.3, stock: 36, activo: true }
+    ];
+    var db, secuencia, dao = 'jpa', vista = { tipo: 'listar' }, flash = null, ultimaPeticion = null, resaltarId = null;
+    var pagina = document.getElementById('sim-pagina'), registro = document.getElementById('sim-registro'), urlEl = document.getElementById('sim-url'), nota = document.getElementById('sim-nota');
+    function reiniciar() { db = INICIAL.map(function (p, i) { return Object.assign({ id: i + 1, creado: '01/03/2027' }, p); }); secuencia = db.length; }
+    reiniciar();
+    function log(capa, texto) { registro.append(el('div', { class: capa, texto: texto })); registro.scrollTop = registro.scrollHeight; }
+    function hoy() { var d = new Date(); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+    function ordenados() { return db.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }); }
+
+    // --- DAO (dos implementaciones) ---
+    var DAO = {
+      listar: function () { log('dao', 'Dao.listar()'); log('sql', dao === 'jdbc' ? 'SQL › SELECT id, codigo, nombre, ... FROM productos ORDER BY nombre' : 'Hibernate › select p1_0.id, p1_0.activo, p1_0.codigo, ... from productos p1_0 order by p1_0.nombre'); return ordenados(); },
+      buscarPorId: function (id) { log('dao', 'Dao.buscarPorId(' + id + ')'); log('sql', dao === 'jdbc' ? 'SQL › SELECT ... FROM productos WHERE id = ?   [' + id + ']' : 'Hibernate › select ... from productos p1_0 where p1_0.id=?   [' + id + ']'); return db.filter(function (p) { return p.id === id; })[0] || null; },
+      existeCodigo: function (codigo, excluir) {
+        log('dao', 'Dao.existeCodigo("' + codigo + '", ' + excluir + ')');
+        if (dao === 'jdbc') log('sql', 'SQL › SELECT COUNT(*) FROM productos WHERE codigo = ?' + (excluir ? ' AND id <> ?' : '') + '   ["' + codigo + '"' + (excluir ? ', ' + excluir : '') + ']');
+        else log('sql', 'Hibernate › ' + (excluir ? 'existsByCodigoAndIdNot' : 'existsByCodigo') + ' → select ... where p1_0.codigo=?' + (excluir ? ' and p1_0.id<>?' : '') + ' fetch first ? rows only');
+        return db.some(function (p) { return p.codigo === codigo && p.id !== excluir; });
+      },
+      guardar: function (p) {
+        if (p.id == null) {
+          p.id = ++secuencia; db.push(p);
+          log('dao', 'Dao.guardar(producto)  → INSERT');
+          log('sql', dao === 'jdbc' ? 'SQL › INSERT INTO productos (codigo, nombre, descripcion, precio, stock, activo, creado) VALUES (?, ?, ?, ?, ?, ?, ?)  → id ' + p.id : 'Hibernate › insert into productos (activo, codigo, creado, ...) values (?, ?, ?, ...)  → id ' + p.id);
+        } else {
+          var i = db.findIndex(function (x) { return x.id === p.id; }); db[i] = p;
+          log('dao', 'Dao.guardar(producto)  → UPDATE');
+          log('sql', dao === 'jdbc' ? 'SQL › UPDATE productos SET codigo = ?, nombre = ?, ... WHERE id = ?   [.., ' + p.id + ']' : 'Hibernate › update productos set activo=?, codigo=?, ... where id=?   [.., ' + p.id + ']');
+        }
+        return p;
+      },
+      eliminar: function (id) { db = db.filter(function (p) { return p.id !== id; }); log('dao', 'Dao.eliminar(' + id + ')'); log('sql', dao === 'jdbc' ? 'SQL › DELETE FROM productos WHERE id = ?   [' + id + ']' : 'Hibernate › delete from productos where id=?   [' + id + ']'); }
+    };
+    function Regla(m) { this.tipo = 'regla'; this.message = m; }
+    function NoEncontrado(m) { this.tipo = 'noexiste'; this.message = m; }
+    // --- Servicio ---
+    var SRV = {
+      buscar: function (id) { log('srv', 'Service.buscar(' + id + ')'); var p = DAO.buscarPorId(id); if (!p) { log('err', '✖ RecursoNoEncontradoException: No existe el producto con id ' + id + '.'); throw new NoEncontrado('No existe el producto con id ' + id + '.'); } return p; },
+      guardar: function (p) {
+        log('srv', 'Service.guardar(...)  @Transactional');
+        var antes = p.codigo; p.codigo = (p.codigo || '').trim().toUpperCase(); p.nombre = (p.nombre || '').trim();
+        if (antes !== p.codigo) log('srv', '  normaliza código: "' + antes + '" → "' + p.codigo + '"');
+        if (p.id != null) { var actual = SRV.buscar(p.id); p.creado = actual.creado; log('srv', '  conserva la fecha de registro: ' + p.creado); }
+        if (DAO.existeCodigo(p.codigo, p.id)) { log('err', '✖ ReglaNegocioException: El código ' + p.codigo + ' ya está registrado en otro producto.  (rollback)'); throw new Regla('El código ' + p.codigo + ' ya está registrado en otro producto.'); }
+        if (p.id == null) { p.creado = hoy(); log('srv', '  fecha de registro (la pone el sistema): ' + p.creado); }
+        var r = DAO.guardar(p); log('srv', '  commit ✔'); return r;
+      },
+      eliminar: function (id) { log('srv', 'Service.eliminar(' + id + ')  @Transactional'); SRV.buscar(id); DAO.eliminar(id); log('srv', '  commit ✔'); }
+    };
+    // --- Controlador ---
+    function peticion(metodo, ruta, datos) {
+      ultimaPeticion = { metodo: metodo, ruta: ruta, datos: datos ? JSON.parse(JSON.stringify(datos)) : null };
+      urlEl.textContent = 'localhost:8080' + ruta;
+      log('http', '→ ' + metodo + ' ' + ruta + (datos ? '   ' + JSON.stringify(cuerpo(datos)) : ''));
+      var m;
+      if (metodo === 'GET' && ruta === '/productos') { log('ctl', 'ProductoController.listar()'); var lista = SRV_listar(); var f = flash; flash = null; render({ tipo: 'listar', lista: lista, flash: f }); log('res', '← 200 OK  productos/listar.html'); return; }
+      if (metodo === 'GET' && ruta === '/productos/nuevo') { log('ctl', 'ProductoController.nuevo()  → new Producto()'); render({ tipo: 'form', p: { id: null, codigo: '', nombre: '', precio: '', stock: '', activo: true } }); log('res', '← 200 OK  productos/formulario.html'); return; }
+      if (metodo === 'GET' && (m = ruta.match(/^\/productos\/(\d+)\/editar$/))) {
+        log('ctl', 'ProductoController.editar(' + m[1] + ')');
+        try { var p = Object.assign({}, SRV.buscar(+m[1])); render({ tipo: 'form', p: p }); log('res', '← 200 OK  productos/formulario.html'); }
+        catch (e) { flash = { tipo: 'err', texto: e.message }; redirigir(); }
+        return;
+      }
+      if (metodo === 'POST' && ruta === '/productos/guardar') {
+        log('ctl', 'ProductoController.guardar(@ModelAttribute producto)');
+        var nuevo = datos.id == null;
+        try {
+          var g = SRV.guardar(datos);
+          flash = { tipo: 'ok', texto: (nuevo ? 'Producto registrado: ' : 'Producto actualizado: ') + g.nombre }; resaltarId = g.id;
+          if (document.getElementById('sim-prg').checked) { log('ctl', '  addFlashAttribute("exito", ...)'); redirigir(); }
+          else { log('ctl', '  SIN PRG: devuelve la vista directamente'); var f2 = flash; flash = null; render({ tipo: 'listar', lista: ordenados(), flash: f2 }); log('res', '← 200 OK  productos/listar.html   (la URL sigue siendo POST /productos/guardar)'); urlEl.textContent = 'localhost:8080/productos/guardar'; }
+        } catch (e) {
+          if (e.tipo === 'regla') { log('ctl', '  model.addAttribute("error", ...) → vuelve al formulario con lo escrito'); render({ tipo: 'form', p: datos, error: e.message }); log('res', '← 200 OK  productos/formulario.html (con error)'); }
+          else { flash = { tipo: 'err', texto: e.message }; redirigir(); }
+        }
+        return;
+      }
+      if (metodo === 'POST' && (m = ruta.match(/^\/productos\/(\d+)\/eliminar$/))) {
+        log('ctl', 'ProductoController.eliminar(' + m[1] + ')');
+        try { var nom = SRV.buscar(+m[1]).nombre; SRV.eliminar(+m[1]); flash = { tipo: 'ok', texto: 'Producto eliminado: ' + nom }; }
+        catch (e) { flash = { tipo: 'err', texto: e.message }; }
+        redirigir(); return;
+      }
+    }
+    function SRV_listar() { log('srv', 'Service.listar()  readOnly'); return DAO.listar(); }
+    function cuerpo(d) { var c = {}; ['id', 'codigo', 'nombre', 'precio', 'stock', 'activo'].forEach(function (k) { if (d[k] !== undefined && d[k] !== null && d[k] !== '') c[k] = d[k]; }); return c; }
+    function redirigir() { log('res', '← 302 Found   Location: /productos' + (flash ? '   (flash: "' + flash.texto + '")' : '')); peticion('GET', '/productos'); }
+    function money(n) { return 'S/ ' + Number(n).toFixed(2); }
+
+    function render(v) {
+      vista = v; pagina.innerHTML = '';
+      if (v.tipo === 'listar') {
+        var h = el('h4', {}, [el('span', { texto: '📦 Productos' }), el('button', { class: 'bs-btn warn', type: 'button', texto: '+ Nuevo producto', onclick: function () { peticion('GET', '/productos/nuevo'); } })]);
+        pagina.append(h);
+        if (v.flash) pagina.append(el('div', { class: 'bs-alert ' + v.flash.tipo, texto: (v.flash.tipo === 'ok' ? '✔ ' : '✖ ') + v.flash.texto }));
+        var t = el('table', { class: 'bs-tabla' });
+        t.innerHTML = '<thead><tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Stock</th><th></th></tr></thead>';
+        var tb = el('tbody');
+        v.lista.forEach(function (p) {
+          var tr = el('tr', { class: p.id === resaltarId ? 'nueva' : '', html: '<td><code>' + E(p.codigo) + '</code></td><td>' + E(p.nombre) + '</td><td style="white-space:nowrap">' + money(p.precio) + '</td><td' + (p.stock < 5 ? ' style="color:#dc3545;font-weight:700"' : '') + '>' + p.stock + '</td>' });
+          var td = el('td', { style: 'white-space:nowrap;text-align:right' });
+          td.append(el('button', { class: 'bs-btn edit', type: 'button', title: 'Editar ' + p.nombre, 'aria-label': 'Editar ' + p.nombre, texto: '✎', onclick: function () { peticion('GET', '/productos/' + p.id + '/editar'); } }), document.createTextNode(' '),
+            el('button', { class: 'bs-btn del', type: 'button', title: 'Eliminar ' + p.nombre, 'aria-label': 'Eliminar ' + p.nombre, texto: '🗑', onclick: function () { confirmar(p); } }));
+          tr.append(td); tb.append(tr);
+        });
+        if (!v.lista.length) tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#6c757d">No hay productos registrados.</td></tr>';
+        t.append(tb); pagina.append(el('div', { style: 'overflow-x:auto' }, [t]));
+        resaltarId = null;
+      } else {
+        var p = v.p;
+        pagina.append(el('h4', { texto: p.id == null ? '➕ Nuevo producto' : '✎ Editar producto' }));
+        if (v.error) pagina.append(el('div', { class: 'bs-alert err', texto: '✖ ' + v.error }));
+        var f = el('form', { class: 'bs-form', novalidate: '' });
+        f.innerHTML = '<label>Código<input name="codigo" required maxlength="7" placeholder="ABR-001"></label><label>Nombre<input name="nombre" required></label><label>Precio (S/)<input name="precio" type="number" step="0.01" min="0.10" required></label><label>Stock<input name="stock" type="number" min="0" required></label><label class="ancho" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" name="activo"> Activo</label>';
+        f.codigo.value = p.codigo || ''; f.nombre.value = p.nombre || ''; f.precio.value = p.precio === '' ? '' : p.precio; f.stock.value = p.stock === '' ? '' : p.stock; f.activo.checked = !!p.activo;
+        var pie = el('div', { class: 'ancho', style: 'display:flex;gap:.5rem;justify-content:flex-end' }, [
+          el('button', { class: 'bs-btn sec', type: 'button', texto: 'Cancelar', onclick: function () { peticion('GET', '/productos'); } }),
+          el('button', { class: 'bs-btn', type: 'submit', texto: p.id == null ? 'Registrar' : 'Guardar cambios' })]);
+        f.append(pie);
+        f.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!f.checkValidity()) { f.reportValidity(); nota.innerHTML = 'El navegador detuvo el envío (validación de la Unidad 1). En S8 el servidor también validará.'; return; }
+          peticion('POST', '/productos/guardar', { id: p.id, codigo: f.codigo.value, nombre: f.nombre.value, precio: +f.precio.value, stock: +f.stock.value, activo: f.activo.checked, creado: p.creado });
+          explicar();
+        });
+        pagina.append(f);
+      }
+    }
+    var modal = document.getElementById('sim-modal'), aEliminar = null;
+    function confirmar(p) { aEliminar = p; document.getElementById('sim-modal-nombre').textContent = p.nombre; log('http', '(el navegador abre el modal: todavía no hay petición)'); if (modal.showModal) modal.showModal(); else modal.setAttribute('open', ''); }
+    document.getElementById('sim-modal-no').addEventListener('click', function () { modal.close(); log('http', '(cancelado: no se envió nada)'); });
+    document.getElementById('sim-modal-si').addEventListener('click', function () { modal.close(); peticion('POST', '/productos/' + aEliminar.id + '/eliminar'); explicar(); });
+    document.getElementById('sim-f5').addEventListener('click', function () {
+      if (!ultimaPeticion) return;
+      log('http', '⟳ F5: el navegador repite la última petición');
+      if (ultimaPeticion.metodo === 'POST') {
+        log('err', '⚠ ¡Se reenvía el formulario! (sin PRG la última petición fue un POST)');
+        var d = ultimaPeticion.datos; peticion('POST', ultimaPeticion.ruta, d);
+        nota.innerHTML = '<strong class="mal">Sin PRG, F5 repitió el POST.</strong> Si el código no estuviera validado como único, tendrías un producto duplicado: el caso de la sesión. Activa PRG y vuelve a intentar.';
+      } else { peticion('GET', ultimaPeticion.ruta); nota.innerHTML = '<strong class="ok">F5 repitió un GET:</strong> solo vuelve a leer el listado. Ningún dato cambió. Eso es lo que logra el patrón PRG.'; }
+    });
+    function explicar() {
+      var txt = registro.textContent;
+      if (/ReglaNegocioException/.test(registro.lastChild ? registro.textContent.slice(-400) : '')) nota.innerHTML = 'El servicio rechazó el dato y el controlador <strong>no redirigió</strong>: volvió al formulario con lo que escribiste y el mensaje. No se ejecutó ningún INSERT.';
+      else if (/302 Found/.test(txt.slice(-600))) nota.innerHTML = 'Después del POST, el servidor respondió <strong>302</strong> y el navegador hizo un <strong>GET /productos</strong>. El mensaje verde viajó como atributo flash. Presiona F5: solo se recarga el listado.';
+    }
+    document.querySelectorAll('[data-dao]').forEach(function (b) {
+      b.addEventListener('click', function () { dao = b.dataset.dao; document.querySelectorAll('[data-dao]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); log('ctl', '— bomstart.persistencia=' + dao + ' → Spring usa ProductoDao' + (dao === 'jdbc' ? 'Jdbc' : 'Jpa') + ' —'); nota.innerHTML = 'Cambiaste la implementación. Repite una operación: solo cambian las líneas del DAO y del SQL; controlador, servicio y vista son los mismos.'; });
+    });
+    document.getElementById('sim-reiniciar').addEventListener('click', function () { reiniciar(); registro.innerHTML = ''; flash = null; peticion('GET', '/productos'); });
+    document.getElementById('sim-limpiar').addEventListener('click', function () { registro.innerHTML = ''; });
+    peticion('GET', '/productos');
+
+    // ================= 3. Recorrido POST =================
+    LP1.recorrido(document.getElementById('recorrido-post'), {
+      id: 'post-prg', ancho: 960, alto: 300, intervalo: 4200, descripcion: 'Registrar un producto con Post/Redirect/Get',
+      nodos: [
+        { id: 'nav', x: 10, y: 110, w: 140, h: 80, texto: 'Navegador', icono: '🧭' },
+        { id: 'ctl', x: 230, y: 110, w: 170, h: 80, texto: 'ProductoController', icono: '🎛️' },
+        { id: 'srv', x: 470, y: 20, w: 160, h: 70, texto: 'ProductoService', icono: '🧠' },
+        { id: 'dao', x: 470, y: 210, w: 160, h: 70, texto: 'ProductoDao', icono: '🔌' },
+        { id: 'bd', x: 720, y: 210, w: 130, h: 70, texto: 'MySQL', icono: '🗄️' },
+        { id: 'flash', x: 720, y: 20, w: 200, h: 70, texto: 'Sesión: atributo\nflash', icono: '✉️' }
+      ],
+      aristas: [
+        { id: 'n-c', de: 'nav', a: 'ctl', texto: 'POST' }, { id: 'c-s', de: 'ctl', a: 'srv' }, { id: 's-d', de: 'srv', a: 'dao' },
+        { id: 'd-b', de: 'dao', a: 'bd', texto: 'SQL' }, { id: 's-f', de: 'srv', a: 'flash' }
+      ],
+      pasos: [
+        { titulo: 'El formulario viaja con POST', activos: ['nav', 'ctl'], aristas: ['n-c'], paquete: { arista: 'n-c', texto: 'codigo=abr-009&nombre=...' }, html: '<p>Los campos van en el <strong>cuerpo</strong> de la petición, no en la URL. Spring los copia a un <code>Producto</code> (data binding) y llama a <code>guardar(@ModelAttribute producto)</code>.</p>' },
+        { titulo: 'El controlador delega', activos: ['ctl', 'srv'], aristas: ['c-s'], paquete: { arista: 'c-s', texto: 'servicio.guardar(p)' }, html: '<p>El controlador no valida ni guarda: solo traduce HTTP a una llamada al servicio.</p>' },
+        { titulo: 'El servicio aplica las reglas', activos: ['srv', 'dao'], aristas: ['s-d'], paquete: { arista: 's-d', texto: 'existeCodigo("ABR-009")' }, html: '<p>Normaliza <code>abr-009</code> → <code>ABR-009</code> y pregunta al DAO si ya existe. Si existe, lanza <code>ReglaNegocioException</code> y todo se detiene (rollback).</p>' },
+        { titulo: 'El DAO escribe', activos: ['dao', 'bd'], aristas: ['d-b'], paquete: { arista: 'd-b', texto: 'INSERT INTO productos ...', color: '#c2362b' }, html: '<p>Con JDBC, <code>SimpleJdbcInsert</code>; con JPA, <code>repositorio.save()</code>. MySQL devuelve el nuevo <code>id</code> y el servicio confirma la transacción (commit).</p>' },
+        { titulo: 'El mensaje se guarda para después', activos: ['srv', 'flash', 'ctl'], aristas: ['s-f'], paquete: { arista: 's-f', texto: 'exito = "Producto registrado"', color: '#1f8a4c' }, html: '<p>El controlador llama a <code>flash.addFlashAttribute("exito", ...)</code>: Spring lo guarda en la sesión <strong>solo hasta la siguiente petición</strong>.</p>' },
+        { titulo: 'Redirect: 302 y un GET nuevo', activos: ['ctl', 'nav'], aristas: ['n-c'], paquete: { arista: 'n-c', texto: '302 → GET /productos', color: "#1f8a4c", invertir: true }, html: '<p>El controlador devuelve <code>"redirect:/productos"</code>. El navegador pide el listado con <strong>GET</strong>, el fragmento <code>alertas</code> muestra el mensaje y la sesión lo borra. Si ahora presionas F5, solo se repite ese GET.</p>' }
+      ]
+    }, N);
+
+    // ================= 4. th:field y data binding =================
+    var MODELOS = { nuevo: { id: null, codigo: null, nombre: null, precio: null, stock: null, activo: true }, editar: { id: 3, codigo: 'ABR-003', nombre: 'Aceite vegetal 1 L', precio: 9.5, stock: 4, activo: true } };
+    var modelo = 'editar', form = document.getElementById('bind-form');
+    document.getElementById('bind-plantilla').innerHTML = R('<form th:action="@{/productos/guardar}"\n      th:object="${producto}" method="post">\n  <input type="hidden" th:field="*{id}">\n  <input th:field="*{codigo}">\n  <input th:field="*{nombre}">\n  <input th:field="*{precio}">\n  <input th:field="*{stock}">\n  <input type="checkbox" th:field="*{activo}">\n</form>', 'html');
+    var elegir = document.getElementById('bind-elegir');
+    [['editar', 'Model: producto id 3'], ['nuevo', 'Model: new Producto()']].forEach(function (o) {
+      var b = el('button', { type: 'button', texto: o[1], 'aria-pressed': String(o[0] === modelo) });
+      b.addEventListener('click', function () { modelo = o[0]; elegir.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); cargarModelo(); });
+      elegir.append(b);
+    });
+    function v(x) { return x == null ? '' : String(x); }
+    function cargarModelo() {
+      var m = MODELOS[modelo];
+      document.getElementById('bind-cual').textContent = modelo === 'editar' ? 'id 3' : 'nuevo';
+      var html = '<form action="/productos/guardar" method="post">\n' +
+        '  <input type="hidden" id="id" name="id" value="' + v(m.id) + '">\n' +
+        ['codigo', 'nombre', 'precio', 'stock'].map(function (k) { return '  <input id="' + k + '" name="' + k + '" value="' + E(v(m[k])) + '">'; }).join('\n') +
+        '\n  <input type="checkbox" id="activo1" name="activo" value="true"' + (m.activo ? ' checked="checked"' : '') + '>\n  <input type="hidden" name="_activo" value="on">\n</form>';
+      document.getElementById('bind-html').innerHTML = R(html, 'html');
+      form.id.value = v(m.id); form.codigo.value = v(m.codigo); form.nombre.value = v(m.nombre); form.precio.value = v(m.precio); form.stock.value = v(m.stock); form.activo.checked = !!m.activo;
+      enlazar();
+    }
+    function enlazar() {
+      var lineas = ['Producto producto = new Producto();'];
+      var id = form.id.value;
+      lineas.push('producto.setId(' + (id ? id + 'L' : 'null') + ');' + (id ? '' : '        // "" → null'));
+      lineas.push('producto.setCodigo("' + form.codigo.value + '");');
+      lineas.push('producto.setNombre("' + form.nombre.value + '");');
+      var pr = form.precio.value.trim(), st = form.stock.value.trim(), errores = [];
+      if (pr === '') lineas.push('producto.setPrecio(null);');
+      else if (isNaN(pr.replace(',', 'x'))) { lineas.push('// ✖ "' + pr + '" no se puede convertir a BigDecimal'); errores.push('precio'); }
+      else lineas.push('producto.setPrecio(new BigDecimal("' + pr + '"));');
+      if (st === '') lineas.push('producto.setStock(null);');
+      else if (!/^-?\d+$/.test(st)) { lineas.push('// ✖ "' + st + '" no se puede convertir a Integer'); errores.push('stock'); }
+      else lineas.push('producto.setStock(' + st + ');');
+      lineas.push('producto.setActivo(' + form.activo.checked + ');' + (form.activo.checked ? '' : '     // llegó solo "_activo" → false'));
+      document.getElementById('bind-setters').innerHTML = R(lineas.join('\n'), 'js');
+      document.getElementById('bind-modo').innerHTML = (id ? 'Hay <code>id</code>: el servicio hará un <strong>UPDATE</strong>.' : 'El <code>id</code> llegó vacío: el servicio hará un <strong>INSERT</strong>.') + (errores.length ? ' <span class="mal">Error de conversión en ' + errores.join(' y ') + ': en S8 lo mostrarás junto al campo con <code>th:errors</code>.</span>' : '');
+    }
+    form.addEventListener('input', enlazar);
+    cargarModelo();
+
+    // ================= 5. GET o POST =================
+    var TAREAS = [
+      ['Mostrar el listado de productos', 'GET'], ['Abrir el formulario para editar el producto 3', 'GET'],
+      ['Registrar un producto nuevo', 'POST'], ['Eliminar el producto 5', 'POST'],
+      ['Buscar productos que contengan "leche"', 'GET'], ['Cambiar el precio del aceite', 'POST'],
+      ['Abrir el formulario de nuevo producto', 'GET'], ['Marcar un producto como inactivo', 'POST']
+    ];
+    var caja = document.getElementById('verbos-caja'), bien = 0, marcador = el('p', { class: 'puntaje', 'aria-live': 'polite' });
+    TAREAS.forEach(function (t) {
+      var res = el('strong', { 'aria-live': 'polite' });
+      var fila = el('div', { class: 'tarea' }, [el('span', { texto: t[0] })]);
+      var grupo = el('div', { class: 'chips' });
+      ['GET', 'POST'].forEach(function (verbo) {
+        var b = el('button', { type: 'button', texto: verbo });
+        b.addEventListener('click', function () {
+          if (fila.dataset.hecho) return;
+          if (verbo === t[1]) { fila.dataset.hecho = '1'; b.setAttribute('aria-pressed', 'true'); res.className = 'ok'; res.textContent = '✔'; bien++; marcador.textContent = bien + ' / ' + TAREAS.length + (bien === TAREAS.length ? ' · ¡Dominas la regla! 🎉' : ''); }
+          else { res.className = 'mal'; res.textContent = verbo === 'GET' ? '✖ cambia datos: POST' : '✖ solo consulta: GET'; }
+        });
+        grupo.append(b);
+      });
+      fila.append(grupo, res); caja.append(fila);
+    });
+    caja.append(marcador);
+
+    // ================= 6. Quiz =================
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Cómo sabe <code>guardar</code> si debe registrar o actualizar?', o: ['Por la URL', 'Por el campo oculto <code>id</code>: vacío registra, con valor actualiza', 'Por el verbo HTTP', 'Por un parámetro <code>modo</code>'], c: 1, e: 'Un solo formulario sirve para las dos operaciones; el id decide si es INSERT o UPDATE.' },
+      { p: '¿Qué devuelve el controlador después de guardar con éxito?', o: ['La vista <code>productos/listar</code>', '<code>"redirect:/productos"</code>', 'Un JSON', 'Nada'], c: 1, e: 'Patrón Post/Redirect/Get: el navegador hace un GET nuevo y F5 ya no repite el POST.' },
+      { p: '¿Por qué el mensaje de éxito se envía con <code>addFlashAttribute</code>?', o: ['Porque es más rápido', 'Porque la redirección es otra petición y el Model se pierde; el flash sobrevive hasta la siguiente', 'Porque Thymeleaf no lee el Model', 'Para guardarlo en la base de datos'], c: 1, e: 'El atributo flash vive en la sesión solo hasta la siguiente petición.' },
+      { p: 'Si el código está repetido, ¿qué hace el controlador?', o: ['Redirige al listado', 'Vuelve al formulario con el objeto y el mensaje de error en el Model', 'Muestra una página de error 500', 'Guarda igual'], c: 1, e: 'Así el usuario no pierde lo que escribió y ve qué corregir.' },
+      { p: '¿Qué hace <code>repositorio.save(producto)</code> si el producto ya tiene id?', o: ['Lanza un error', 'Inserta un duplicado', 'Hace un UPDATE (merge)', 'Lo elimina'], c: 2, e: 'save decide: id null → INSERT; id con valor → UPDATE.' },
+      { p: '¿Para qué sirve <code>SimpleJdbcInsert</code>?', o: ['Para crear la tabla', 'Arma el INSERT y devuelve el id generado por AUTO_INCREMENT', 'Para transacciones', 'Para validar'], c: 1, e: 'Con executeAndReturnKey obtienes el id del registro nuevo.' },
+      { p: '¿Por qué eliminar se hace con POST y no con un enlace?', o: ['Porque POST es más seguro contra virus', 'Porque un GET puede dispararse sin querer (enlaces, buscadores, prefetch) y cambiaría datos', 'Porque Bootstrap lo exige', 'Porque GET no admite números'], c: 1, e: 'GET debe ser seguro: solo consulta. Todo lo que cambia datos va con POST.' },
+      { p: 'En <code>existeCodigo(codigo, excluirId)</code>, ¿para qué sirve <code>excluirId</code>?', o: ['Para borrar ese producto', 'Para que al editar, el propio producto no cuente como repetido', 'Para ordenar', 'No sirve'], c: 1, e: 'Al editar el aceite con su mismo código, no debe rechazarse.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S10 · Cabecera–detalle y reportes · LP1 BomStart</title>
+  <meta name="description" content="Simulador de una venta cabecera–detalle con transacción, carrera de dos vendedores por el stock, formulario compuesto con índices y reporte con GROUP BY.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .caja-venta td select, .caja-venta td input { font: inherit; padding: .3rem .45rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); width: 100%; }
+    .caja-venta td input { max-width: 90px; }
+    .caja-venta tr.falta td { background: rgba(194,54,43,.08); }
+    .registro { font: .75rem/1.55 var(--mono); background: #0b1020; color: #d6deeb; border-radius: 10px; padding: .6rem; min-height: 220px; max-height: 360px; overflow-y: auto; }
+    .registro div { padding: .08rem 0; }
+    .registro .tx { color: #c792ea; } .registro .sql { color: #f78c6c; } .registro .ok { color: #addb67; } .registro .err { color: #ff5370; } .registro .nota-l { color: #7f8ba3; }
+    .stock-chip { display: inline-block; min-width: 2.4em; text-align: center; border-radius: 6px; padding: .05rem .35rem; font: 700 .8rem var(--mono); background: var(--marca-suave); transition: background .4s; }
+    .stock-chip.cambio { background: #ffe08a; color: #3d2a00; }
+    .stock-chip.negativo { background: #f8d7da; color: #842029; }
+    .carrera { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .carrera .col { border: 1px solid var(--borde); border-radius: 12px; padding: .6rem; min-height: 200px; }
+    .carrera .col h3 { margin: 0 0 .4rem; font-size: .95rem; }
+    .paso-c { font: .78rem/1.4 var(--mono); padding: .3rem .4rem; border-radius: 6px; margin-bottom: .3rem; background: var(--marca-suave); }
+    .paso-c.mal { background: rgba(194,54,43,.12); color: var(--error); }
+    .paso-c.bien { background: var(--ok-suave); }
+    .indice-fila { display: flex; gap: .4rem; align-items: center; padding: .3rem 0; border-bottom: 1px dashed var(--borde); font: .82rem var(--mono); }
+    .indice-fila span { flex: 1; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 2 · Sesión 10</span>
+      <h1>Operaciones del dominio con cabecera–detalle, consultas y reportes</h1>
+      <p>Registra ventas de varias líneas, apaga la transacción para ver una venta a medias, pon a dos vendedores a pelear por las últimas unidades y convierte los detalles en un reporte con <code>GROUP BY</code>.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#caja">Simulador de venta</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="caja" aria-labelledby="t-caja">
+      <h2 id="t-caja">1. Simulador: registrar una venta en una transacción</h2>
+      <p class="bajada">Arma una venta y regístrala. Para ver el problema del caso, pide más unidades de las que hay en una línea que no sea la primera y apaga <code>@Transactional</code>.</p>
+      <div class="tarjeta">
+        <div class="fila" style="margin-bottom:.6rem">
+          <label class="pista" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="v-tx" checked> <code>@Transactional</code> en <code>registrar</code></label>
+          <div class="chips" role="group" aria-label="Ejemplos" id="v-ejemplos"></div>
+        </div>
+        <div class="rejilla dos">
+          <div>
+            <div class="tabla-desliza">
+              <table class="tabla-lab caja-venta">
+                <thead><tr><th>Producto</th><th>Cant.</th><th style="text-align:right">Subtotal</th><th></th></tr></thead>
+                <tbody id="v-filas"></tbody>
+                <tfoot><tr><th colspan="2" style="text-align:right">Total (vista previa)</th><th style="text-align:right" id="v-total">S/ 0.00</th><th></th></tr></tfoot>
+              </table>
+            </div>
+            <div class="acciones" style="margin-top:.6rem">
+              <button type="button" class="boton chico" id="v-agregar">+ Agregar línea</button>
+              <button type="button" class="boton primario chico" id="v-registrar">Registrar venta</button>
+              <button type="button" class="boton chico" id="v-reiniciar">↺ Reiniciar base de datos</button>
+            </div>
+            <strong style="display:block;margin-top:.8rem">Tabla productos (stock)</strong>
+            <div class="tabla-desliza"><table class="tabla-lab" id="v-stock"></table></div>
+            <strong style="display:block;margin-top:.6rem">Tabla ventas</strong>
+            <div class="tabla-desliza"><table class="tabla-lab" id="v-ventas"></table></div>
+          </div>
+          <div>
+            <div class="vista-titulo"><span>Registro de la base de datos</span></div>
+            <div class="registro" id="v-log" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="nota" id="v-nota" style="margin-bottom:0">Agrega productos y presiona Registrar.</p>
+      </div>
+    </section>
+
+    <section id="carrera" aria-labelledby="t-carrera">
+      <h2 id="t-carrera">2. Laboratorio: dos vendedores, tres unidades</h2>
+      <p class="bajada">Ana y Beto venden al mismo tiempo las 3 últimas unidades de Aceite vegetal. Compara las dos formas de descontar stock.</p>
+      <div class="tarjeta">
+        <div class="chips" role="group" aria-label="Forma de descontar">
+          <button type="button" data-modo="leer" aria-pressed="true">Leer, comparar y actualizar</button>
+          <button type="button" data-modo="update" aria-pressed="false">UPDATE ... WHERE stock &gt;= ?</button>
+        </div>
+        <div class="acciones" style="margin:.6rem 0"><button type="button" class="boton primario chico" id="c-jugar">▶ Ejecutar paso a paso</button> <span class="pista">Stock final: <span class="stock-chip" id="c-stock">3</span></span></div>
+        <div class="carrera"><div class="col" id="c-ana"><h3>🧑‍💼 Ana</h3></div><div class="col" id="c-beto"><h3>🧑‍💼 Beto</h3></div></div>
+        <p class="nota" id="c-nota" style="margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section id="indices" aria-labelledby="t-indices">
+      <h2 id="t-indices">3. Laboratorio: los índices del formulario compuesto</h2>
+      <p class="bajada">Quita la fila del medio con y sin renumerar. Mira qué recibe Spring en <code>venta.detalles</code>.</p>
+      <div class="tarjeta">
+        <label class="pista" style="display:flex;gap:.4rem;align-items:center;margin-bottom:.5rem"><input type="checkbox" id="i-renumerar" checked> venta.js renumera los índices al quitar</label>
+        <div class="rejilla dos">
+          <div id="i-filas"></div>
+          <div><strong>Lo que arma Spring</strong><pre class="codigo" id="i-spring"></pre></div>
+        </div>
+        <div class="acciones"><button type="button" class="boton chico" id="i-reset">↺ Volver a 3 filas</button></div>
+      </div>
+    </section>
+
+    <section id="reporte" aria-labelledby="t-reporte">
+      <h2 id="t-reporte">4. Laboratorio: de los detalles al reporte con GROUP BY</h2>
+      <p class="bajada">Estos son los detalles de las 5 ventas de marzo de <code>import.sql</code>. Avanza paso a paso: filtrar, agrupar, sumar, ordenar y limitar.</p>
+      <div class="tarjeta">
+        <div class="fila" style="margin-bottom:.6rem">
+          <div class="campo"><label for="r-desde">Desde</label><input type="date" id="r-desde" value="2027-03-01"></div>
+          <div class="campo"><label for="r-hasta">Hasta</label><input type="date" id="r-hasta" value="2027-03-31"></div>
+          <div class="campo"><label for="r-top">Top</label><input type="number" id="r-top" value="3" min="1" max="7"></div>
+        </div>
+        <div class="chips" role="group" aria-label="Paso" id="r-pasos"></div>
+        <div class="rejilla dos" style="margin-top:.7rem">
+          <div class="tabla-desliza"><table class="tabla-lab" id="r-tabla"></table></div>
+          <div>
+            <div class="chips" role="group" aria-label="Lenguaje"><button type="button" data-leng="sql" aria-pressed="true">SQL (JDBC)</button><button type="button" data-leng="jpql" aria-pressed="false">JPQL (JPA)</button></div>
+            <pre class="codigo" id="r-codigo" style="margin-top:.5rem"></pre>
+            <p class="pista" id="r-exp"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">5. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 10, el = LP1.el, R = LP1.resaltar, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+    var soles = function (n) { return 'S/ ' + n.toFixed(2); };
+
+    // ================= 1. Venta transaccional =================
+    var BASE = [
+      { id: 1, codigo: 'ABR-001', nombre: 'Arroz superior 5 kg', precio: 24.9, stock: 18 },
+      { id: 3, codigo: 'ABR-003', nombre: 'Aceite vegetal 1 L', precio: 9.5, stock: 4 },
+      { id: 4, codigo: 'BEB-001', nombre: 'Agua mineral 625 ml', precio: 1.8, stock: 60 },
+      { id: 6, codigo: 'LAC-001', nombre: 'Leche evaporada 400 g', precio: 4.3, stock: 36 },
+      { id: 7, codigo: 'LAC-002', nombre: 'Yogur de fresa 1 L', precio: 7.9, stock: 3 }
+    ];
+    var prods, ventas, sec, filas = [];
+    var tbody = document.getElementById('v-filas'), log = document.getElementById('v-log'), nota = document.getElementById('v-nota');
+    function reiniciarBD() { prods = BASE.map(function (p) { return Object.assign({}, p); }); ventas = []; sec = 5; pintarBD(); }
+    function prod(id) { return prods.filter(function (p) { return p.id === +id; })[0]; }
+    function linea(t, c) { log.append(el('div', { class: c || '', texto: t })); log.scrollTop = log.scrollHeight; }
+    function pintarBD(cambiados) {
+      document.getElementById('v-stock').innerHTML = '<tr><th>código</th><th>nombre</th><th>stock</th></tr>' + prods.map(function (p) {
+        var c = (cambiados || []).indexOf(p.id) >= 0 ? ' cambio' : ''; return '<tr><td>' + p.codigo + '</td><td>' + E(p.nombre) + '</td><td><span class="stock-chip' + c + (p.stock < 0 ? ' negativo' : '') + '">' + p.stock + '</span></td></tr>';
+      }).join('');
+      document.getElementById('v-ventas').innerHTML = '<tr><th>id</th><th>total</th><th>líneas guardadas</th></tr>' + (ventas.length ? ventas.map(function (v) { return '<tr class="aparecer"><td>' + v.id + '</td><td>' + soles(v.total) + '</td><td>' + v.lineas + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="pista">sin ventas nuevas</td></tr>');
+    }
+    function pintarFilas() {
+      tbody.innerHTML = '';
+      var total = 0;
+      filas.forEach(function (f, i) {
+        var p = prod(f.id), sub = p ? p.precio * f.cant : 0; total += sub;
+        var tr = el('tr', { class: p && f.cant > p.stock ? 'falta' : '' });
+        var s = el('select', { 'aria-label': 'Producto línea ' + (i + 1) });
+        s.innerHTML = '<option value="">Elige…</option>' + prods.map(function (x) { return '<option value="' + x.id + '"' + (x.id === +f.id ? ' selected' : '') + '>' + x.codigo + ' · ' + E(x.nombre) + ' (stock ' + x.stock + ')</option>'; }).join('');
+        s.addEventListener('change', function () { f.id = s.value; pintarFilas(); });
+        var c = el('input', { type: 'number', min: '1', value: f.cant, 'aria-label': 'Cantidad línea ' + (i + 1) });
+        c.addEventListener('input', function () { f.cant = parseInt(c.value, 10) || 0; });
+        c.addEventListener('change', pintarFilas);
+        tr.append(el('td', {}, [s]), el('td', {}, [c]), el('td', { style: 'text-align:right;white-space:nowrap', texto: p ? soles(sub) : '—' }),
+          el('td', {}, [el('button', { class: 'boton chico peligro', type: 'button', texto: '✕', 'aria-label': 'Quitar línea', onclick: function () { filas.splice(i, 1); if (!filas.length) filas.push({ id: '', cant: 1 }); pintarFilas(); } })]));
+        tbody.append(tr);
+      });
+      document.getElementById('v-total').textContent = soles(total);
+    }
+    document.getElementById('v-agregar').addEventListener('click', function () { filas.push({ id: '', cant: 1 }); pintarFilas(); });
+    document.getElementById('v-reiniciar').addEventListener('click', function () { reiniciarBD(); log.innerHTML = ''; pintarFilas(); nota.textContent = 'Base de datos reiniciada.'; });
+    [['Venta correcta', [{ id: 6, cant: 2 }, { id: 4, cant: 3 }, { id: 6, cant: 1 }]], ['Falta stock en la línea 2', [{ id: 3, cant: 1 }, { id: 7, cant: 10 }]], ['Venta vacía', [{ id: '', cant: 1 }]]].forEach(function (e) {
+      document.getElementById('v-ejemplos').append(el('button', { type: 'button', texto: e[0], onclick: function () { filas = e[1].map(function (x) { return Object.assign({}, x); }); pintarFilas(); } }));
+    });
+    document.getElementById('v-registrar').addEventListener('click', function () {
+      var tx = document.getElementById('v-tx').checked;
+      var copia = prods.map(function (p) { return Object.assign({}, p); }), cambiados = [];
+      log.innerHTML = '';
+      linea(tx ? 'BEGIN TRANSACTION' : '-- sin @Transactional: cada sentencia se confirma sola (autocommit)', tx ? 'tx' : 'nota-l');
+      // 1. juntar
+      var cant = {}, orden = [];
+      filas.forEach(function (f) { if (!f.id) return; if (!cant[f.id]) orden.push(f.id); cant[f.id] = (cant[f.id] || 0) + f.cant; });
+      if (!orden.length) { linea('✖ ReglaNegocioException: Agrega al menos un producto a la venta.', 'err'); if (tx) linea('ROLLBACK', 'tx'); nota.innerHTML = 'El servicio rechazó la venta antes de tocar la base de datos.'; return; }
+      if (filas.some(function (f) { return f.id && f.cant <= 0; })) { linea('✖ Cada línea debe tener una cantidad mayor que cero.', 'err'); if (tx) linea('ROLLBACK', 'tx'); return; }
+      var total = 0, guardadas = 0, fallo = null;
+      for (var i = 0; i < orden.length; i++) {
+        var p = prod(orden[i]), c = cant[orden[i]];
+        linea('SELECT precio, stock FROM productos WHERE id = ' + p.id + '  → ' + p.precio.toFixed(2) + ', ' + p.stock, 'sql');
+        linea('UPDATE productos SET stock = stock - ' + c + ' WHERE id = ' + p.id + ' AND stock >= ' + c, 'sql');
+        if (p.stock >= c) { p.stock -= c; cambiados.push(p.id); total += p.precio * c; linea('  → 1 fila actualizada (stock ' + p.stock + ')', 'ok'); }
+        else { linea('  → 0 filas: stock insuficiente para ' + p.nombre + ' (hay ' + p.stock + ', pediste ' + c + ')', 'err'); fallo = p; break; }
+      }
+      if (fallo) {
+        linea('✖ ReglaNegocioException("Stock insuficiente...")', 'err');
+        if (tx) { linea('ROLLBACK: se deshace todo lo anterior', 'tx'); prods = copia; pintarBD(); nota.innerHTML = '<strong class="ok">Con @Transactional:</strong> la línea 1 sí se había descontado, pero el ROLLBACK la deshizo. El stock quedó exactamente igual que antes y no hay venta. Todo o nada.'; }
+        else { pintarBD(cambiados); nota.innerHTML = '<strong class="mal">Sin @Transactional:</strong> el descuento de las líneas anteriores ya se confirmó y no se deshace. El stock bajó aunque la venta no existe: es la "venta a medias" del caso.'; }
+        pintarFilas(); return;
+      }
+      var id = ++sec;
+      linea('INSERT INTO ventas (fecha, cliente, total) VALUES (NOW(), ..., ' + total.toFixed(2) + ')  → id ' + id, 'sql');
+      orden.forEach(function (x) { linea('INSERT INTO detalle_venta (venta_id, producto_id, cantidad, ...) VALUES (' + id + ', ' + x + ', ' + cant[x] + ', ...)', 'sql'); guardadas++; });
+      if (tx) linea('COMMIT', 'tx');
+      ventas.push({ id: id, total: total, lineas: guardadas });
+      pintarBD(cambiados); pintarFilas();
+      nota.innerHTML = 'Venta N.° ' + id + ' por ' + soles(total) + '. ' + (filas.length !== orden.length ? 'Las líneas del mismo producto se juntaron en una sola. ' : '') + 'Los precios salieron de la base de datos, no del formulario.';
+    });
+    reiniciarBD(); filas = [{ id: 6, cant: 2 }, { id: 4, cant: 3 }]; pintarFilas();
+    linea('-- Aquí verás cada sentencia SQL que ejecuta registrar().', 'nota-l');
+
+    // ================= 2. Carrera =================
+    var modo = 'leer';
+    document.querySelectorAll('[data-modo]').forEach(function (b) { b.addEventListener('click', function () { modo = b.dataset.modo; document.querySelectorAll('[data-modo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); prepararCarrera(); }); });
+    var pasosC, idxC, stockC, timerC;
+    function prepararCarrera() {
+      clearInterval(timerC); stockC = 3; idxC = 0;
+      document.getElementById('c-stock').textContent = '3'; document.getElementById('c-stock').className = 'stock-chip';
+      ['c-ana', 'c-beto'].forEach(function (id) { var c = document.getElementById(id); c.innerHTML = c.querySelector('h3').outerHTML; });
+      document.getElementById('c-nota').textContent = '';
+      if (modo === 'leer') pasosC = [
+        ['ana', 'SELECT stock → 3', function () { return 'paso-c'; }],
+        ['beto', 'SELECT stock → 3', function () { return 'paso-c'; }],
+        ['ana', 'Java: 3 >= 3 ✔', function () { return 'paso-c'; }],
+        ['beto', 'Java: 3 >= 3 ✔', function () { return 'paso-c'; }],
+        ['ana', 'UPDATE stock = stock - 3  → 0', function () { stockC -= 3; return 'paso-c bien'; }],
+        ['beto', 'UPDATE stock = stock - 3  → −3', function () { stockC -= 3; return 'paso-c mal'; }]
+      ];
+      else pasosC = [
+        ['ana', 'UPDATE ... SET stock = stock - 3\nWHERE id = 3 AND stock >= 3', function () { stockC -= 3; return 'paso-c bien'; }],
+        ['ana', '→ 1 fila: venta registrada', function () { return 'paso-c bien'; }],
+        ['beto', 'UPDATE ... SET stock = stock - 3\nWHERE id = 3 AND stock >= 3', function () { return 'paso-c'; }],
+        ['beto', '→ 0 filas: "Stock insuficiente"\n(ROLLBACK de su venta)', function () { return 'paso-c mal'; }]
+      ];
+    }
+    document.getElementById('c-jugar').addEventListener('click', function () {
+      prepararCarrera();
+      timerC = setInterval(function () {
+        if (idxC >= pasosC.length) {
+          clearInterval(timerC);
+          document.getElementById('c-nota').innerHTML = modo === 'leer' ? '<strong class="mal">Stock −3.</strong> Entre el SELECT y el UPDATE de Ana, Beto leyó el mismo valor. La comparación en Java no sirve cuando dos peticiones se cruzan.' : '<strong class="ok">Stock 0.</strong> La base de datos compara y descuenta en una sola sentencia: la segunda venta encuentra 0 filas y se rechaza.';
+          return;
+        }
+        var p = pasosC[idxC++], clase = p[2]();
+        document.getElementById('c-' + p[0]).append(el('div', { class: clase + ' aparecer', texto: p[1] }));
+        var chip = document.getElementById('c-stock'); chip.textContent = stockC; chip.className = 'stock-chip cambio' + (stockC < 0 ? ' negativo' : '');
+      }, 700);
+    });
+    prepararCarrera();
+
+    // ================= 3. Índices =================
+    var BASEF = [['6', '2'], ['4', '3'], ['1', '1']], filasI;
+    function nombreP(id) { return { 6: 'LAC-001', 4: 'BEB-001', 1: 'ABR-001' }[id]; }
+    function pintarI() {
+      var c = document.getElementById('i-filas'); c.innerHTML = '';
+      filasI.forEach(function (f, i) {
+        c.append(el('div', { class: 'indice-fila' }, [el('span', { texto: 'detalles[' + f.idx + '].producto.id=' + f.p + '  detalles[' + f.idx + '].cantidad=' + f.c }),
+          el('button', { class: 'boton chico peligro', type: 'button', texto: 'Quitar', onclick: function () {
+            filasI.splice(i, 1);
+            if (document.getElementById('i-renumerar').checked) filasI.forEach(function (x, j) { x.idx = j; });
+            pintarI();
+          } })]));
+      });
+      var max = filasI.reduce(function (m, f) { return Math.max(m, f.idx); }, -1), lista = [];
+      for (var k = 0; k <= max; k++) { var f = filasI.filter(function (x) { return x.idx === k; })[0]; lista.push(f ? '  [' + k + '] DetalleVenta{ producto: ' + nombreP(f.p) + ', cantidad: ' + f.c + ' }' : '  [' + k + '] DetalleVenta{ producto: null, cantidad: null }   ← hueco'); }
+      document.getElementById('i-spring').innerHTML = R('venta.getDetalles() = [\n' + lista.join(',\n') + '\n]' + (lista.some(function (l) { return l.indexOf('hueco') >= 0; }) ? '\n\n// Spring rellena el índice que falta con un objeto vacío.\n// Por eso el servicio ignora las filas sin producto\n// y venta.js renumera al quitar.' : ''), 'js');
+    }
+    document.getElementById('i-reset').addEventListener('click', function () { filasI = BASEF.map(function (f, i) { return { p: f[0], c: f[1], idx: i }; }); pintarI(); });
+    document.getElementById('i-reset').click();
+
+    // ================= 4. Reporte GROUP BY =================
+    var DET = [
+      ['2027-03-05', 1, 'ABR-001', 'Arroz superior 5 kg', 2, 49.8], ['2027-03-05', 1, 'BEB-001', 'Agua mineral 625 ml', 3, 5.4],
+      ['2027-03-05', 2, 'LAC-001', 'Leche evaporada 400 g', 6, 25.8], ['2027-03-05', 2, 'ABR-002', 'Azúcar rubia 1 kg', 2, 8.4],
+      ['2027-03-08', 3, 'ABR-001', 'Arroz superior 5 kg', 4, 99.6], ['2027-03-08', 3, 'ABR-003', 'Aceite vegetal 1 L', 2, 19.0],
+      ['2027-03-08', 3, 'LIM-001', 'Detergente 900 g', 1, 11.4], ['2027-03-10', 4, 'BEB-001', 'Agua mineral 625 ml', 6, 10.8],
+      ['2027-03-10', 4, 'LAC-002', 'Yogur de fresa 1 L', 2, 15.8], ['2027-03-12', 5, 'LAC-001', 'Leche evaporada 400 g', 4, 17.2],
+      ['2027-03-12', 5, 'ABR-001', 'Arroz superior 5 kg', 1, 24.9]
+    ];
+    var PASOS_R = ['1. FROM + JOIN', '2. WHERE (fechas)', '3. GROUP BY', '4. SUM', '5. ORDER BY', '6. LIMIT'];
+    var pasoR = 5, leng = 'sql';
+    PASOS_R.forEach(function (p, i) { document.getElementById('r-pasos').append(el('button', { type: 'button', texto: p, 'aria-pressed': String(i === pasoR), onclick: function () { pasoR = i; document.querySelectorAll('#r-pasos button').forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); }); reporte(); } })); });
+    document.querySelectorAll('[data-leng]').forEach(function (b) { b.addEventListener('click', function () { leng = b.dataset.leng; document.querySelectorAll('[data-leng]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); reporte(); }); });
+    ['r-desde', 'r-hasta', 'r-top'].forEach(function (id) { document.getElementById(id).addEventListener('input', reporte); });
+    function reporte() {
+      var d = document.getElementById('r-desde').value, h = document.getElementById('r-hasta').value, top = Math.max(1, parseInt(document.getElementById('r-top').value, 10) || 3);
+      var t = document.getElementById('r-tabla'), filasR = DET.slice(), exp;
+      if (pasoR >= 1) filasR = filasR.filter(function (x) { return x[0] >= d && x[0] <= h; });
+      if (pasoR <= 1) {
+        t.innerHTML = '<tr><th>fecha</th><th>venta</th><th>código</th><th>cant.</th><th>subtotal</th></tr>' + filasR.map(function (x) { return '<tr><td>' + x[0].slice(5) + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td><td>' + x[4] + '</td><td>' + x[5].toFixed(2) + '</td></tr>'; }).join('');
+        exp = pasoR === 0 ? 'Todas las líneas de detalle unidas con su venta y su producto: ' + filasR.length + ' filas.' : 'Solo las de ventas entre ' + d + ' y ' + h + ': ' + filasR.length + ' filas.';
+      } else {
+        var g = {}; filasR.forEach(function (x) { (g[x[2]] = g[x[2]] || { c: x[2], n: x[3], filas: [] }).filas.push(x); });
+        var grupos = Object.keys(g).map(function (k) { var o = g[k]; o.u = o.filas.reduce(function (s, x) { return s + x[4]; }, 0); o.i = o.filas.reduce(function (s, x) { return s + x[5]; }, 0); return o; });
+        if (pasoR >= 4) grupos.sort(function (a, b) { return b.u - a.u || b.i - a.i; });
+        if (pasoR >= 5) grupos = grupos.slice(0, top);
+        t.innerHTML = '<tr><th>código</th><th>nombre</th>' + (pasoR === 2 ? '<th>filas del grupo</th>' : '<th>unidades</th><th>importe</th>') + '</tr>' + grupos.map(function (o) {
+          return '<tr class="aparecer"><td>' + o.c + '</td><td>' + E(o.n) + '</td>' + (pasoR === 2 ? '<td>' + o.filas.map(function (x) { return x[4]; }).join(' + ') + '</td>' : '<td>' + o.u + '</td><td>' + o.i.toFixed(2) + '</td>') + '</tr>';
+        }).join('');
+        exp = ['', '', 'GROUP BY junta las filas que tienen el mismo producto. Cada grupo se convertirá en UNA fila del resultado.', 'SUM suma las cantidades y los subtotales de cada grupo.', 'ORDER BY unidades DESC: el ranking. Con empate en unidades, gana el mayor importe.', 'LIMIT ' + top + ' (o setMaxResults en JPA) deja solo los primeros.'][pasoR];
+      }
+      document.getElementById('r-exp').textContent = exp;
+      var sql = ['SELECT p.codigo, p.nombre, SUM(d.cantidad) AS unidades, SUM(d.subtotal) AS importe', '  FROM detalle_venta d', '  JOIN ventas v    ON v.id = d.venta_id', '  JOIN productos p ON p.id = d.producto_id', " WHERE v.fecha >= '" + d + "' AND v.fecha < '" + h + "' + 1 día", ' GROUP BY p.codigo, p.nombre', ' ORDER BY unidades DESC, importe DESC', ' LIMIT ' + top];
+      var jpql = ['select new com.upeu.bomstart.dto.VentaPorProducto(', '         d.producto.codigo, d.producto.nombre, sum(d.cantidad), sum(d.subtotal))', '  from DetalleVenta d', ' where d.venta.fecha >= :desde and d.venta.fecha < :hasta', ' group by d.producto.codigo, d.producto.nombre', ' order by sum(d.cantidad) desc, sum(d.subtotal) desc', '// .setMaxResults(' + top + ')'];
+      var visibles = leng === 'sql' ? [[1, 2, 3], [1, 2, 3, 4], [1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6, 7]][pasoR] : [[2], [2, 3], [2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]][pasoR];
+      var lines = leng === 'sql' ? sql : jpql;
+      document.getElementById('r-codigo').innerHTML = R(visibles.map(function (i) { return lines[i]; }).join('\n'), 'js');
+    }
+    reporte();
+
+    // ================= 5. Quiz =================
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: 'Si la tercera línea de una venta no tiene stock, ¿qué pasa con el stock de las dos primeras?', o: ['Queda descontado', 'Se deshace con el ROLLBACK de la transacción', 'Se descuenta el doble', 'Depende del navegador'], c: 1, e: '@Transactional hace rollback ante una RuntimeException: todo o nada.' },
+      { p: '¿Por qué el precio del detalle se toma de la base de datos?', o: ['Porque es más rápido', 'Porque el navegador puede enviar cualquier precio', 'Porque Thymeleaf no lo permite', 'No importa'], c: 1, e: 'El servidor nunca confía en importes enviados por el cliente.' },
+      { p: '¿Qué ventaja tiene <code>UPDATE ... SET stock = stock - ? WHERE id = ? AND stock &gt;= ?</code>?', o: ['Es más corto', 'Compara y descuenta en una sola sentencia: dos ventas simultáneas no dejan stock negativo', 'No necesita transacción', 'Funciona sin base de datos'], c: 1, e: 'Si no alcanza, actualiza 0 filas y la venta se rechaza.' },
+      { p: '¿Cómo llena Spring la lista <code>detalles</code>?', o: ['Con JSON', 'Con nombres con índice: <code>detalles[0].cantidad</code>, <code>detalles[1].cantidad</code>...', 'Con una petición por fila', 'No puede'], c: 1, e: 'Por eso venta.js renumera los índices al quitar filas.' },
+      { p: '¿Qué hace <code>cascade = CascadeType.ALL</code> en <code>@OneToMany</code> de Venta?', o: ['Borra la base de datos', 'Al guardar la venta, JPA guarda también sus detalles', 'Ordena los detalles', 'Valida los detalles'], c: 1, e: 'save(venta) persiste la cabecera y, en cascada, las líneas.' },
+      { p: 'En JDBC, ¿cómo se guardan las líneas de detalle de forma eficiente?', o: ['Un INSERT por petición HTTP', 'Con <code>jdbc.batchUpdate</code>: todos los INSERT en un lote', 'Con un SELECT', 'Con @OneToMany'], c: 1, e: 'batchUpdate envía las sentencias juntas.' },
+      { p: '¿Qué hace <code>GROUP BY p.codigo</code> en el reporte?', o: ['Ordena por código', 'Junta las filas del mismo producto para sumarlas', 'Filtra por código', 'Elimina duplicados de la tabla'], c: 1, e: 'Con SUM, cada grupo se convierte en una fila del ranking.' },
+      { p: 'En JPQL, <code>select new ...VentaPorProducto(...)</code> sirve para...', o: ['Crear una tabla', 'Construir un objeto (record) por cada fila del resultado de la agregación', 'Insertar datos', 'Nada'], c: 1, e: 'Los resultados de una agregación no son entidades: se devuelven en DTO o records.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>
