@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S8 · Validación y manejo de errores · LP1 BomStart</title>
+  <meta name="description" content="Simulador de los filtros de validación (navegador, binding, Bean Validation, servicio), anotaciones, manejo global de excepciones y páginas de error.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .filtros { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: .8rem 0; }
+    .filtro { border: 2px solid var(--borde); border-radius: 12px; padding: .6rem; text-align: center; font-size: .82rem; transition: border-color .25s, background .25s, transform .25s; }
+    .filtro strong { display: block; font-size: .9rem; }
+    .filtro.pasa { border-color: var(--ok); background: var(--ok-suave); }
+    .filtro.frena { border-color: var(--error); background: rgba(194,54,43,.08); transform: scale(1.04); }
+    .filtro.apagado { opacity: .45; border-style: dashed; }
+    .sim-form { background: #fff; color: #1d2433; border-radius: 12px; padding: .8rem; display: grid; gap: .55rem; grid-template-columns: 1fr 1fr; }
+    .sim-form label { display: grid; gap: .2rem; font: 600 .8rem var(--fuente); }
+    .sim-form input { font: inherit; padding: .4rem .55rem; border: 1px solid #ced4da; border-radius: 6px; }
+    .sim-form input.is-invalid { border-color: #dc3545; background: #fff8f8; }
+    .sim-form .ancho { grid-column: 1 / -1; }
+    .sim-form .fb { color: #dc3545; font-size: .75rem; font-weight: 500; min-height: 1em; }
+    .sim-form .aviso { background: #f8d7da; color: #842029; border-radius: 6px; padding: .4rem .6rem; font-size: .8rem; }
+    .sim-form .exito { background: #d1e7dd; color: #0f5132; border-radius: 6px; padding: .4rem .6rem; font-size: .8rem; }
+    .regla { display: flex; gap: .6rem; align-items: center; justify-content: space-between; padding: .45rem 0; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+    .regla span { flex: 1 1 240px; }
+    .regla select { font: inherit; padding: .3rem .5rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); }
+    .caso { padding: .6rem 0; border-bottom: 1px solid var(--borde); }
+    .caso .chips { margin-top: .4rem; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 2 · Sesión 8</span>
+      <h1>Validación, manejo de errores y presentación del CRUD</h1>
+      <p>El navegador ayuda, el servidor decide. Envía datos buenos y malos, apaga la validación del navegador y mira qué filtro detiene cada error y qué ve el usuario.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#filtros">Simulador de filtros</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="filtros" aria-labelledby="t-filtros">
+      <h2 id="t-filtros">1. Simulador: los cuatro filtros</h2>
+      <p class="bajada">Escribe un producto y presiona <strong>Guardar</strong>. Prueba con la validación del navegador encendida y apagada (como si alguien la quitara con F12). Los códigos <code>ABR-001</code> a <code>ABR-003</code> ya existen.</p>
+      <div class="tarjeta">
+        <div class="fila" style="margin-bottom:.6rem">
+          <label class="pista" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="f-navegador" checked> Validación del navegador (required, pattern, min)</label>
+          <div class="chips" id="f-ejemplos" role="group" aria-label="Ejemplos"></div>
+        </div>
+        <div class="rejilla dos">
+          <form class="sim-form" id="f-form" novalidate onsubmit="return false">
+            <div class="ancho" id="f-aviso"></div>
+            <label>Código<input name="codigo" placeholder="ABR-009"><span class="fb" data-fb="codigo"></span></label>
+            <label>Nombre<input name="nombre"><span class="fb" data-fb="nombre"></span></label>
+            <label>Precio (S/)<input name="precio"><span class="fb" data-fb="precio"></span></label>
+            <label>Stock<input name="stock"><span class="fb" data-fb="stock"></span></label>
+            <div class="ancho" style="display:flex;justify-content:flex-end"><button class="boton primario chico" type="submit">Guardar</button></div>
+          </form>
+          <div>
+            <div class="filtros" id="f-filtros" aria-live="polite"></div>
+            <pre class="codigo" id="f-detalle" style="min-height:140px"></pre>
+          </div>
+        </div>
+        <p class="nota" id="f-nota" style="margin-bottom:0">Elige un ejemplo o escribe tus datos.</p>
+      </div>
+    </section>
+
+    <section id="anotaciones" aria-labelledby="t-anot">
+      <h2 id="t-anot">2. Laboratorio: ¿qué anotación usarías?</h2>
+      <p class="bajada">Para cada regla, elige la anotación de Bean Validation. Algunas reglas no se pueden escribir como anotación: necesitan el servicio.</p>
+      <div class="tarjeta" id="anot-caja"></div>
+    </section>
+
+    <section id="quien" aria-labelledby="t-quien">
+      <h2 id="t-quien">3. Laboratorio: ¿quién atiende el error y qué ve el usuario?</h2>
+      <p class="bajada">Para cada situación, elige qué parte de la aplicación la resuelve.</p>
+      <div class="tarjeta" id="quien-caja"></div>
+    </section>
+
+    <section id="viaje" aria-labelledby="t-viaje">
+      <h2 id="t-viaje">4. El viaje de una excepción hasta la página 404</h2>
+      <div class="tarjeta" id="recorrido-404"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">5. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 8, el = LP1.el, R = LP1.resaltar, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ================= 1. Simulador de filtros =================
+    var EXISTENTES = ['ABR-001', 'ABR-002', 'ABR-003'];
+    var form = document.getElementById('f-form'), filtros = document.getElementById('f-filtros'), detalle = document.getElementById('f-detalle'), nota = document.getElementById('f-nota');
+    var EJEMPLOS = [
+      ['✔ Correcto', { codigo: 'abr-009', nombre: 'Fideos 500 g', precio: '3.80', stock: '25' }],
+      ['Vacío', { codigo: '', nombre: '', precio: '', stock: '' }],
+      ['Precio −5', { codigo: 'ABR-010', nombre: 'Sal yodada', precio: '-5', stock: '10' }],
+      ['"abc" en precio', { codigo: 'ABR-011', nombre: 'Harina 1 kg', precio: 'abc', stock: '8' }],
+      ['Código AB-1', { codigo: 'AB-1', nombre: 'Café', precio: '12.50', stock: '5' }],
+      ['Código repetido', { codigo: 'abr-001', nombre: 'Arroz extra', precio: '20', stock: '3' }]
+    ];
+    EJEMPLOS.forEach(function (e) {
+      document.getElementById('f-ejemplos').append(el('button', { type: 'button', texto: e[0], onclick: function () { ['codigo', 'nombre', 'precio', 'stock'].forEach(function (k) { form[k].value = e[1][k]; }); limpiar(); } }));
+    });
+    var PASOS = [['nav', '🧭 Navegador', 'required, pattern, min'], ['bind', '🔄 Data binding', 'texto → número'], ['bean', '✅ @Valid', 'Bean Validation'], ['srv', '🧠 Servicio', 'reglas de negocio'], ['bd', '🗄️ MySQL', 'INSERT']];
+    function pintarFiltros(estado) {
+      filtros.innerHTML = PASOS.map(function (p) { var s = estado[p[0]] || ''; return '<div class="filtro ' + s + '"><strong>' + p[1] + '</strong>' + p[2] + '</div>'; }).join('');
+    }
+    function limpiar() {
+      form.querySelectorAll('input').forEach(function (i) { i.classList.remove('is-invalid'); });
+      form.querySelectorAll('[data-fb]').forEach(function (f) { f.textContent = ''; });
+      document.getElementById('f-aviso').innerHTML = '';
+      pintarFiltros({ nav: document.getElementById('f-navegador').checked ? '' : 'apagado' });
+      detalle.textContent = '';
+    }
+    function marcar(errores) {
+      Object.keys(errores).forEach(function (k) { form[k].classList.add('is-invalid'); form.querySelector('[data-fb="' + k + '"]').textContent = errores[k]; });
+      document.getElementById('f-aviso').innerHTML = '<div class="aviso">✖ Revisa los campos marcados en rojo.</div>';
+    }
+    document.getElementById('f-navegador').addEventListener('change', limpiar);
+    form.addEventListener('submit', function () {
+      limpiar();
+      var v = { codigo: form.codigo.value, nombre: form.nombre.value, precio: form.precio.value.trim(), stock: form.stock.value.trim() };
+      var nav = document.getElementById('f-navegador').checked;
+      var est = { nav: nav ? 'pasa' : 'apagado' };
+      // 1. Navegador
+      if (nav) {
+        var errN = {};
+        if (!v.codigo) errN.codigo = 'Completa este campo.'; else if (!/^[A-Za-z]{3}-[0-9]{3}$/.test(v.codigo)) errN.codigo = 'Usa el formato solicitado.';
+        if (!v.nombre) errN.nombre = 'Completa este campo.';
+        if (!v.precio) errN.precio = 'Completa este campo.'; else if (isNaN(v.precio)) errN.precio = 'Ingresa un número.'; else if (+v.precio < 0.1) errN.precio = 'El valor debe ser mayor o igual a 0.1.';
+        if (!v.stock) errN.stock = 'Completa este campo.'; else if (+v.stock < 0) errN.stock = 'El valor debe ser mayor o igual a 0.';
+        if (Object.keys(errN).length) {
+          est.nav = 'frena'; pintarFiltros(est); marcar(errN);
+          detalle.innerHTML = R('// El navegador no envió nada.\n// Ninguna petición llegó al servidor.\n// Pero un usuario con F12 puede saltarse este paso.', 'js');
+          nota.innerHTML = 'El <strong>navegador</strong> frenó el envío. Es cómodo para el usuario honesto, pero no protege: apaga la casilla y vuelve a intentarlo.';
+          return;
+        }
+      }
+      // 2. Binding
+      var errB = {};
+      if (v.precio && isNaN(v.precio)) errB.precio = 'El precio debe ser un número.';
+      if (v.stock && !/^-?\d+$/.test(v.stock)) errB.stock = 'El stock debe ser un número entero.';
+      // 3. Bean Validation
+      var errV = {};
+      if (!v.codigo.trim()) errV.codigo = 'El código es obligatorio.'; else if (!/^[A-Za-z]{3}-\d{3}$/.test(v.codigo)) errV.codigo = 'Usa tres letras, un guion y tres números. Ejemplo: ABR-001.';
+      if (!v.nombre.trim()) errV.nombre = 'El nombre es obligatorio.'; else if (v.nombre.trim().length < 3) errV.nombre = 'El nombre debe tener entre 3 y 60 caracteres.';
+      if (!errB.precio) { if (!v.precio) errV.precio = 'El precio es obligatorio.'; else if (+v.precio < 0.1) errV.precio = 'El precio mínimo es S/ 0.10.'; }
+      if (!errB.stock) { if (!v.stock) errV.stock = 'El stock es obligatorio.'; else if (+v.stock < 0) errV.stock = 'El stock no puede ser negativo.'; }
+      var todos = Object.assign({}, errV, errB);
+      if (Object.keys(todos).length) {
+        est.bind = Object.keys(errB).length ? 'frena' : 'pasa'; est.bean = Object.keys(errV).length ? 'frena' : 'pasa';
+        pintarFiltros(est); marcar(todos);
+        detalle.innerHTML = R('// POST /productos/guardar\nresultado.hasErrors() → true\n' + Object.keys(todos).map(function (k) { return 'campo "' + k + '": ' + todos[k]; }).join('\n') + '\n\nreturn "productos/formulario";   // sin redirect', 'js');
+        nota.innerHTML = (Object.keys(errB).length ? 'El <strong>data binding</strong> no pudo convertir el texto a número. ' : '') + (Object.keys(errV).length ? '<strong>Bean Validation</strong> encontró errores de formato. ' : '') + 'El controlador devolvió el formulario con los mensajes junto a cada campo y <strong>conservó lo que escribiste</strong>.';
+        return;
+      }
+      est.bind = 'pasa'; est.bean = 'pasa';
+      // 4. Servicio
+      var codigo = v.codigo.trim().toUpperCase();
+      if (EXISTENTES.indexOf(codigo) >= 0) {
+        est.srv = 'frena'; pintarFiltros(est); marcar({ codigo: 'El código ' + codigo + ' ya está registrado en otro producto.' });
+        detalle.innerHTML = R('// Bean Validation: OK\nservicio.guardar(p)\n  normaliza: "' + v.codigo + '" → "' + codigo + '"\n  dao.existeCodigo("' + codigo + '", null) → true\n  throw new ReglaNegocioException("codigo", ...)\n\n// En el controlador:\nresultado.rejectValue("codigo", "regla", e.getMessage());', 'js');
+        nota.innerHTML = 'El formato era correcto, pero el <strong>servicio</strong> consultó la base de datos: el código ya existe. Con <code>rejectValue</code> el mensaje aparece junto al campo, igual que un error de formato.';
+        return;
+      }
+      est.srv = 'pasa'; est.bd = 'pasa'; pintarFiltros(est);
+      EXISTENTES.push(codigo);
+      document.getElementById('f-aviso').innerHTML = '<div class="exito">✔ Producto registrado: ' + E(v.nombre.trim()) + ' (' + codigo + ')</div>';
+      detalle.innerHTML = R('// Todos los filtros pasaron\nINSERT INTO productos (codigo, nombre, precio, stock, ...)\nVALUES (\'' + codigo + '\', \'' + v.nombre.trim() + '\', ' + (+v.precio).toFixed(2) + ', ' + parseInt(v.stock, 10) + ', ...)\n\nreturn "redirect:/productos";   // PRG', 'js');
+      nota.innerHTML = 'Pasó los cuatro filtros. Si lo vuelves a enviar con el mismo código, ahora el servicio lo rechazará.';
+    });
+    limpiar();
+
+    // ================= 2. Anotaciones =================
+    var OPC = ['@NotBlank', '@NotNull', '@Size', '@Pattern', '@DecimalMin', '@PositiveOrZero', '@Email', '@Past', 'Servicio (consulta la BD)'];
+    var REGLAS = [
+      ['El nombre no puede quedar vacío ni con solo espacios.', '@NotBlank'],
+      ['El precio es obligatorio (BigDecimal).', '@NotNull'],
+      ['El código tiene la forma ABR-001.', '@Pattern'],
+      ['El nombre tiene entre 3 y 60 caracteres.', '@Size'],
+      ['El precio mínimo es S/ 0.10.', '@DecimalMin'],
+      ['El stock no puede ser negativo.', '@PositiveOrZero'],
+      ['El correo del cliente tiene formato válido.', '@Email'],
+      ['La fecha de nacimiento es anterior a hoy.', '@Past'],
+      ['El código no puede repetirse en otro producto.', 'Servicio (consulta la BD)'],
+      ['No se elimina una categoría con productos.', 'Servicio (consulta la BD)']
+    ];
+    var anot = document.getElementById('anot-caja'), bienA = 0, puntA = el('p', { class: 'puntaje', 'aria-live': 'polite' });
+    REGLAS.forEach(function (r) {
+      var res = el('strong'), sel = el('select', { 'aria-label': 'Anotación para: ' + r[0] });
+      sel.innerHTML = '<option value="">Elige…</option>' + OPC.map(function (o) { return '<option>' + o + '</option>'; }).join('');
+      sel.addEventListener('change', function () {
+        if (!sel.value) { res.textContent = ''; return; }
+        var ok = sel.value === r[1];
+        res.className = ok ? 'ok' : 'mal'; res.textContent = ok ? '✔' : '✖';
+        if (ok && !sel.dataset.ok) { sel.dataset.ok = '1'; bienA++; sel.disabled = true; }
+        puntA.textContent = bienA + ' / ' + REGLAS.length + (bienA === REGLAS.length ? ' · ¡Muy bien! 🎉' : '');
+      });
+      anot.append(el('div', { class: 'regla' }, [el('span', { texto: r[0] }), sel, res]));
+    });
+    anot.append(puntA);
+
+    // ================= 3. ¿Quién atiende? =================
+    var QUIEN = ['BindingResult → formulario', 'Servicio → rejectValue', '@ControllerAdvice → 404', '@ControllerAdvice → 409', 'Spring Boot → 500'];
+    var CASOS = [
+      ['El usuario deja el nombre vacío.', 0, 'Bean Validation (@NotBlank) lo detecta y el formulario se muestra con el mensaje junto al campo.'],
+      ['Escribe "abc" en el precio.', 0, 'El data binding no puede convertirlo a BigDecimal: el error queda en BindingResult.'],
+      ['Registra un código que ya usa otro producto.', 1, 'Solo la base de datos sabe si existe: lo revisa el servicio y el controlador lo pone en el campo.'],
+      ['Abre /productos/999/editar.', 2, 'El servicio lanza RecursoNoEncontradoException; el manejador global responde 404 con la página propia.'],
+      ['Intenta eliminar la categoría Abarrotes, que tiene productos, desde un enlace fuera del formulario.', 3, 'Es una ReglaNegocioException sin formulario: el manejador responde 409 Conflict.'],
+      ['MySQL se apagó en medio de un listado.', 4, 'Nadie la previó: Spring Boot muestra error/500.html y el detalle queda en el log.']
+    ];
+    var quien = document.getElementById('quien-caja'), bienQ = 0, puntQ = el('p', { class: 'puntaje', 'aria-live': 'polite' });
+    CASOS.forEach(function (c) {
+      var exp = el('p', { class: 'pista', style: 'margin:.3rem 0 0' });
+      var caja = el('div', { class: 'caso' }, [el('strong', { texto: c[0] })]);
+      var chips = el('div', { class: 'chips' });
+      QUIEN.forEach(function (q, i) {
+        var b = el('button', { type: 'button', texto: q });
+        b.addEventListener('click', function () {
+          if (caja.dataset.hecho) return;
+          if (i === c[1]) { caja.dataset.hecho = '1'; b.setAttribute('aria-pressed', 'true'); exp.innerHTML = '<span class="ok">✔</span> ' + c[2]; bienQ++; puntQ.textContent = bienQ + ' / ' + CASOS.length; }
+          else { exp.innerHTML = '<span class="mal">✖ No.</span> Piensa: ¿hay un formulario con el que volver? ¿quién conoce el dato?'; }
+        });
+        chips.append(b);
+      });
+      caja.append(chips, exp); quien.append(caja);
+    });
+    quien.append(puntQ);
+
+    // ================= 4. Recorrido 404 =================
+    LP1.recorrido(document.getElementById('recorrido-404'), {
+      id: 'err404', ancho: 960, alto: 300, intervalo: 4000, descripcion: 'Una excepción llega al manejador global',
+      nodos: [
+        { id: 'nav', x: 10, y: 110, w: 140, h: 80, texto: 'Navegador', icono: '🧭' },
+        { id: 'ctl', x: 220, y: 110, w: 170, h: 80, texto: 'ProductoController\neditar(999)', icono: '🎛️' },
+        { id: 'srv', x: 460, y: 20, w: 170, h: 70, texto: 'ProductoService\nbuscar(999)', icono: '🧠' },
+        { id: 'dao', x: 700, y: 20, w: 150, h: 70, texto: 'DAO\nOptional.empty()', icono: '🔌' },
+        { id: 'adv', x: 460, y: 210, w: 200, h: 80, texto: 'ManejadorGlobalErrores\n@ControllerAdvice', icono: '🛟' },
+        { id: 'vista', x: 720, y: 210, w: 150, h: 80, texto: 'error/404.html', icono: '📄' }
+      ],
+      aristas: [{ id: 'n-c', de: 'nav', a: 'ctl', texto: 'GET' }, { id: 'c-s', de: 'ctl', a: 'srv' }, { id: 's-d', de: 'srv', a: 'dao' }, { id: 'c-a', de: 'ctl', a: 'adv', texto: 'excepción' }, { id: 'a-v', de: 'adv', a: 'vista' }, { id: 'v-n', de: 'vista', a: 'nav', texto: '404' }],
+      pasos: [
+        { titulo: 'Alguien pide un id que no existe', activos: ['nav', 'ctl'], aristas: ['n-c'], paquete: { arista: 'n-c', texto: 'GET /productos/999/editar' }, html: '<p>Puede ser un enlace viejo, un error al escribir o alguien probando ids. El controlador ya no tiene <code>try/catch</code>: solo llama al servicio.</p>' },
+        { titulo: 'El DAO devuelve Optional vacío', activos: ['ctl', 'srv', 'dao'], aristas: ['c-s', 's-d'], paquete: { arista: 's-d', texto: 'buscarPorId(999)' }, html: '<p>No hay fila con ese id. El servicio convierte el "no existe" en una excepción con un mensaje para el usuario:</p><pre class="codigo">' + R('.orElseThrow(() -> new RecursoNoEncontradoException(\n    "No existe el producto con id 999."));', 'js') + '</pre>' },
+        { titulo: 'La excepción sube y nadie la captura', activos: ['ctl', 'adv'], aristas: ['c-a'], paquete: { arista: 'c-a', texto: 'RecursoNoEncontradoException', color: '#c2362b' }, html: '<p>Spring busca un <code>@ExceptionHandler</code> para ese tipo de excepción y lo encuentra en el <code>@ControllerAdvice</code>, que se aplica a todos los controladores.</p>' },
+        { titulo: 'El manejador elige la página y el código HTTP', activos: ['adv', 'vista'], aristas: ['a-v'], paquete: { arista: 'a-v', texto: 'model.mensaje' }, html: '<pre class="codigo">' + R('@ExceptionHandler(RecursoNoEncontradoException.class)\n@ResponseStatus(HttpStatus.NOT_FOUND)\npublic String noEncontrado(RecursoNoEncontradoException e, Model model) {\n    model.addAttribute("mensaje", e.getMessage());\n    return "error/404";\n}', 'js') + '</pre>' },
+        { titulo: 'El usuario ve una página clara', activos: ['vista', 'nav'], aristas: ['v-n'], paquete: { arista: 'v-n', texto: '404 Not Found', color: '#1f8a4c' }, html: '<p>Con el layout de siempre, el mensaje y botones para volver. Nada de trazas ni nombres de tablas: esa información solo le sirve a un atacante.</p>' }
+      ]
+    }, N);
+
+    // ================= 5. Quiz =================
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Por qué hay que validar en el servidor si el navegador ya tiene <code>required</code>?', o: ['No hace falta', 'Porque cualquiera puede enviar la petición sin pasar por el navegador o quitando los atributos con F12', 'Porque el navegador es lento', 'Porque Bootstrap lo exige'], c: 1, e: 'La validación del navegador es comodidad; la del servidor es protección.' },
+      { p: '¿Dónde debe ir <code>BindingResult</code>?', o: ['Al final de los parámetros', 'Justo después del objeto con <code>@Valid</code>', 'En el servicio', 'En la plantilla'], c: 1, e: 'Si no está justo después, Spring lanza una excepción en lugar de dejarte manejar los errores.' },
+      { p: 'Con errores de validación, ¿qué devuelve el controlador?', o: ['<code>"redirect:/productos"</code>', 'La vista del formulario, para mostrar errores y conservar los datos', 'Un error 500', 'Nada'], c: 1, e: 'Si redirigiera se perderían el objeto y los errores.' },
+      { p: '¿Qué anotación usarías para "el stock no puede ser negativo"?', o: ['<code>@NotBlank</code>', '<code>@PositiveOrZero</code>', '<code>@Size</code>', '<code>@Pattern</code>'], c: 1, e: '@PositiveOrZero acepta 0 y positivos.' },
+      { p: '"El código ya está registrado" se valida en...', o: ['Una anotación <code>@Unique</code> de Bean Validation', 'El servicio, porque necesita consultar la base de datos', 'El navegador', 'La plantilla'], c: 1, e: 'Bean Validation revisa el formato del objeto; no consulta la base de datos.' },
+      { p: '¿Qué hace <code>th:errorclass="is-invalid"</code>?', o: ['Valida el campo', 'Agrega la clase <code>is-invalid</code> solo si el campo tiene errores', 'Muestra el mensaje', 'Borra el valor'], c: 1, e: 'Bootstrap pinta el campo en rojo; el mensaje lo pone th:errors.' },
+      { p: '¿Qué ventaja tiene <code>@ControllerAdvice</code>?', o: ['Hace la aplicación más rápida', 'Atiende las excepciones de todos los controladores en un solo lugar', 'Reemplaza al servicio', 'Valida los formularios'], c: 1, e: 'Evita repetir try/catch y unifica las páginas de error.' },
+      { p: '¿Qué código HTTP corresponde a "el registro no existe"?', o: ['200', '302', '404', '500'], c: 2, e: '404 Not Found. 500 es para fallos inesperados del servidor.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nueva venta')}">
+  <meta charset="UTF-8">
+  <title>Nueva venta · BomStart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('ventas')}"></nav>
+
+<main class="container py-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/ventas}" href="listar.html">Ventas</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Nueva</li>
+    </ol>
+  </nav>
+
+  <!--
+    S10: formulario COMPUESTO. La cabecera (cliente) y las filas de detalle viajan juntas.
+    Cada fila usa índices: detalles[0].producto.id, detalles[0].cantidad, detalles[1]...
+    venta.js agrega y quita filas, vuelve a numerar los índices y calcula la vista previa
+    del total. El total REAL lo calcula el servidor con los precios de la base de datos.
+  -->
+  <form th:action="@{/ventas/registrar}" th:object="${venta}" method="post" action="#" novalidate id="form-venta">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-bom text-white"><h1 class="h4 mb-0"><i class="bi bi-cart-plus"></i> Nueva venta</h1></div>
+      <div class="card-body">
+        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" role="alert">
+          <i class="bi bi-exclamation-octagon"></i> <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">Stock insuficiente</span>
+        </div>
+        <label for="cliente" class="form-label">Cliente</label>
+        <input type="text" class="form-control" th:field="*{cliente}" th:errorclass="is-invalid" maxlength="80">
+        <div class="invalid-feedback" th:errors="*{cliente}">Escribe el cliente.</div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Detalle</h2>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-agregar-fila><i class="bi bi-plus-lg"></i> Agregar producto</button>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0 tabla-detalle">
+            <thead class="table-light">
+            <tr>
+              <th scope="col" style="min-width: 220px">Producto</th>
+              <th scope="col" class="text-end">Precio</th>
+              <th scope="col" style="width: 120px">Cantidad</th>
+              <th scope="col" class="text-end">Subtotal</th>
+              <th scope="col"><span class="visually-hidden">Quitar</span></th>
+            </tr>
+            </thead>
+            <tbody data-filas>
+            <tr th:each="d, i : *{detalles}" data-fila>
+              <td>
+                <select class="form-select form-select-sm" th:name="|detalles[${i.index}].producto.id|" data-producto aria-label="Producto">
+                  <option value="">Elige…</option>
+                  <option th:each="p : ${productosVenta}" th:value="${p.id}" th:text="${p.codigo + ' · ' + p.nombre}"
+                          th:attr="data-precio=${p.precio},data-stock=${p.stock}"
+                          th:selected="${d.producto != null and d.producto.id == p.id}">ABR-001 · Arroz</option>
+                </select>
+                <small class="text-secondary" data-stock-info></small>
+              </td>
+              <td class="text-end text-nowrap" data-precio-celda>—</td>
+              <td><input type="number" class="form-control form-control-sm" min="1" step="1"
+                         th:name="|detalles[${i.index}].cantidad|" th:value="${d.cantidad}" data-cantidad aria-label="Cantidad"></td>
+              <td class="text-end text-nowrap fw-semibold" data-subtotal>—</td>
+              <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" data-quitar-fila title="Quitar fila">
+                <i class="bi bi-x-lg"></i><span class="visually-hidden">Quitar</span></button></td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+              <th colspan="3" class="text-end">Total (vista previa)</th>
+              <th class="text-end text-nowrap fs-5" data-total>S/ 0.00</th>
+              <th></th>
+            </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+        <a th:href="@{/ventas}" href="listar.html" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle"></i> Registrar venta</button>
+      </div>
+    </div>
+  </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/venta.js}" src="../../static/js/venta.js"></script>
+</body>
+</html>

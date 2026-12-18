@@ -1,0 +1,41 @@
+/* Lo propio de la marca, encima de Bootstrap. No se modifica Bootstrap: se agrega. */
+:root {
+  --bom: #0f5f8c;
+  --bom-oscuro: #0a4566;
+  --bom-acento: #f5a524;
+}
+
+.bg-bom { background-color: var(--bom) !important; }
+.text-bom { color: var(--bom); }
+
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+.hero { background: linear-gradient(135deg, var(--bom) 0%, #1c87bf 100%); }
+.hero h1 { animation: aparecer .8s ease both; }
+.hero-img { filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .25)); animation: flotar 4s ease-in-out infinite; width: 100%; max-width: min(420px, 100%); height: auto; }
+
+.indicador { border-left: 4px solid var(--bom-acento); transition: transform .2s ease; }
+.indicador:hover { transform: translateY(-4px); }
+
+.paso { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--bom-acento); font-weight: 800; }
+
+@keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes flotar { 50% { transform: translateY(-12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* S8: páginas de error propias */
+.error-caja { max-width: 560px; }
+.error-codigo { font-size: clamp(4rem, 18vw, 7rem); font-weight: 800; line-height: 1; margin-bottom: .5rem; letter-spacing: -.04em; }
+.categoria-card { border-top: 4px solid var(--bom-acento); transition: transform .2s ease, box-shadow .2s ease; }
+.categoria-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08); }
+
+/* S10: barras proporcionales del reporte (sin librerías de gráficos) */
+.barra { height: 6px; border-radius: 3px; background: #e9eef3; margin-top: .3rem; overflow: hidden; }
+.barra::after { content: ""; display: block; height: 100%; width: var(--valor, 0%); background: var(--bom-acento); border-radius: inherit; animation: crecer .8s ease both; }
+@keyframes crecer { from { width: 0; } }
+.tabla-detalle tbody tr { transition: background-color .2s ease; }
+@media print { .navbar, footer.bg-dark { display: none !important; } .comprobante { box-shadow: none !important; } }

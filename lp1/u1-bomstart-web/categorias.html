@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Categorías · BomStart</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body data-pagina="categorias">
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="index.html">🏪 BomStart</a>
+      <button class="boton-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">☰</button>
+      <nav aria-label="Principal">
+        <ul class="menu" id="menu">
+          <li><a data-ruta="index" href="index.html">Inicio</a></li>
+          <li><a data-ruta="productos" href="productos.html">Productos</a></li>
+          <li><a data-ruta="categorias" href="categorias.html">Categorías</a></li>
+          <li><a data-ruta="login" href="login.html">Ingresar</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="contenedor">
+      <h1>Categorías</h1>
+      <p>Cada producto pertenece a una categoría: una categoría tiene muchos productos (relación 1 a N).</p>
+
+      <div class="contacto">
+        <section aria-label="Lista de categorías">
+          <div class="rejilla dos" id="lista-categorias"></div>
+        </section>
+
+        <aside>
+          <form class="tarjeta" id="form-categoria" novalidate>
+            <h2>Nueva categoría</h2>
+            <div class="campo">
+              <label for="cat-nombre">Nombre</label>
+              <input id="cat-nombre" name="nombre" required maxlength="40">
+              <span class="ayuda-error"></span>
+            </div>
+            <div class="campo">
+              <label for="cat-descripcion">Descripción (opcional)</label>
+              <textarea id="cat-descripcion" name="descripcion" rows="3" maxlength="150"></textarea>
+            </div>
+            <button type="submit" class="boton">＋ Registrar</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>BomStart · Sistema de ventas · Proyecto Integrador Ciclo 3</span>
+      <span>LP1 · UPeU · Ingeniería de Sistemas</span>
+    </div>
+  </footer>
+
+  <script src="js/menu.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/validaciones.js"></script>
+  <script src="js/categorias.js"></script>
+</body>
+</html>

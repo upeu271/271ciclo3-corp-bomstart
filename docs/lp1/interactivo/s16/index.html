@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S16 · Cierre del curso · LP1 BomStart</title>
+  <meta name="description" content="Recorre las dieciséis sesiones de LP1, practica la evaluación final individual con retos sorteados y arma tu reflexión final.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .reto { border: 1px solid var(--borde); border-radius: 12px; padding: .8rem 1rem; }
+    .reto h3 { margin: .1rem 0 .4rem; }
+    .reto ol { margin: .3rem 0; padding-left: 1.2rem; }
+    .reflexion textarea { width: 100%; min-height: 4.2rem; font: inherit; padding: .5rem .6rem; border-radius: 10px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); }
+    .reflexion label { font-weight: 600; display: block; margin: .7rem 0 .25rem; }
+    .vista-reflexion { white-space: pre-wrap; font-size: .92rem; line-height: 1.55; border-radius: 10px; padding: .7rem .9rem; background: var(--marca-suave); min-height: 6rem; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 3 · Sesión 16 · Cierre</span>
+      <h1>Continuación de la evaluación y cierre del curso</h1>
+      <p>Mira el camino completo de BomStart, practica la evaluación final individual con un reto sorteado y arma tu reflexión final.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#retos">Reto de la evaluación final</a>
+        <a class="boton" href="#reflexion">Reflexión final</a>
+      </div>
+    </div>
+
+    <section id="camino" aria-labelledby="t-camino">
+      <h2 id="t-camino">1. El camino de BomStart en dieciséis semanas</h2>
+      <div class="tarjeta" id="camino-caja"></div>
+    </section>
+
+    <section id="retos" aria-labelledby="t-retos">
+      <h2 id="t-retos">2. Reto de la evaluación final individual</h2>
+      <p class="bajada">El docente elige un cambio y lo haces en vivo sobre tu sistema. Sortea uno y practícalo en 20 minutos con tu repositorio abierto.</p>
+      <div class="tarjeta">
+        <div class="acciones" style="margin-bottom:.7rem">
+          <button type="button" class="boton primario" id="sortear">🎲 Sortear reto</button>
+          <div class="chips" role="group" aria-label="Unidad" id="r-unidades"></div>
+        </div>
+        <div class="reto" id="reto" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="reflexion" aria-labelledby="t-ref">
+      <h2 id="t-ref">3. Arma tu reflexión final</h2>
+      <p class="bajada">De 12 a 20 líneas, con evidencia. Escribe cada parte y copia el resultado. Se guarda en este navegador.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta reflexion">
+          <label for="f-aprendi">Aprendizajes (con la evidencia: un commit, una prueba, una captura)</label>
+          <textarea id="f-aprendi" placeholder="Aprendí a separar el acceso a datos con un DAO; lo demuestra que el sistema funciona igual con jdbc y jpa (commit ...)."></textarea>
+          <label for="f-limites">Limitaciones (con la prueba o el caso que las muestra)</label>
+          <textarea id="f-limites" placeholder="El reporte tarda con muchas ventas; lo vi al cargar 5 000 registros de prueba."></textarea>
+          <label for="f-mejoras">Mejoras futuras (con la métrica que debería cambiar)</label>
+          <textarea id="f-mejoras" placeholder="Paginar el listado de ventas para que cargue en menos de 1 segundo con 10 000 registros."></textarea>
+        </div>
+        <div class="tarjeta">
+          <strong>Tu reflexión</strong>
+          <div class="vista-reflexion" id="f-vista" aria-live="polite"></div>
+          <p class="pista" id="f-lineas"></p>
+          <button type="button" class="boton chico" id="f-copiar">📋 Copiar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">4. Repaso integral del curso</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 16, el = LP1.el, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ===== 1. Camino =====
+    LP1.recorrido(document.getElementById('camino-caja'), {
+      id: 'camino', ancho: 900, alto: 230, intervalo: 2600,
+      descripcion: 'Las tres unidades de LP1: interfaz nativa, aplicación MVC con DAO y sistema seguro y probado.',
+      nodos: [
+        { id: 'u1', x: 10, y: 70, w: 200, h: 90, texto: 'U1 · Interfaz nativa\nS1–S5', icono: '🎨' },
+        { id: 'u2', x: 250, y: 70, w: 220, h: 90, texto: 'U2 · MVC con DAO\nS6–S10', icono: '🧱' },
+        { id: 's11', x: 510, y: 70, w: 160, h: 90, texto: 'S11 · Otros\nframeworks', icono: '🔭' },
+        { id: 'u3', x: 710, y: 70, w: 180, h: 90, texto: 'U3 · Seguro\ny probado', icono: '🛡️' }
+      ],
+      aristas: [{ id: 'a1', de: 'u1', a: 'u2' }, { id: 'a2', de: 'u2', a: 's11' }, { id: 'a3', de: 's11', a: 'u3' }],
+      pasos: [
+        { titulo: 'Unidad 1: la página escrita a mano', activos: ['u1'], html: '<p>HTTP, HTML semántico, CSS mobile first, JavaScript, formularios. Sin frameworks: entendiste lo que luego hacen por ti. Evidencia: la landing del examen de S5.</p>' },
+        { titulo: 'Unidad 2: la aplicación MVC', activos: ['u1', 'u2'], aristas: ['a1'], paquete: { arista: 'a1', texto: '+ Spring Boot' }, html: '<p>Capas, DAO con JDBC y JPA intercambiables, CRUD validado, errores, objetos relacionados, la venta cabecera–detalle atómica y los reportes. Evidencia: el CRUD en 3 horas de S12.</p>' },
+        { titulo: 'S11: la misma arquitectura en otros lenguajes', activos: ['u2', 's11'], aristas: ['a2'], paquete: { arista: 'a2', texto: 'MVC = MVC' }, html: '<p>Rutas, controlador, modelo con ORM, vista, validación y transacción existen en Laravel, Django, ASP.NET Core y Rails: cambian los nombres, no las responsabilidades.</p>' },
+        { titulo: 'Unidad 3: el sistema empresarial', activos: ['u1', 'u2', 's11', 'u3'], aristas: ['a1', 'a2', 'a3'], paquete: { arista: 'a3', texto: '+ seguridad + pruebas', color: '#1f8a4c' }, html: '<p>Usuarios con hash, roles, sesiones, control por dato, pruebas automáticas e incidencias. Evidencia: la sustentación de S15 y la etiqueta <code>v1.0</code>.</p>' }
+      ]
+    }, N);
+
+    // ===== 2. Retos =====
+    var RETOS = [
+      ['U1', 'Explica el ciclo petición–respuesta', ['Abre las DevTools en la pestaña Red.', 'Carga el listado de tu sistema y explica la petición, el código de estado y las cabeceras.', 'Señala la cookie JSESSIONID y di para qué sirve.']],
+      ['U1', 'Haz responsive una vista', ['Elige una vista de tu sistema que se vea mal en 375 px.', 'Corrígela con una media query min-width o con las clases de Bootstrap.', 'Muéstrala en 375, 768 y 1280 px.']],
+      ['U2', 'Agrega una regla de validación', ['Agrega una regla nueva a un campo de tu entidad principal (formato o rango).', 'Muestra el error junto al campo en el formulario.', 'Escribe la prueba unitaria con el Validator.']],
+      ['U2', 'Agrega una regla de negocio', ['Agrega una regla que necesite consultar la base de datos (por ejemplo, un límite por cliente).', 'Impleméntala en el servicio, con el método del DAO en JDBC y en JPA.', 'Agrégala al contrato de pruebas y ejecútalo con las dos implementaciones.']],
+      ['U2', 'Explica tu operación cabecera–detalle', ['Muestra dónde se calculan los importes y de dónde salen los precios.', 'Haz fallar una línea a propósito y demuestra que no queda nada a medias.', 'Explica qué hace @Transactional y qué pasaría sin él.']],
+      ['U2', 'Agrega una columna al reporte', ['Agrega al reporte un dato agregado nuevo (por ejemplo, el ticket máximo o las unidades por categoría).', 'Escribe la consulta en SQL (JDBC) y en JPQL.', 'Muéstralo en la vista con el filtro de fechas.']],
+      ['U3', 'Protege una ruta nueva', ['Crea una ruta nueva (por ejemplo, /reportes/stock).', 'Decide qué rol la usa y agrega la regla en el orden correcto.', 'Escribe la prueba con MockMvc que verifica el 403 para el otro rol.']],
+      ['U3', 'Protege un registro por dato', ['Elige una consulta que devuelve datos de un usuario.', 'Fíltrala con el usuario de la sesión y protege el detalle con AccessDeniedException.', 'Escribe la prueba que reproduce el acceso ajeno.']],
+      ['U3', 'Registra y corrige una incidencia', ['El docente te muestra un fallo en tu sistema.', 'Regístralo en INCIDENCIAS.md con pasos, esperado, obtenido y severidad.', 'Escribe la prueba en rojo, corrige y muéstrala en verde.']]
+    ];
+    var filtro = 'Todas';
+    ['Todas', 'U1', 'U2', 'U3'].forEach(function (u) {
+      document.getElementById('r-unidades').append(el('button', { type: 'button', texto: u, 'aria-pressed': String(u === filtro), onclick: function () { filtro = u; document.querySelectorAll('#r-unidades button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.textContent === u)); }); } }));
+    });
+    function mostrarReto(r) {
+      document.getElementById('reto').innerHTML = '<span class="etiqueta">' + r[0] + '</span><h3>' + E(r[1]) + '</h3><ol>' + r[2].map(function (p) { return '<li>' + E(p) + '</li>'; }).join('') + '</ol><p class="pista" style="margin:.3rem 0 0">20 minutos. Explica en voz alta lo que haces: el docente evalúa el código y la explicación.</p>';
+    }
+    document.getElementById('sortear').addEventListener('click', function () {
+      var pool = RETOS.filter(function (r) { return filtro === 'Todas' || r[0] === filtro; });
+      mostrarReto(pool[Math.floor(Math.random() * pool.length)]);
+    });
+    mostrarReto(RETOS[4]);
+
+    // ===== 3. Reflexión =====
+    var CAMPOS = ['f-aprendi', 'f-limites', 'f-mejoras'], TITULOS = ['Aprendizajes', 'Limitaciones', 'Mejoras futuras'];
+    var guardado = LP1.almacen.leer('reflexion-final', {});
+    function armar() {
+      var partes = CAMPOS.map(function (id, i) { var v = document.getElementById(id).value.trim(); return v ? TITULOS[i] + ': ' + v : ''; }).filter(Boolean);
+      var texto = partes.join('\n\n');
+      document.getElementById('f-vista').textContent = texto || 'Escribe a la izquierda y aquí aparecerá tu reflexión.';
+      var lineas = texto ? Math.ceil(texto.length / 90) + (partes.length - 1) : 0;
+      var p = document.getElementById('f-lineas');
+      p.innerHTML = 'Aproximadamente <strong>' + lineas + '</strong> líneas de informe. ' + (lineas < 12 ? '<span class="mal">Te faltan: apunta a 12–20.</span>' : (lineas > 20 ? '<span class="mal">Te pasaste: resume.</span>' : '<span class="ok">Longitud adecuada.</span>'));
+      return texto;
+    }
+    CAMPOS.forEach(function (id) {
+      var t = document.getElementById(id); t.value = guardado[id] || '';
+      t.addEventListener('input', function () { guardado[id] = t.value; LP1.almacen.guardar('reflexion-final', guardado); armar(); });
+    });
+    document.getElementById('f-copiar').addEventListener('click', function () {
+      var texto = armar(), b = this;
+      if (navigator.clipboard) navigator.clipboard.writeText(texto).then(function () { b.textContent = '✔ Copiado'; setTimeout(function () { b.textContent = '📋 Copiar'; }, 1500); }, function () {});
+    });
+    armar();
+
+    // ===== 4. Quiz =====
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '[U1] ¿Qué media query es propia de un CSS mobile first?', o: ['@media (max-width: 900px)', '@media (min-width: 900px)', '@media print', 'Ninguna'], c: 1, e: 'La base es el celular y min-width suma reglas hacia pantallas grandes.' },
+      { p: '[U2] ¿Qué permite el patrón DAO con dos implementaciones?', o: ['Tener dos bases de datos', 'Cambiar JDBC por JPA sin tocar servicios, controladores ni vistas', 'Evitar la validación', 'Usar dos frameworks'], c: 1, e: 'El resto del sistema depende de la interfaz, no de la implementación.' },
+      { p: '[U2] ¿Dónde se valida que un código no esté repetido?', o: ['En la vista', 'En el servicio, consultando al DAO', 'En el CSS', 'En el navegador'], c: 1, e: 'Depende de los demás registros: no lo puede validar una anotación sola.' },
+      { p: '[U2] ¿Qué garantiza @Transactional en la venta?', o: ['Que sea rápida', 'Que todas las líneas se guarden o ninguna', 'Que el precio sea correcto', 'Que haya stock'], c: 1, e: 'Todo o nada: rollback ante una excepción.' },
+      { p: '[S11] ¿Qué es igual en Spring Boot y Laravel?', o: ['El lenguaje', 'Las responsabilidades MVC: rutas, controlador, modelo con ORM, vista, validación, transacción', 'La sintaxis de las vistas', 'Nada'], c: 1, e: 'Cambian los nombres, no las responsabilidades.' },
+      { p: '[U3] ¿Qué diferencia la protección por ruta de la protección por dato?', o: ['Ninguna', 'Por ruta decide qué función usa un rol; por dato, qué registros ve cada usuario', 'Por dato es solo para ADMIN', 'Por ruta usa CSS'], c: 1, e: 'Las dos son necesarias en un sistema empresarial.' },
+      { p: '[U3] ¿Qué te da una prueba automática asociada a una incidencia?', o: ['Nada', 'La seguridad de que, si alguien vuelve a romper eso, la prueba lo detecta', 'Más líneas de código', 'Un mejor diseño visual'], c: 1, e: 'Las pruebas protegen las correcciones en el tiempo.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

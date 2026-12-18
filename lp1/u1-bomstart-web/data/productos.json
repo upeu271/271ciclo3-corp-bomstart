@@ -1,0 +1,10 @@
+[
+  { "id": 1, "codigo": "ABR-001", "nombre": "Arroz superior 5 kg", "precio": 24.90, "stock": 18, "categoriaId": 1, "activo": true },
+  { "id": 2, "codigo": "ABR-002", "nombre": "Azúcar rubia 1 kg", "precio": 4.20, "stock": 40, "categoriaId": 1, "activo": true },
+  { "id": 3, "codigo": "ABR-003", "nombre": "Aceite vegetal 1 L", "precio": 9.50, "stock": 4, "categoriaId": 1, "activo": true },
+  { "id": 4, "codigo": "BEB-001", "nombre": "Agua mineral 625 ml", "precio": 1.80, "stock": 60, "categoriaId": 2, "activo": true },
+  { "id": 5, "codigo": "BEB-002", "nombre": "Gaseosa 1.5 L", "precio": 6.50, "stock": 0, "categoriaId": 2, "activo": false },
+  { "id": 6, "codigo": "LAC-001", "nombre": "Leche evaporada 400 g", "precio": 4.30, "stock": 36, "categoriaId": 3, "activo": true },
+  { "id": 7, "codigo": "LAC-002", "nombre": "Yogur de fresa 1 L", "precio": 7.90, "stock": 3, "categoriaId": 3, "activo": true },
+  { "id": 8, "codigo": "LIM-001", "nombre": "Detergente 900 g", "precio": 11.40, "stock": 15, "categoriaId": 4, "activo": true }
+]

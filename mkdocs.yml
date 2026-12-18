@@ -81,27 +81,28 @@ nav:
           - "S16 - Continuación de la evaluación de la Unidad III": bd1/sesiones/S16_Continuacion_Evaluacion.md
   - LP1:
       - Inicio: lp1/index.md
+      - "🧩 Laboratorios interactivos": lp1/interactivo/index.html
       - Silabos:
           - Silabo 2026-2: lp1/silabo_lp1_2026_2.md
           # Descomentar cuando termine la revisión (y quitar la línea del .gitignore):
           # - Silabo 2027-1: lp1/silabo_lp1_2027_1.md
-      - "I. {{NOMBRE_UNIDAD_1}}":
-          - "S1 - {{TEMA_S1}}": lp1/sesiones/S01_Tema.md
-          - "S2 - {{TEMA_S2}}": lp1/sesiones/S02_Tema.md
-          - "S3 - {{TEMA_S3}}": lp1/sesiones/S03_Tema.md
-          - "S4 - {{TEMA_S4}}": lp1/sesiones/S04_Tema.md
+      - "I. Fundamentos del Desarrollo Web":
+          - "S1 - Arquitectura web, HTTP y cliente-servidor": lp1/sesiones/S01_Arquitectura_Web_HTTP.md
+          - "S2 - Landing page con HTML y CSS nativo": lp1/sesiones/S02_Landing_HTML_CSS_Responsive.md
+          - "S3 - JavaScript, DOM, eventos y validación": lp1/sesiones/S03_JavaScript_DOM_Eventos.md
+          - "S4 - Formularios y procesamiento de datos": lp1/sesiones/S04_Formularios_Procesamiento_Datos.md
           - "S5 - Evaluación de la Unidad I": lp1/sesiones/S05_Evaluacion_Unidad_1.md
-      - "II. {{NOMBRE_UNIDAD_2}}":
-          - "S6 - {{TEMA_S6}}": lp1/sesiones/S06_Tema.md
-          - "S7 - {{TEMA_S7}}": lp1/sesiones/S07_Tema.md
-          - "S8 - {{TEMA_S8}}": lp1/sesiones/S08_Tema.md
-          - "S9 - {{TEMA_S9}}": lp1/sesiones/S09_Tema.md
-          - "S10 - {{TEMA_S10}}": lp1/sesiones/S10_Tema.md
-          - "S11 - {{TEMA_S11}}": lp1/sesiones/S11_Tema.md
+      - "II. Desarrollo de Aplicaciones Web MVC":
+          - "S6 - Frameworks, Bootstrap y Spring Boot MVC": lp1/sesiones/S06_Frameworks_Bootstrap_Spring_Boot.md
+          - "S7 - Modelo, DAO y CRUD Web MVC": lp1/sesiones/S07_CRUD_DAO_Spring_Boot.md
+          - "S8 - Validación y manejo de errores": lp1/sesiones/S08_Validacion_Errores.md
+          - "S9 - Objetos relacionados": lp1/sesiones/S09_Objetos_Relacionados.md
+          - "S10 - Cabecera–detalle, consultas y reportes": lp1/sesiones/S10_Cabecera_Detalle_Reportes.md
+          - "S11 - Otros frameworks MVC y stacks": lp1/sesiones/S11_Otros_Frameworks_MVC.md
           - "S12 - Evaluación de la Unidad II": lp1/sesiones/S12_Evaluacion_Unidad_2.md
-      - "III. {{NOMBRE_UNIDAD_3}}":
-          - "S13 - {{TEMA_S13}}": lp1/sesiones/S13_Tema.md
-          - "S14 - {{TEMA_S14}}": lp1/sesiones/S14_Tema.md
+      - "III. Proyecto Integrador Web MVC":
+          - "S13 - Autenticación, autorización y sesiones": lp1/sesiones/S13_Autenticacion_Sesiones.md
+          - "S14 - Integración, pruebas y refinamiento": lp1/sesiones/S14_Integracion_Pruebas.md
           - "S15 - Evaluación de la Unidad III": lp1/sesiones/S15_Evaluacion_Unidad_3.md
           - "S16 - Continuación de la evaluación de la Unidad III": lp1/sesiones/S16_Continuacion_Evaluacion.md
 

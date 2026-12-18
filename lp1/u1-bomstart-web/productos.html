@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Productos · BomStart</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body data-pagina="productos">
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="index.html">🏪 BomStart</a>
+      <button class="boton-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">☰</button>
+      <nav aria-label="Principal">
+        <ul class="menu" id="menu">
+          <li><a data-ruta="index" href="index.html">Inicio</a></li>
+          <li><a data-ruta="productos" href="productos.html">Productos</a></li>
+          <li><a data-ruta="categorias" href="categorias.html">Categorías</a></li>
+          <li><a data-ruta="login" href="login.html">Ingresar</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="contenedor">
+      <div class="barra-titulo">
+        <h1>Productos</h1>
+        <div class="acciones-fila">
+          <button class="boton secundario" id="btn-reiniciar" type="button" title="Volver a los datos de data/productos.json">↺ Reiniciar datos</button>
+          <button class="boton" id="btn-nuevo" type="button">＋ Nuevo producto</button>
+        </div>
+      </div>
+
+      <!-- Filtros: cada cambio dispara un evento que vuelve a generar la tabla (S3) -->
+      <form class="filtros" role="search" onsubmit="return false">
+        <label class="oculto-visual" for="filtro-texto">Buscar</label>
+        <input type="search" id="filtro-texto" placeholder="Buscar por nombre o código">
+        <label class="oculto-visual" for="filtro-categoria">Categoría</label>
+        <select id="filtro-categoria"></select>
+        <label class="casilla"><input type="checkbox" id="filtro-stock-bajo"> Solo stock bajo</label>
+      </form>
+
+      <div class="tabla-marco">
+        <table>
+          <caption id="resumen"></caption>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Categoría</th>
+              <th scope="col" class="num">Precio</th>
+              <th scope="col" class="num">Stock</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="oculto-visual">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="tabla-productos"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Formulario de registro y edición en una ventana modal nativa (S3-S4) -->
+  <dialog id="dialogo-producto" aria-labelledby="titulo-dialogo">
+    <form id="form-producto" novalidate>
+      <div class="dialogo-cabecera">
+        <h2 id="titulo-dialogo">Nuevo producto</h2>
+        <button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button>
+      </div>
+      <div class="dialogo-cuerpo">
+        <input type="hidden" name="id">
+        <div class="form-fila">
+          <div class="campo">
+            <label for="codigo">Código</label>
+            <input id="codigo" name="codigo" required maxlength="7" placeholder="BEB-003" autocomplete="off">
+            <span class="ayuda-error"></span>
+          </div>
+          <div class="campo">
+            <label for="categoriaId">Categoría</label>
+            <select id="categoriaId" name="categoriaId" required></select>
+            <span class="ayuda-error"></span>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" required maxlength="60">
+          <span class="ayuda-error"></span>
+        </div>
+        <div class="form-fila">
+          <div class="campo">
+            <label for="precio">Precio (S/)</label>
+            <input id="precio" name="precio" type="number" required min="0.10" step="0.10">
+            <span class="ayuda-error"></span>
+          </div>
+          <div class="campo">
+            <label for="stock">Stock</label>
+            <input id="stock" name="stock" type="number" required min="0" step="1">
+            <span class="ayuda-error"></span>
+          </div>
+        </div>
+        <label class="casilla"><input type="checkbox" id="activo" name="activo" checked> Producto activo (se puede vender)</label>
+      </div>
+      <div class="dialogo-pie">
+        <button type="button" class="boton secundario" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton" id="btn-guardar">✔ Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>BomStart · Sistema de ventas · Proyecto Integrador Ciclo 3</span>
+      <span>LP1 · UPeU · Ingeniería de Sistemas</span>
+    </div>
+  </footer>
+
+  <script src="js/menu.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/validaciones.js"></script>
+  <script src="js/productos.js"></script>
+</body>
+</html>

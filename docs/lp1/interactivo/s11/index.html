@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S11 · Otros frameworks MVC · LP1 BomStart</title>
+  <meta name="description" content="Compara el CRUD de productos de BomStart en Spring Boot, Laravel, Django, ASP.NET Core MVC y Ruby on Rails; clasifica líneas de código por capa y arma stacks.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .comparar { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+    @media (max-width: 720px) { .comparar { grid-template-columns: 1fr; } }
+    .comparar pre { min-height: 170px; margin: 0; }
+    .linea-capa { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem 0; border-bottom: 1px dashed var(--borde); }
+    .linea-capa code { flex: 1 1 260px; font-size: .8rem; }
+    .linea-capa select { font: inherit; padding: .25rem .4rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); }
+    .pila { display: flex; flex-direction: column; gap: .35rem; }
+    .pila div { border-radius: 10px; padding: .45rem .7rem; border: 1px solid var(--borde); font-size: .88rem; }
+    .pila b { display: inline-block; min-width: 7.5em; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 2 · Sesión 11</span>
+      <h1>Otros frameworks MVC y stacks para aplicaciones web</h1>
+      <p>El mismo CRUD de productos de BomStart en cinco frameworks. Cambia el lenguaje, no las responsabilidades.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#comparador">Comparador</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="recorrido" aria-labelledby="t-rec">
+      <h2 id="t-rec">1. Recorrido: una petición en cualquier framework MVC</h2>
+      <div class="tarjeta" id="rec-caja"></div>
+    </section>
+
+    <section id="comparador" aria-labelledby="t-comp">
+      <h2 id="t-comp">2. Comparador: la misma pieza en dos frameworks</h2>
+      <p class="bajada">Elige una pieza del CRUD y dos frameworks. Lee qué hace cada uno: la responsabilidad es la misma.</p>
+      <div class="tarjeta">
+        <div class="chips" role="group" aria-label="Pieza" id="p-piezas"></div>
+        <div class="fila" style="margin:.6rem 0">
+          <div class="campo"><label for="f-a">Framework A</label><select id="f-a"></select></div>
+          <div class="campo"><label for="f-b">Framework B</label><select id="f-b"></select></div>
+        </div>
+        <div class="comparar">
+          <div><strong id="c-ta"></strong><pre class="codigo" id="c-a"></pre></div>
+          <div><strong id="c-tb"></strong><pre class="codigo" id="c-b"></pre></div>
+        </div>
+        <p class="nota" id="c-nota" style="margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section id="capas" aria-labelledby="t-capas">
+      <h2 id="t-capas">3. Reto: ¿a qué capa pertenece cada línea?</h2>
+      <p class="bajada">Cada línea viene de un framework distinto. Elige la capa y comprueba.</p>
+      <div class="tarjeta">
+        <div id="l-lista"></div>
+        <div class="acciones" style="margin-top:.6rem"><button type="button" class="boton primario chico" id="l-comprobar">Comprobar</button> <span id="l-res" class="pista" aria-live="polite"></span></div>
+      </div>
+    </section>
+
+    <section id="stacks" aria-labelledby="t-stacks">
+      <h2 id="t-stacks">4. Stacks: qué tecnología ocupa cada capa</h2>
+      <div class="tarjeta">
+        <div class="chips" role="group" aria-label="Stack" id="s-chips"></div>
+        <div class="rejilla dos" style="margin-top:.7rem">
+          <div class="pila" id="s-pila"></div>
+          <div><p id="s-desc" class="nota" style="margin-top:0"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">5. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 11, el = LP1.el, R = LP1.resaltar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ===== 1. Recorrido =====
+    LP1.recorrido(document.getElementById('rec-caja'), {
+      id: 'mvc', ancho: 900, alto: 300, intervalo: 2200,
+      descripcion: 'Una petición GET /productos pasa por rutas, controlador, modelo con ORM, base de datos y vista en cualquier framework MVC.',
+      nodos: [
+        { id: 'nav', x: 10, y: 110, w: 130, h: 80, texto: 'Navegador', icono: '🌐' },
+        { id: 'rut', x: 190, y: 110, w: 130, h: 80, texto: 'Rutas', icono: '🧭' },
+        { id: 'ctl', x: 370, y: 110, w: 150, h: 80, texto: 'Controlador', icono: '🎛️' },
+        { id: 'mod', x: 570, y: 20, w: 150, h: 70, texto: 'Modelo + ORM', icono: '🧱' },
+        { id: 'bd', x: 760, y: 20, w: 120, h: 70, texto: 'MySQL', icono: '🗄️' },
+        { id: 'vis', x: 570, y: 210, w: 150, h: 70, texto: 'Vista', icono: '🖼️' }
+      ],
+      aristas: [{ id: 'n-r', de: 'nav', a: 'rut', texto: 'GET' }, { id: 'r-c', de: 'rut', a: 'ctl' }, { id: 'c-m', de: 'ctl', a: 'mod' }, { id: 'm-b', de: 'mod', a: 'bd' }, { id: 'c-v', de: 'ctl', a: 'vis' }, { id: 'v-n', de: 'vis', a: 'nav', texto: 'HTML' }],
+      pasos: [
+        { titulo: 'La petición', activos: ['nav', 'rut'], aristas: ['n-r'], paquete: { arista: 'n-r', texto: 'GET /productos' }, html: '<p>El navegador pide <code>/productos</code>. Da igual si detrás hay Java, PHP, Python, C# o Ruby.</p>' },
+        { titulo: 'Enrutar', activos: ['rut', 'ctl'], aristas: ['r-c'], paquete: { arista: 'r-c', texto: 'listar()' }, html: '<p>Spring: <code>@GetMapping</code>. Laravel: <code>routes/web.php</code>. Django: <code>urls.py</code>. ASP.NET: <code>[HttpGet]</code>. Rails: <code>routes.rb</code>.</p>' },
+        { titulo: 'Pedir los datos', activos: ['ctl', 'mod', 'bd'], aristas: ['c-m', 'm-b'], paquete: { arista: 'm-b', texto: 'SELECT' }, html: '<p>El controlador usa el modelo: <code>productoService.listar()</code>, <code>Producto::all()</code>, <code>Producto.objects.all()</code>, <code>_db.Productos</code>, <code>Producto.all</code>.</p>' },
+        { titulo: 'Elegir la vista', activos: ['ctl', 'vis'], aristas: ['c-v'], paquete: { arista: 'c-v', texto: 'productos' }, html: '<p>Thymeleaf, Blade, plantillas de Django, Razor o ERB reciben la lista y generan el HTML.</p>' },
+        { titulo: 'Responder', activos: ['vis', 'nav'], aristas: ['v-n'], paquete: { arista: 'v-n', texto: 'HTML', color: '#1f8a4c' }, html: '<p>El navegador recibe HTML. El usuario no sabe (ni le importa) qué framework lo generó.</p>' }
+      ]
+    }, N);
+
+    // ===== 2. Comparador =====
+    var FW = {
+      spring: 'Spring Boot (Java)', laravel: 'Laravel (PHP)', django: 'Django (Python)', aspnet: 'ASP.NET Core MVC (C#)', rails: 'Ruby on Rails (Ruby)'
+    };
+    var PIEZAS = {
+      'Rutas': {
+        spring: '@Controller\n@RequestMapping("/productos")\npublic class ProductoController {\n    @GetMapping            // GET /productos\n    @GetMapping("/nuevo")  // GET /productos/nuevo\n    @PostMapping("/guardar")\n}',
+        laravel: "// routes/web.php\nRoute::resource('productos', ProductoController::class);\n// crea index, create, store, edit,\n// update y destroy de una vez",
+        django: "# urls.py\nurlpatterns = [\n    path('productos/', views.listar, name='listar'),\n    path('productos/nuevo/', views.nuevo, name='nuevo'),\n]",
+        aspnet: '// Ruta convencional en Program.cs\napp.MapControllerRoute(\n    name: "default",\n    pattern: "{controller=Home}/{action=Index}/{id?}");',
+        rails: '# config/routes.rb\nresources :productos\n# 7 rutas REST: index, new, create,\n# show, edit, update, destroy'
+      },
+      'Listar (controlador)': {
+        spring: '@GetMapping\npublic String listar(Model model) {\n    model.addAttribute("productos", productoService.listar());\n    return "productos/listar";\n}',
+        laravel: "public function index()\n{\n    return view('productos.index', [\n        'productos' => Producto::orderBy('nombre')->get(),\n    ]);\n}",
+        django: "def listar(request):\n    productos = Producto.objects.order_by('nombre')\n    return render(request, 'productos/listar.html',\n                  {'productos': productos})",
+        aspnet: 'public async Task<IActionResult> Index()\n{\n    var productos = await _db.Productos\n        .OrderBy(p => p.Nombre).ToListAsync();\n    return View(productos);\n}',
+        rails: 'def index\n  @productos = Producto.order(:nombre)\nend\n# convención: muestra app/views/productos/index.html.erb'
+      },
+      'Modelo': {
+        spring: '@Entity @Table(name = "productos")\npublic class Producto {\n    @Id @GeneratedValue Long id;\n    @Column(unique = true) String codigo;\n    String nombre;\n    BigDecimal precio;\n    @ManyToOne Categoria categoria;\n}',
+        laravel: "class Producto extends Model\n{\n    protected $fillable = ['codigo', 'nombre', 'precio', 'stock', 'categoria_id'];\n\n    public function categoria()\n    {\n        return $this->belongsTo(Categoria::class);\n    }\n}",
+        django: "class Producto(models.Model):\n    codigo = models.CharField(max_length=7, unique=True)\n    nombre = models.CharField(max_length=60)\n    precio = models.DecimalField(max_digits=7, decimal_places=2)\n    categoria = models.ForeignKey(Categoria, on_delete=models.PROTECT)",
+        aspnet: 'public class Producto\n{\n    public int Id { get; set; }\n    public string Codigo { get; set; }\n    public string Nombre { get; set; }\n    public decimal Precio { get; set; }\n    public Categoria Categoria { get; set; }\n}',
+        rails: 'class Producto < ApplicationRecord\n  belongs_to :categoria\nend\n# las columnas salen de la tabla:\n# no se declaran en el modelo'
+      },
+      'Validación': {
+        spring: 'public class Producto {\n    @NotBlank @Pattern(regexp = "^[A-Za-z]{3}-\\\\d{3}$")\n    private String codigo;\n    @DecimalMin("0.10") private BigDecimal precio;\n}\n// en el controlador: @Valid Producto p, BindingResult r',
+        laravel: "$request->validate([\n    'codigo' => ['required', 'regex:/^[A-Za-z]{3}-\\d{3}$/', 'unique:productos'],\n    'precio' => ['required', 'numeric', 'min:0.10'],\n]);",
+        django: "class ProductoForm(forms.ModelForm):\n    codigo = forms.RegexField(regex=r'^[A-Za-z]{3}-\\d{3}$')\n    precio = forms.DecimalField(min_value=Decimal('0.10'))\n# en la vista: if form.is_valid(): ...",
+        aspnet: 'public class Producto\n{\n    [Required, RegularExpression(@"^[A-Za-z]{3}-\\d{3}$")]\n    public string Codigo { get; set; }\n    [Range(0.10, 99999.99)]\n    public decimal Precio { get; set; }\n}\n// en la acción: if (!ModelState.IsValid) return View(p);',
+        rails: 'class Producto < ApplicationRecord\n  validates :codigo, presence: true, uniqueness: true,\n            format: { with: /\\A[A-Za-z]{3}-\\d{3}\\z/ }\n  validates :precio, numericality: { greater_than_or_equal_to: 0.10 }\nend'
+      },
+      'Transacción': {
+        spring: '@Transactional\npublic Venta registrar(Venta venta) {\n    // descontar stock + guardar venta\n}',
+        laravel: 'DB::transaction(function () use ($venta) {\n    // descontar stock + guardar venta\n});',
+        django: 'with transaction.atomic():\n    # descontar stock + guardar venta\n    ...',
+        aspnet: 'using var tx = await _db.Database.BeginTransactionAsync();\n// descontar stock + guardar venta\nawait tx.CommitAsync();',
+        rails: 'ActiveRecord::Base.transaction do\n  # descontar stock + guardar venta\nend'
+      },
+      'Vista': {
+        spring: '<tr th:each="p : ${productos}">\n  <td th:text="${p.codigo}">ABR-001</td>\n  <td th:text="${p.nombre}">Arroz</td>\n</tr>',
+        laravel: '@foreach ($productos as $p)\n  <tr>\n    <td>{{ $p->codigo }}</td>\n    <td>{{ $p->nombre }}</td>\n  </tr>\n@endforeach',
+        django: '{% for p in productos %}\n  <tr>\n    <td>{{ p.codigo }}</td>\n    <td>{{ p.nombre }}</td>\n  </tr>\n{% endfor %}',
+        aspnet: '@foreach (var p in Model)\n{\n  <tr>\n    <td>@p.Codigo</td>\n    <td>@p.Nombre</td>\n  </tr>\n}',
+        rails: '<% @productos.each do |p| %>\n  <tr>\n    <td><%= p.codigo %></td>\n    <td><%= p.nombre %></td>\n  </tr>\n<% end %>'
+      }
+    };
+    var NOTAS = {
+      'Rutas': 'Spring declara las rutas en el controlador; Laravel, Django y Rails las reúnen en un archivo de rutas. Laravel y Rails crean las 7 rutas del CRUD con una línea (convención sobre configuración).',
+      'Listar (controlador)': 'Todos piden la lista al modelo y eligen una vista. Rails ni siquiera nombra la vista: la deduce del nombre de la acción.',
+      'Modelo': 'Cinco ORM: JPA/Hibernate, Eloquent, el ORM de Django, Entity Framework Core y Active Record. Todos mapean una clase a una tabla y una relación a una clave foránea.',
+      'Validación': 'Las mismas reglas de S8. Unos validan en el modelo (Spring, ASP.NET, Rails) y otros en el formulario o la petición (Laravel, Django).',
+      'Transacción': 'Todo o nada en los cinco. En Spring es una anotación; en los demás, un bloque de código.',
+      'Vista': 'Recorrer una lista y escribir valores escapados. Cambia la sintaxis: th:each, @foreach, {% for %}, @foreach de Razor, <% each %>.'
+    };
+    var pieza = 'Rutas', fa = document.getElementById('f-a'), fb = document.getElementById('f-b');
+    Object.keys(FW).forEach(function (k) { fa.append(el('option', { value: k, texto: FW[k] })); fb.append(el('option', { value: k, texto: FW[k] })); });
+    fa.value = 'spring'; fb.value = 'laravel';
+    Object.keys(PIEZAS).forEach(function (p) {
+      document.getElementById('p-piezas').append(el('button', { type: 'button', texto: p, 'aria-pressed': String(p === pieza), onclick: function () { pieza = p; document.querySelectorAll('#p-piezas button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === p)); }); comparar(); } }));
+    });
+    function leng() { return 'js'; }
+    function comparar() {
+      document.getElementById('c-ta').textContent = FW[fa.value]; document.getElementById('c-tb').textContent = FW[fb.value];
+      document.getElementById('c-a').innerHTML = R(PIEZAS[pieza][fa.value], leng(fa.value));
+      document.getElementById('c-b').innerHTML = R(PIEZAS[pieza][fb.value], leng(fb.value));
+      document.getElementById('c-nota').textContent = NOTAS[pieza];
+    }
+    fa.addEventListener('change', comparar); fb.addEventListener('change', comparar); comparar();
+
+    // ===== 3. Capas =====
+    var CAPAS = ['Rutas', 'Controlador', 'Modelo / ORM', 'Vista', 'Validación', 'Transacción'];
+    var LINEAS = [
+      ["Route::resource('productos', ProductoController::class);", 0],
+      ['return render(request, "productos/listar.html", ctx)', 1],
+      ['validates :nombre, presence: true', 4],
+      ['@foreach (var p in Model) { <td>@p.Nombre</td> }', 3],
+      ['with transaction.atomic():', 5],
+      ['public function belongsTo(Categoria::class)', 2],
+      ['[HttpPost] public IActionResult Create(Producto p)', 1],
+      ['@ManyToOne(optional = false) private Categoria categoria;', 2],
+      ["path('productos/<int:id>/editar/', views.editar)", 0],
+      ['<td th:text="${p.nombre}">', 3],
+      ['if (!ModelState.IsValid) return View(p);', 4],
+      ['DB::transaction(fn () => $this->registrar($venta));', 5]
+    ];
+    var lista = document.getElementById('l-lista');
+    LINEAS.forEach(function (l, i) {
+      var s = el('select', { 'aria-label': 'Capa de la línea ' + (i + 1), id: 'l-s' + i }); s.innerHTML = '<option value="">Elige…</option>' + CAPAS.map(function (c, j) { return '<option value="' + j + '">' + c + '</option>'; }).join('');
+      lista.append(el('div', { class: 'linea-capa' }, [el('code', { texto: l[0] }), s, el('span', { id: 'l-r' + i })]));
+    });
+    document.getElementById('l-comprobar').addEventListener('click', function () {
+      var ok = 0;
+      LINEAS.forEach(function (l, i) { var v = document.getElementById('l-s' + i).value, bien = v !== '' && +v === l[1]; if (bien) ok++; var r = document.getElementById('l-r' + i); r.className = bien ? 'ok' : 'mal'; r.textContent = bien ? '✔' : '✖ ' + CAPAS[l[1]]; });
+      document.getElementById('l-res').textContent = ok + ' de ' + LINEAS.length + ' correctas.' + (ok === LINEAS.length ? ' Reconoces MVC en cualquier lenguaje.' : '');
+    });
+
+    // ===== 4. Stacks =====
+    var STACKS = {
+      'BomStart': { capas: [['Vista', 'Thymeleaf + Bootstrap'], ['Servidor', 'Spring Boot (Java)'], ['Persistencia', 'DAO: JdbcTemplate o JPA'], ['Base de datos', 'MySQL / H2']], d: 'MVC renderizado en el servidor: el HTML completo sale de Spring. Es lo que construiste en la unidad.' },
+      'TALL': { capas: [['Estilos', 'Tailwind CSS'], ['Interactividad', 'Alpine.js'], ['Componentes', 'Livewire'], ['Servidor', 'Laravel (PHP)'], ['Base de datos', 'MySQL']], d: 'MVC de servidor con componentes reactivos: Livewire actualiza partes de la página sin que escribas una API ni JavaScript.' },
+      'LAMP': { capas: [['Sistema', 'Linux'], ['Servidor web', 'Apache'], ['Base de datos', 'MySQL'], ['Lenguaje', 'PHP']], d: 'El stack clásico de la web. Laravel suele correr sobre él (o sobre Nginx).' },
+      'MERN': { capas: [['Cliente (SPA)', 'React'], ['API', 'Express'], ['Entorno', 'Node.js'], ['Base de datos', 'MongoDB']], d: 'El servidor solo entrega JSON y el navegador arma la página: no es MVC de servidor. Lo verás en cursos posteriores.' },
+      'Django + HTMX': { capas: [['Vista', 'Plantillas de Django + HTMX'], ['Servidor', 'Django (Python)'], ['Base de datos', 'PostgreSQL o MySQL']], d: 'HTML desde el servidor, pero HTMX reemplaza fragmentos de la página con peticiones parciales.' }
+    };
+    var colores = ['#e3f2fd', '#e8f5e9', '#fff3e0', '#f3e5f5', '#fce4ec'];
+    Object.keys(STACKS).forEach(function (k, i) {
+      document.getElementById('s-chips').append(el('button', { type: 'button', texto: k, 'aria-pressed': String(i === 0), onclick: function () { document.querySelectorAll('#s-chips button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === k)); }); stack(k); } }));
+    });
+    function stack(k) {
+      var p = document.getElementById('s-pila'); p.innerHTML = '';
+      STACKS[k].capas.forEach(function (c, i) { p.append(el('div', { class: 'aparecer', style: 'background:' + colores[i] + ';color:#111' }, [el('b', { texto: c[0] }), document.createTextNode(c[1])])); });
+      document.getElementById('s-desc').textContent = STACKS[k].d;
+    }
+    stack('BomStart');
+
+    // ===== 5. Quiz =====
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Qué tienen en común Spring Boot, Laravel, Django, ASP.NET Core MVC y Rails?', o: ['El lenguaje', 'El patrón MVC: rutas, controlador, modelo y vista', 'La misma base de datos obligatoria', 'Nada'], c: 1, e: 'Cambian el lenguaje y los nombres; las responsabilidades son las mismas.' },
+      { p: 'En Laravel, ¿qué cumple el papel de <code>@Valid</code>?', o: ['<code>Route::resource</code>', '<code>$request-&gt;validate([...])</code>', '<code>DB::transaction</code>', 'Blade'], c: 1, e: 'validate aplica las reglas y, si fallan, vuelve al formulario con los errores.' },
+      { p: '¿Qué es "convención sobre configuración"?', o: ['Escribir más configuración', 'El framework asume nombres y ubicaciones por defecto para que no los declares', 'Una base de datos', 'Un patrón de diseño de clases'], c: 1, e: 'Por ejemplo, Rails muestra index.html.erb sin que lo nombres.' },
+      { p: '¿Cuál es el ORM de Django?', o: ['Eloquent', 'Su propio ORM (models.Model)', 'Hibernate', 'Active Record'], c: 1, e: 'Eloquent es de Laravel, Hibernate de JPA, Active Record de Rails.' },
+      { p: '¿Qué diferencia un framework de un stack?', o: ['Son lo mismo', 'El stack es el conjunto de tecnologías que se usan juntas; el framework es una de ellas', 'El stack es solo la base de datos', 'El framework incluye el sistema operativo'], c: 1, e: 'TALL es un stack; Laravel es el framework dentro de él.' },
+      { p: 'En MERN, ¿quién arma el HTML de la página?', o: ['Express en el servidor', 'React en el navegador (SPA)', 'MongoDB', 'Apache'], c: 1, e: 'El servidor entrega JSON; no es MVC de servidor.' },
+      { p: 'Para elegir framework para un proyecto, ¿qué criterio es más sólido?', o: ['El más nuevo', 'El lenguaje del equipo, el ecosistema, la documentación y lo que pide el mercado local', 'El que tenga el logo más bonito', 'El que use menos archivos'], c: 1, e: 'La elección se justifica con criterios, no con gustos.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

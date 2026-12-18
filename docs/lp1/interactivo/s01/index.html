@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S1 · Arquitectura web y HTTP · LP1 BomStart</title>
+  <meta name="description" content="Sigue una petición HTTP desde el navegador hasta el servidor y de vuelta; disecciona URLs y prueba un servidor simulado de BomStart.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 1 · Sesión 1</span>
+      <h1>Arquitectura web, HTTP y cliente-servidor</h1>
+      <p>Cuando escribes una dirección y presionas Enter, tu navegador conversa con un servidor siguiendo reglas muy precisas. Hoy ves esa conversación paso a paso, la escribes tú mismo y la conectas con el <strong>Producto</strong> que modelaste en POO.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#lab-http">Ir al simulador HTTP</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="viaje" aria-labelledby="t-viaje">
+      <h2 id="t-viaje">1. El viaje de una petición</h2>
+      <p class="bajada">Qué pasa entre que escribes <code>https://bomstart.pe/productos</code> y ves la tabla. Avanza con los botones o con las flechas ← → sobre el diagrama.</p>
+      <div class="tarjeta" id="recorrido-http"></div>
+    </section>
+
+    <section id="lab-url" aria-labelledby="t-url">
+      <h2 id="t-url">2. Laboratorio: anatomía de una URL</h2>
+      <p class="bajada">Escribe o elige una dirección. Cada color es una parte que el navegador y el servidor usan para algo distinto.</p>
+      <div class="tarjeta">
+        <div class="campo">
+          <label for="url-entrada">URL</label>
+          <input id="url-entrada" value="https://bomstart.pe:8443/productos?categoria=2&amp;orden=precio#tabla" spellcheck="false">
+        </div>
+        <div class="chips" id="url-ejemplos" aria-label="Ejemplos"></div>
+        <p id="url-coloreada" style="font:1.05rem var(--mono); word-break:break-all; margin:1rem 0;"></p>
+        <div class="tabla-desliza"><table class="tabla-lab" id="url-partes"></table></div>
+      </div>
+    </section>
+
+    <section id="lab-http" aria-labelledby="t-http">
+      <h2 id="t-http">3. Laboratorio: conversa con el servidor de BomStart</h2>
+      <p class="bajada">Este servidor es simulado, pero responde como uno real: con un <strong>código de estado</strong>, <strong>cabeceras</strong> y un <strong>cuerpo</strong>. Prueba casos de éxito y de error.</p>
+      <div class="tarjeta">
+        <div class="fila">
+          <div class="campo" style="flex:0 0 120px">
+            <label for="http-metodo">Método</label>
+            <select id="http-metodo"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+          </div>
+          <div class="campo">
+            <label for="http-ruta">Ruta</label>
+            <input id="http-ruta" value="/productos" spellcheck="false">
+          </div>
+          <button class="boton primario" id="http-enviar" type="button">Enviar petición ➜</button>
+        </div>
+        <div class="chips" id="http-ejemplos" aria-label="Peticiones de ejemplo"></div>
+        <div class="campo" id="http-cuerpo-caja" hidden style="margin-top:.8rem">
+          <label for="http-cuerpo">Cuerpo (JSON)</label>
+          <textarea id="http-cuerpo" rows="5" spellcheck="false" style="font-family:var(--mono)"></textarea>
+        </div>
+        <svg viewBox="0 0 600 60" class="diagrama" style="min-width:0;max-width:600px;margin:.8rem auto" aria-hidden="true" id="http-cable">
+          <rect x="4" y="12" width="120" height="36" rx="8" fill="var(--marca-suave)" stroke="var(--marca)"/>
+          <text x="64" y="35" text-anchor="middle" style="font:600 13px var(--fuente);fill:var(--texto)">🧭 Navegador</text>
+          <rect x="476" y="12" width="120" height="36" rx="8" fill="var(--marca-suave)" stroke="var(--marca)"/>
+          <text x="536" y="35" text-anchor="middle" style="font:600 13px var(--fuente);fill:var(--texto)">🖥️ Servidor</text>
+          <line x1="124" y1="30" x2="476" y2="30" stroke="var(--borde)" stroke-width="3" stroke-dasharray="6 6"/>
+          <circle id="http-sobre" cx="124" cy="30" r="9" fill="#f5a524" opacity="0"/>
+        </svg>
+        <div class="rejilla dos">
+          <div><strong>Petición (request)</strong><pre class="codigo" id="http-request" aria-live="polite"></pre></div>
+          <div><strong>Respuesta (response)</strong> <span id="http-estado"></span><pre class="codigo" id="http-response" aria-live="polite">Envía una petición para ver la respuesta.</pre></div>
+        </div>
+        <p class="pista">Pista: compara <code>GET /productos/1</code> con <code>GET /productos/99</code>, y envía un <code>POST</code> sin precio.</p>
+      </div>
+      <div class="tarjeta" style="margin-top:1rem">
+        <strong>Familias de códigos de estado</strong>
+        <div class="tabla-desliza"><table class="tabla-lab">
+          <tr><th>Familia</th><th>Significa</th><th>Ejemplos que verás en el curso</th></tr>
+          <tr><td><span class="estado e2">2xx</span></td><td>Todo salió bien.</td><td><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code></td></tr>
+          <tr><td><span class="estado e3">3xx</span></td><td>Ve a otra dirección.</td><td><code>302 Found</code>: tras guardar un formulario, el servidor te redirige al listado (U2).</td></tr>
+          <tr><td><span class="estado e4">4xx</span></td><td>El cliente pidió algo mal.</td><td><code>400</code> datos inválidos, <code>401</code> sin sesión, <code>403</code> sin permiso, <code>404</code> no existe, <code>409</code> conflicto.</td></tr>
+          <tr><td><span class="estado e5">5xx</span></td><td>El servidor falló.</td><td><code>500 Internal Server Error</code>: una excepción no controlada.</td></tr>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="lab-json" aria-labelledby="t-json">
+      <h2 id="t-json">4. Laboratorio: del objeto de POO al recurso web</h2>
+      <p class="bajada">En POO, <code>Producto</code> vivía en la memoria de un programa de escritorio. En la web, viaja por HTTP como texto: <strong>JSON</strong>. Cambia los valores y mira las tres representaciones del mismo objeto.</p>
+      <div class="tarjeta">
+        <div class="fila" id="json-campos"></div>
+        <div class="rejilla dos">
+          <div><strong>Java (POO)</strong><pre class="codigo" id="json-java"></pre></div>
+          <div><strong>JSON (viaja por HTTP)</strong><pre class="codigo" id="json-json"></pre></div>
+        </div>
+        <div><strong>HTML (lo que ve el usuario)</strong><div id="json-html" style="margin-top:.6rem"></div></div>
+      </div>
+    </section>
+
+    <section id="lab-arquitectura" aria-labelledby="t-arq">
+      <h2 id="t-arq">5. ¿Qué arquitectura le conviene?</h2>
+      <p class="bajada">MVC, API REST o microservicios no son modas: cada uno resuelve un problema distinto. Responde y mira qué recomienda el criterio de decisión.</p>
+      <div class="tarjeta" id="arquitectura"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">6. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 1, el = LP1.el, resaltar = LP1.resaltar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ========== 1. Recorrido de una petición ==========
+    LP1.recorrido(document.getElementById('recorrido-http'), {
+      id: 'viaje', ancho: 920, alto: 330, descripcion: 'Navegador, DNS, servidor web, aplicación y base de datos',
+      nodos: [
+        { id: 'nav', x: 20, y: 130, w: 150, h: 76, texto: 'Navegador', icono: '🧭' },
+        { id: 'dns', x: 250, y: 18, w: 150, h: 70, texto: 'Servidor DNS', icono: '📒' },
+        { id: 'web', x: 380, y: 130, w: 160, h: 76, texto: 'Servidor web', icono: '🖥️' },
+        { id: 'app', x: 590, y: 130, w: 150, h: 76, texto: 'Aplicación\n(controlador)', icono: '⚙️' },
+        { id: 'bd', x: 790, y: 130, w: 115, h: 76, texto: 'Base de\ndatos', icono: '🗄️' },
+        { id: 'pantalla', x: 20, y: 250, w: 150, h: 66, texto: 'Página\ndibujada', icono: '🖼️' }
+      ],
+      aristas: [
+        { id: 'nav-dns', de: 'nav', a: 'dns', texto: '¿IP?' },
+        { id: 'nav-web', de: 'nav', a: 'web', texto: 'request', desplazamiento: -12 },
+        { id: 'web-nav', de: 'web', a: 'nav', texto: 'response', desplazamiento: -12 },
+        { id: 'web-app', de: 'web', a: 'app' },
+        { id: 'app-bd', de: 'app', a: 'bd', texto: 'SQL' },
+        { id: 'nav-pantalla', de: 'nav', a: 'pantalla' }
+      ],
+      pasos: [
+        { titulo: 'Escribes la URL', activos: ['nav'], html: '<p>Escribes <code>https://bomstart.pe/productos</code>. El navegador separa la URL: <strong>protocolo</strong> <code>https</code>, <strong>dominio</strong> <code>bomstart.pe</code> y <strong>ruta</strong> <code>/productos</code>. Todavía no sabe dónde está el servidor.</p>' },
+        { titulo: 'DNS: del nombre a la IP', activos: ['nav', 'dns'], aristas: ['nav-dns'], paquete: { arista: 'nav-dns', texto: 'bomstart.pe?', color: '#6d4bd1' },
+          html: '<p>Los servidores se ubican por <strong>dirección IP</strong>, no por nombre. El navegador pregunta al <strong>DNS</strong> (Domain Name System), la "agenda" de internet, y recibe algo como <code>190.12.45.8</code>. Si ya lo preguntó antes, usa su caché.</p>' },
+        { titulo: 'Conexión segura', activos: ['nav', 'web'], aristas: ['nav-web'], paquete: { arista: 'nav-web', texto: 'TCP + TLS 🔒', color: '#1f8a4c' },
+          html: '<p>Con la IP, el navegador abre una conexión <strong>TCP</strong> al puerto <code>443</code> y negocia el cifrado <strong>TLS</strong>. Por eso aparece el candado: lo que viaje después nadie lo puede leer en el camino.</p>' },
+        { titulo: 'La petición HTTP (request)', activos: ['nav', 'web'], aristas: ['nav-web'], paquete: { arista: 'nav-web', texto: 'GET /productos' },
+          html: '<p>Ahora sí viaja el mensaje HTTP: un <strong>método</strong> (qué quiero hacer), una <strong>ruta</strong> (sobre qué recurso) y <strong>cabeceras</strong> (datos extra).</p><pre class="codigo">' + resaltar('GET /productos HTTP/1.1\nHost: bomstart.pe\nAccept: text/html\nCookie: SESSION=7f3a...', 'http') + '</pre>' },
+        { titulo: 'Enrutamiento: ¿quién atiende /productos?', activos: ['web', 'app'], aristas: ['web-app'], paquete: { arista: 'web-app', texto: '/productos → ProductoController' },
+          html: '<p>El servidor busca en su tabla de <strong>rutas</strong> quién atiende <code>GET /productos</code> y se lo entrega a ese <strong>controlador</strong>. En la Unidad 2 lo escribirás tú con Spring Boot: <code>@GetMapping("/productos")</code>.</p>' },
+        { titulo: 'Consulta a la base de datos', activos: ['app', 'bd'], aristas: ['app-bd'], paquete: { arista: 'app-bd', texto: 'SELECT * FROM producto', color: '#c2362b' },
+          html: '<p>El controlador necesita los productos y los pide a la base de datos que diseñas en BD1. El <strong>DAO</strong> (Unidad 2) envía el SQL y convierte cada fila en un objeto <code>Producto</code>, como los de POO.</p>' },
+        { titulo: 'La respuesta HTTP (response)', activos: ['web', 'nav'], aristas: ['web-nav'], paquete: { arista: 'web-nav', texto: '200 OK + HTML', color: '#1f8a4c' },
+          html: '<p>El servidor responde con un <strong>código de estado</strong>, cabeceras y el <strong>cuerpo</strong> (el HTML de la página). HTTP es <strong>sin estado</strong>: después de responder, el servidor no "recuerda" esta conversación; para eso existen las cookies y la sesión (Unidad 3).</p><pre class="codigo">' + resaltar('HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\nContent-Length: 4821\n\n<!DOCTYPE html><html>...', 'http') + '</pre>' },
+        { titulo: 'Más peticiones: CSS, JS, imágenes, JSON', activos: ['nav', 'web'], aristas: ['nav-web', 'web-nav'], paquete: { arista: 'nav-web', texto: 'GET /css/app.css', repetir: true, duracion: 900 },
+          html: '<p>El HTML menciona otros archivos (<code>&lt;link&gt;</code>, <code>&lt;script&gt;</code>, <code>&lt;img&gt;</code>). Por cada uno el navegador hace <strong>otra petición</strong>. Abre DevTools → pestaña <strong>Network</strong> en cualquier web: verás decenas.</p>' },
+        { titulo: 'Renderizado: el navegador dibuja', activos: ['nav', 'pantalla'], aristas: ['nav-pantalla'], paquete: { arista: 'nav-pantalla', texto: 'DOM + CSSOM', color: '#0f5f8c' },
+          html: '<p>Con el HTML arma el <strong>DOM</strong> (árbol de elementos), con el CSS el <strong>CSSOM</strong>, los combina, calcula posiciones (<em>layout</em>) y pinta (<em>paint</em>). Después ejecuta el JavaScript, que puede cambiar el DOM (S3). Todo esto ocurre en milisegundos.</p>' }
+      ]
+    }, N);
+
+    // ========== 2. Anatomía de URL ==========
+    var COLORES = { protocolo: '#c2362b', dominio: '#0f5f8c', puerto: '#6d4bd1', ruta: '#1f8a4c', consulta: '#a35d00', fragmento: '#7f8ba3' };
+    var DESCRIPCION = {
+      protocolo: 'Cómo se conversa. <code>https</code> = HTTP cifrado con TLS (puerto 443 por defecto).',
+      dominio: 'Nombre del servidor; el DNS lo traduce a una IP.',
+      puerto: 'Puerta del servidor. Si no se escribe: 80 (http) o 443 (https). En tu PC, Spring Boot usa 8080.',
+      ruta: 'Qué recurso pides. El servidor la usa para elegir el controlador.',
+      consulta: 'Parámetros clave=valor (filtros, orden, página). El controlador los lee con <code>@RequestParam</code> (U2).',
+      fragmento: 'Parte de la página. Nunca viaja al servidor: lo usa solo el navegador para desplazarse.'
+    };
+    var entrada = document.getElementById('url-entrada');
+    ['https://bomstart.pe:8443/productos?categoria=2&orden=precio#tabla', 'http://localhost:8080/productos/5', 'https://www.google.com/search?q=html+semantico', 'https://bomstart.pe/ventas/12/detalle#items'].forEach(function (u) {
+      document.getElementById('url-ejemplos').append(el('button', { type: 'button', texto: u.replace(/^https?:\/\//, ''), onclick: function () { entrada.value = u; diseccionar(); } }));
+    });
+    function diseccionar() {
+      var col = document.getElementById('url-coloreada'), tabla = document.getElementById('url-partes');
+      var u;
+      try { u = new URL(entrada.value.trim()); } catch (e) {
+        col.innerHTML = '<span class="mal">No es una URL válida: falta el protocolo (https://) o tiene caracteres no permitidos.</span>'; tabla.innerHTML = ''; return;
+      }
+      var partes = [['protocolo', u.protocol.replace(':', '')], ['dominio', u.hostname], ['puerto', u.port], ['ruta', u.pathname], ['consulta', u.search.replace('?', '')], ['fragmento', u.hash.replace('#', '')]];
+      var sep = { protocolo: '://', dominio: '', puerto: '', ruta: '', consulta: '', fragmento: '' };
+      col.innerHTML = partes.filter(function (p) { return p[1]; }).map(function (p) {
+        var pre = p[0] === 'puerto' ? ':' : p[0] === 'consulta' ? '?' : p[0] === 'fragmento' ? '#' : '';
+        return pre + '<span style="color:' + COLORES[p[0]] + ';font-weight:700;border-bottom:3px solid ' + COLORES[p[0]] + '">' + LP1.escapar(p[1]) + '</span>' + sep[p[0]];
+      }).join('');
+      var filas = '<tr><th>Parte</th><th>Valor</th><th>Para qué sirve</th></tr>';
+      partes.forEach(function (p) {
+        var valor = p[1] || (p[0] === 'puerto' ? '(por defecto ' + (u.protocol === 'https:' ? 443 : 80) + ')' : '—');
+        filas += '<tr><td><strong style="color:' + COLORES[p[0]] + '">' + p[0] + '</strong></td><td><code>' + LP1.escapar(valor) + '</code></td><td>' + DESCRIPCION[p[0]] + '</td></tr>';
+      });
+      if (u.search) {
+        u.searchParams.forEach(function (v, k) { filas += '<tr><td>↳ parámetro</td><td><code>' + LP1.escapar(k) + ' = ' + LP1.escapar(v) + '</code></td><td>Un filtro que llega al servidor.</td></tr>'; });
+      }
+      tabla.innerHTML = filas;
+    }
+    entrada.addEventListener('input', diseccionar);
+    diseccionar();
+
+    // ========== 3. Servidor simulado ==========
+    var bd = [
+      { id: 1, codigo: 'ABR-001', nombre: 'Arroz superior 5 kg', precio: 24.9, stock: 18, categoriaId: 1 },
+      { id: 2, codigo: 'BEB-001', nombre: 'Agua mineral 625 ml', precio: 1.8, stock: 60, categoriaId: 2 },
+      { id: 3, codigo: 'LAC-001', nombre: 'Leche evaporada 400 g', precio: 4.3, stock: 36, categoriaId: 3 }
+    ];
+    var FRASES = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 404: 'Not Found', 405: 'Method Not Allowed' };
+    function servidor(metodo, ruta, cuerpo) {
+      var m = ruta.match(/^\/productos(?:\/(\d+))?\/?$/);
+      if (!m) return { estado: 404, cuerpo: { error: 'No existe la ruta ' + ruta } };
+      var id = m[1] ? Number(m[1]) : null;
+      var p = id ? bd.filter(function (x) { return x.id === id; })[0] : null;
+      if (metodo === 'GET') {
+        if (!id) return { estado: 200, cuerpo: bd };
+        return p ? { estado: 200, cuerpo: p } : { estado: 404, cuerpo: { error: 'No existe el producto ' + id } };
+      }
+      if (metodo === 'POST') {
+        if (id) return { estado: 405, cuerpo: { error: 'POST se hace sobre /productos, no sobre un producto' } };
+        var datos; try { datos = JSON.parse(cuerpo || '{}'); } catch (e) { return { estado: 400, cuerpo: { error: 'El cuerpo no es JSON válido' } }; }
+        var errores = {};
+        if (!datos.nombre || String(datos.nombre).trim().length < 3) errores.nombre = 'mínimo 3 caracteres';
+        if (!(Number(datos.precio) > 0)) errores.precio = 'debe ser mayor que 0';
+        if (Object.keys(errores).length) return { estado: 400, cuerpo: { error: 'Datos inválidos', campos: errores } };
+        var nuevo = { id: bd.reduce(function (a, x) { return Math.max(a, x.id); }, 0) + 1, codigo: datos.codigo || 'NUE-001', nombre: datos.nombre, precio: Number(datos.precio), stock: Number(datos.stock || 0), categoriaId: Number(datos.categoriaId || 1) };
+        bd.push(nuevo);
+        return { estado: 201, cuerpo: nuevo, extra: 'Location: /productos/' + nuevo.id };
+      }
+      if (metodo === 'PUT') {
+        if (!id) return { estado: 405, cuerpo: { error: 'PUT necesita el id: /productos/{id}' } };
+        if (!p) return { estado: 404, cuerpo: { error: 'No existe el producto ' + id } };
+        var d; try { d = JSON.parse(cuerpo || '{}'); } catch (e) { return { estado: 400, cuerpo: { error: 'El cuerpo no es JSON válido' } }; }
+        Object.keys(d).forEach(function (k) { if (k !== 'id') p[k] = d[k]; });
+        return { estado: 200, cuerpo: p };
+      }
+      if (metodo === 'DELETE') {
+        if (!id) return { estado: 405, cuerpo: { error: 'No se borra la colección entera' } };
+        if (!p) return { estado: 404, cuerpo: { error: 'No existe el producto ' + id } };
+        bd = bd.filter(function (x) { return x.id !== id; });
+        return { estado: 204, cuerpo: null };
+      }
+    }
+    var metodo = document.getElementById('http-metodo'), ruta = document.getElementById('http-ruta'), cuerpoTxt = document.getElementById('http-cuerpo');
+    var cajaCuerpo = document.getElementById('http-cuerpo-caja');
+    function alCambiarMetodo() {
+      var conCuerpo = metodo.value === 'POST' || metodo.value === 'PUT';
+      cajaCuerpo.hidden = !conCuerpo;
+      if (conCuerpo && !cuerpoTxt.value) cuerpoTxt.value = metodo.value === 'POST' ? '{\n  "codigo": "BEB-003",\n  "nombre": "Jugo de naranja 1 L",\n  "precio": 5.50,\n  "stock": 12\n}' : '{\n  "precio": 26.00\n}';
+      pintarRequest();
+    }
+    function pintarRequest() {
+      var conCuerpo = !cajaCuerpo.hidden;
+      var txt = metodo.value + ' ' + ruta.value + ' HTTP/1.1\nHost: bomstart.pe\nAccept: application/json' + (conCuerpo ? '\nContent-Type: application/json\n\n' + cuerpoTxt.value : '');
+      document.getElementById('http-request').innerHTML = resaltar(txt, 'http');
+    }
+    [['GET', '/productos'], ['GET', '/productos/1'], ['GET', '/productos/99'], ['POST', '/productos'], ['PUT', '/productos/2'], ['DELETE', '/productos/3'], ['GET', '/clientes']].forEach(function (e) {
+      document.getElementById('http-ejemplos').append(el('button', { type: 'button', texto: e[0] + ' ' + e[1], onclick: function () { metodo.value = e[0]; ruta.value = e[1]; cuerpoTxt.value = ''; alCambiarMetodo(); } }));
+    });
+    metodo.addEventListener('change', function () { cuerpoTxt.value = ''; alCambiarMetodo(); });
+    ruta.addEventListener('input', pintarRequest); cuerpoTxt.addEventListener('input', pintarRequest);
+    var sobre = document.getElementById('http-sobre');
+    function viajar(desde, hasta, color, listo) {
+      sobre.setAttribute('fill', color); sobre.setAttribute('opacity', '1');
+      var t0 = null;
+      (function cuadro(ts) {
+        if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 650);
+        sobre.setAttribute('cx', desde + (hasta - desde) * k);
+        if (k < 1) requestAnimationFrame(cuadro); else { sobre.setAttribute('opacity', '0'); listo(); }
+      })(performance.now());
+    }
+    document.getElementById('http-enviar').addEventListener('click', function () {
+      var boton = this; boton.disabled = true;
+      document.getElementById('http-response').textContent = 'Esperando respuesta...';
+      document.getElementById('http-estado').innerHTML = '';
+      viajar(124, 476, '#f5a524', function () {
+        var r = servidor(metodo.value, ruta.value.trim(), cuerpoTxt.value);
+        var familia = 'e' + String(r.estado)[0];
+        viajar(476, 124, r.estado < 400 ? '#1f8a4c' : '#c2362b', function () {
+          var cuerpo = r.cuerpo === null ? '' : JSON.stringify(r.cuerpo, null, 2);
+          var txt = 'HTTP/1.1 ' + r.estado + ' ' + FRASES[r.estado] + '\nContent-Type: application/json' + (r.extra ? '\n' + r.extra : '') + '\nContent-Length: ' + cuerpo.length + '\n\n' + cuerpo;
+          document.getElementById('http-response').innerHTML = resaltar(txt, 'http');
+          document.getElementById('http-estado').innerHTML = '<span class="estado ' + familia + ' aparecer">' + r.estado + ' ' + FRASES[r.estado] + '</span>';
+          boton.disabled = false;
+        });
+      });
+    });
+    alCambiarMetodo();
+
+    // ========== 4. De Java a JSON a HTML ==========
+    var producto = { id: 1, codigo: 'ABR-001', nombre: 'Arroz superior 5 kg', precio: 24.90, stock: 18 };
+    var cont = document.getElementById('json-campos');
+    [['codigo', 'Código', 'text'], ['nombre', 'Nombre', 'text'], ['precio', 'Precio', 'number'], ['stock', 'Stock', 'number']].forEach(function (c) {
+      var input = el('input', { id: 'j-' + c[0], type: c[2], value: producto[c[0]], step: c[0] === 'precio' ? '0.10' : '1' });
+      input.addEventListener('input', function () { producto[c[0]] = c[2] === 'number' ? Number(input.value) : input.value; pintarJson(); });
+      cont.append(el('div', { class: 'campo' }, [el('label', { for: 'j-' + c[0], texto: c[1] }), input]));
+    });
+    function pintarJson() {
+      var p = producto, s = LP1.escapar;
+      var java = '<span class="k">public class</span> Producto {\n  <span class="k">private</span> Long id = ' + p.id + 'L;\n  <span class="k">private</span> String codigo = <span class="s">"' + s(p.codigo) + '"</span>;\n  <span class="k">private</span> String nombre = <span class="s">"' + s(p.nombre) + '"</span>;\n  <span class="k">private</span> BigDecimal precio = <span class="k">new</span> BigDecimal(<span class="s">"' + Number(p.precio).toFixed(2) + '"</span>);\n  <span class="k">private int</span> stock = ' + p.stock + ';\n  <span class="c">// getters y setters...</span>\n}';
+      document.getElementById('json-java').innerHTML = java;
+      document.getElementById('json-json').innerHTML = resaltar(JSON.stringify({ id: p.id, codigo: p.codigo, nombre: p.nombre, precio: Number(Number(p.precio).toFixed(2)), stock: p.stock }, null, 2), 'json');
+      var bajo = p.stock < 5;
+      document.getElementById('json-html').innerHTML = '<table class="tabla-lab"><tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Stock</th></tr><tr class="aparecer"><td><code>' + s(p.codigo) + '</code></td><td>' + s(p.nombre) + '</td><td>S/ ' + Number(p.precio).toFixed(2) + '</td><td class="' + (bajo ? 'mal' : '') + '">' + s(p.stock) + (bajo ? ' ⚠' : '') + '</td></tr></table><p class="pista">El mismo dato, tres formas. El servidor convierte Java → JSON o HTML; el navegador solo entiende texto.</p>';
+    }
+    pintarJson();
+
+    // ========== 5. Criterio de decisión de arquitectura ==========
+    var preguntasArq = [
+      { id: 'mvp', p: '¿Es un sistema nuevo, con un equipo pequeño (menos de 5 personas)?' },
+      { id: 'multi', p: '¿Necesitas servir a varias interfaces a la vez (web + app móvil) o a terceros?' },
+      { id: 'escala', p: '¿Hay módulos con cargas muy distintas y equipos dedicados a cada uno?' }
+    ];
+    var resp = {};
+    var arq = document.getElementById('arquitectura'), salida = el('div', { 'aria-live': 'polite', style: 'margin-top:1rem' });
+    preguntasArq.forEach(function (q) {
+      var fila = el('div', { class: 'fila', style: 'align-items:center;justify-content:space-between;border-bottom:1px solid var(--borde);padding:.5rem 0' }, [el('span', { texto: q.p })]);
+      var chips = el('div', { class: 'chips' });
+      ['Sí', 'No'].forEach(function (v) {
+        var b = el('button', { type: 'button', texto: v, 'aria-pressed': 'false' });
+        b.addEventListener('click', function () { resp[q.id] = v === 'Sí'; chips.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); decidir(); });
+        chips.append(b);
+      });
+      fila.append(chips); arq.append(fila);
+    });
+    arq.append(salida);
+    function decidir() {
+      if (Object.keys(resp).length < 3) { salida.innerHTML = '<p class="pista">Responde las tres preguntas.</p>'; return; }
+      var r;
+      if (resp.escala) r = ['Microservicios', 'Muchos servicios pequeños, cada uno con sus datos. Escalan por separado, pero exigen madurez de DevOps, monitoreo y red. Lo verás en Aplicaciones Distribuidas.'];
+      else if (resp.multi) r = ['API REST (+ SPA o app móvil)', 'Un backend que entrega JSON y varios clientes que lo consumen. Separa frontend y backend; lo trabajarás en LP2.'];
+      else r = ['Monolito MVC', 'Un solo proyecto donde el servidor arma el HTML: rápido de construir, fácil de desplegar y probar. Es lo que construyes en LP1 (Unidad 2: Spring Boot + Thymeleaf).'];
+      salida.innerHTML = '<div class="nota aparecer"><strong>Recomendación: ' + r[0] + '.</strong> ' + r[1] + '<br><em>Regla de oro: empieza simple; separa cuando duela; distribuye solo cuando sea necesario.</em></div>';
+    }
+    decidir();
+
+    // ========== 6. Quiz ==========
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Qué parte de la URL <code>https://bomstart.pe/productos?categoria=2#tabla</code> <strong>no</strong> se envía al servidor?', o: ['<code>/productos</code>', '<code>categoria=2</code>', '<code>#tabla</code>', '<code>bomstart.pe</code>'], c: 2, e: 'El fragmento (#) lo usa solo el navegador para desplazarse dentro de la página.' },
+      { p: 'Pides <code>GET /productos/99</code> y ese producto no existe. ¿Qué código debería responder el servidor?', o: ['200', '404', '500', '302'], c: 1, e: '404 Not Found: el recurso pedido no existe. 500 sería un fallo del servidor, no del pedido.' },
+      { p: '¿Qué significa que HTTP sea "sin estado" (stateless)?', o: ['Que no guarda datos en la base de datos', 'Que cada petición es independiente: el servidor no recuerda las anteriores por sí solo', 'Que no tiene códigos de estado', 'Que solo funciona con HTML'], c: 1, e: 'Por eso existen cookies y sesiones: para que el servidor reconozca al mismo usuario entre peticiones (Unidad 3).' },
+      { p: 'Registraste un producto con <code>POST /productos</code> y salió bien. ¿Qué código es el más preciso?', o: ['200 OK', '201 Created', '204 No Content', '400 Bad Request'], c: 1, e: '201 indica que se creó un recurso nuevo; suele acompañarse de la cabecera Location con su dirección.' },
+      { p: 'En el flujo de una petición, ¿quién decide qué código atiende la ruta <code>/productos</code>?', o: ['El DNS', 'El navegador', 'El enrutador del servidor, que la asigna a un controlador', 'La base de datos'], c: 2, e: 'El servidor tiene una tabla de rutas; en Spring Boot se declara con @GetMapping, @PostMapping, etc.' },
+      { p: 'Un equipo de 4 estudiantes empieza un sistema de ventas para una bodega. ¿Qué arquitectura conviene?', o: ['Microservicios', 'Monolito MVC', 'Una SPA con 5 APIs', 'Ninguna, solo HTML'], c: 1, e: 'Start simple: un monolito MVC bien organizado es rápido de construir y suficiente; se separa cuando el problema lo exige.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

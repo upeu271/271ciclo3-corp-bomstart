@@ -1,0 +1,13 @@
+# Registro de incidencias de BomStart
+
+Incidencias encontradas al integrar y probar el sistema en S13 y S14. Cada una tiene un caso de prueba que la reproduce, para que no vuelva a aparecer.
+
+| ID | Fecha | Módulo | Descripción | Pasos para reproducir | Esperado | Obtenido | Severidad | Corrección | Prueba que la cubre | Estado |
+|---|---|---|---|---|---|---|---|---|---|---|
+| INC-01 | 2027-05-31 | Catálogo | El modal de eliminar devolvía 403 al confirmar, también para ADMIN. | Iniciar sesión como admin, Productos, Eliminar, "Sí, eliminar". | Se elimina el producto. | 403 Acceso denegado. | Alta | El formulario del modal no usa `th:action` (la URL la pone `confirmar.js`), así que no llevaba el token CSRF. Se agregó el `input` oculto `_csrf` en el fragmento `modalEliminar`. | `SeguridadWebTests.postSinTokenCsrfSeRechaza` (muestra por qué falla sin token) | Cerrada |
+| INC-02 | 2027-06-07 | Ventas | Un vendedor podía ver el comprobante de una venta de otro vendedor cambiando el número en la URL. | Iniciar sesión como vendedor y abrir `/ventas/3`. | 403. | Se mostraba la venta de admin. | Alta | `VentaController.ver` compara el vendedor de la venta con el usuario de la sesión y lanza `AccessDeniedException`. | `SeguridadWebTests.vendedorNoAbreLaVentaDeOtro` | Cerrada |
+| INC-03 | 2027-06-07 | Ventas | El listado de ventas mostraba a cada vendedor las ventas de todos. | Iniciar sesión como vendedor y abrir Ventas con el rango de marzo de 2027. | Solo sus 3 ventas. | Las 5 ventas. | Media | `VentaController.listar` pasa el usuario de la sesión al servicio cuando no es ADMIN (`listarPorVendedor`). | `SeguridadWebTests.vendedorSoloVeSusVentas` | Cerrada |
+| INC-04 | 2027-06-07 | Ventas | El vendedor de la venta podía falsificarse enviando el campo `vendedor` en el formulario. | Enviar `POST /ventas/registrar` con `vendedor=admin` estando como vendedor. | La venta queda a nombre de vendedor. | Quedaba a nombre de admin. | Alta | `VentaController.registrar` asigna `principal.getName()` antes de llamar al servicio. | `SeguridadWebTests.laVentaSeRegistraANombreDelUsuarioDeLaSesion` | Cerrada |
+| INC-05 | 2027-06-08 | Catálogo | El vendedor veía los botones Editar y Eliminar (al usarlos recibía 403). | Iniciar sesión como vendedor y abrir Productos. | Sin botones de administración. | Botones visibles. | Baja | `th:if="${esAdmin}"` en los botones de productos y categorías. | Revisión manual (navegación según permisos) | Cerrada |
+
+**Severidad:** Alta (expone datos o permite una acción no autorizada), Media (muestra información que no corresponde o falla un flujo), Baja (detalle de presentación o de experiencia).

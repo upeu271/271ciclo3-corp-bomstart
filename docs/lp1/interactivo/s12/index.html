@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S12 · Evaluación de la Unidad II · LP1 BomStart</title>
+  <meta name="description" content="Prepárate para el examen práctico de la Unidad II de LP1: sorteo de la tabla, cronómetro de 3 horas, lista de verificación, autoevaluación con la rúbrica y preguntas de sustentación.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .reloj-grande { font: 800 clamp(2.4rem, 8vw, 4rem) var(--mono); text-align: center; letter-spacing: .04em; }
+    .reloj-grande.urgente { color: var(--error); animation: latido 1s ease-in-out infinite; }
+    @keyframes latido { 50% { opacity: .55; } }
+    .fases { display: grid; gap: .35rem; margin-top: 1rem; }
+    .fase { display: grid; grid-template-columns: 4.5rem 1fr; gap: .6rem; align-items: center; padding: .45rem .6rem; border-radius: 10px; border: 1px solid var(--borde); transition: background .3s, border-color .3s; }
+    .fase small { font: 700 .78rem var(--mono); color: var(--suave); }
+    .fase.actual { background: var(--marca-suave); border-color: var(--marca); }
+    .fase.hecha { opacity: .55; text-decoration: line-through; }
+    .barra-tiempo { height: 10px; background: var(--borde); border-radius: 999px; overflow: hidden; margin-top: .8rem; }
+    .barra-tiempo span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ok), var(--acento), var(--error)); transition: width 1s linear; }
+    .lista-verif label { display: flex; gap: .6rem; align-items: flex-start; padding: .5rem 0; border-bottom: 1px solid var(--borde); cursor: pointer; }
+    .lista-verif input { margin-top: .3rem; width: 1.1rem; height: 1.1rem; accent-color: var(--ok); flex: none; }
+    .lista-verif input:checked + span { color: var(--suave); text-decoration: line-through; }
+    .rubrica-fila { display: grid; gap: .5rem; padding: .7rem 0; border-bottom: 1px solid var(--borde); }
+    @media (min-width: 760px) { .rubrica-fila { grid-template-columns: 2fr 3fr; align-items: center; } }
+    .niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+    .niveles button { border: 1px solid var(--borde); border-radius: 8px; background: var(--superficie); color: var(--texto); padding: .35rem; font: 600 .78rem var(--fuente); cursor: pointer; text-align: left; line-height: 1.3; }
+    .niveles button[aria-pressed="true"] { border-color: var(--marca); background: var(--marca-suave); box-shadow: inset 0 0 0 1px var(--marca); }
+    .nota-final { font-size: 2.2rem; font-weight: 800; }
+      .caso { border: 1px solid var(--borde); border-radius: 12px; padding: .8rem 1rem; }
+    .caso h3 { margin: .1rem 0 .4rem; }
+    .caso ul { margin: .3rem 0; padding-left: 1.2rem; }
+    .caso code { font-size: .85rem; }
+    .giro { animation: giro .5s ease; }
+    @keyframes giro { from { opacity: 0; transform: translateY(8px); } }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 2 · Sesión 12 · Evaluación</span>
+      <h1>Evaluación de la Unidad II</h1>
+      <p>Dos partes: un <strong>examen práctico individual de 3 horas</strong> en el que construyes el CRUD de una tabla asignada con Spring Boot (y, si tu docente trabajó otro framework en S11, también con ese framework), y la <strong>sustentación</strong> de la aplicación de tu equipo. Aquí lo practicas con un caso sorteado y cronómetro.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Leer las reglas del examen</a>
+        <a class="boton" href="#sorteo">Sortear un caso</a>
+        <a class="boton" href="#simulador">Simulador de 3 h</a>
+        <a class="boton" href="#quiz">Preguntas de sustentación</a>
+      </div>
+    </div>
+
+    <section id="sorteo" aria-labelledby="t-sorteo">
+      <h2 id="t-sorteo">1. Sortea tu caso de práctica</h2>
+      <p class="bajada">Los mismos 20 casos del banco de tablas de la guía. En el examen, el docente te asigna uno.</p>
+      <div class="tarjeta">
+        <div class="acciones" style="margin-bottom:.7rem">
+          <button type="button" class="boton primario" id="sortear">🎲 Sortear caso</button>
+          <div class="campo" style="flex:0 1 160px"><label for="elegir">O elige el caso</label><select id="elegir"></select></div>
+        </div>
+        <div class="caso" id="caso" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="simulador" aria-labelledby="t-sim">
+      <h2 id="t-sim">2. Simulador del examen práctico</h2>
+      <p class="bajada">Inicia el cronómetro y sigue las fases. Al final, marca la lista de verificación: es la misma que usa el docente.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta">
+          <label class="pista" style="display:flex;gap:.4rem;align-items:center;margin-bottom:.5rem"><input type="checkbox" id="otro-fw"> Mi docente trabajó otro framework en S11 (ruta A)</label>
+          <div class="reloj-grande" id="reloj" aria-live="off">3:00:00</div>
+          <div class="barra-tiempo"><span id="barra"></span></div>
+          <div class="acciones" style="justify-content:center;margin-top:.8rem">
+            <button class="boton primario" id="iniciar" type="button">▶ Iniciar</button>
+            <button class="boton" id="reiniciar" type="button">↺ Reiniciar</button>
+            <label class="pista" style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="rapido"> modo demo (×60)</label>
+          </div>
+          <p class="nota" id="aviso-fase" aria-live="polite" style="margin-bottom:0">Cuando inicies, aquí verás qué deberías estar haciendo.</p>
+          <div class="fases" id="fases"></div>
+        </div>
+        <div class="tarjeta lista-verif">
+          <strong>Lista de verificación antes de entregar</strong>
+          <div id="lista"></div>
+          <p class="puntaje" id="cumplidos" aria-live="polite"></p>
+          <button class="boton chico" id="limpiar-lista" type="button">↺ Desmarcar todo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="autoevaluacion" aria-labelledby="t-auto">
+      <h2 id="t-auto">3. Autoevaluación con la rúbrica</h2>
+      <p class="bajada">Califica tu CRUD de práctica con la rúbrica del examen. La nota es orientativa y usa los pesos reales: examen práctico 60 % y sustentación 40 %; si hubo otro framework, el examen se reparte 70 % Spring Boot y 30 % el otro framework.</p>
+      <div class="tarjeta">
+        <strong>CRUD con Spring Boot</strong>
+        <div id="rubrica"></div>
+        <div id="rubrica-fw-caja" hidden>
+          <strong style="display:block;margin-top:1rem">CRUD en el otro framework</strong>
+          <div id="rubrica-fw"></div>
+        </div>
+        <div class="fila" style="margin-top:1rem;align-items:end">
+          <div class="campo" style="flex:0 1 220px"><label for="nota-sus">Nota de la sustentación (0 a 20)</label><input id="nota-sus" type="number" min="0" max="20" step="0.5" placeholder="p. ej. 16"></div>
+          <div><span class="pista">Examen práctico</span><div class="nota-final" id="nota-practica">—</div></div>
+          <div><span class="pista">Producto U2 (60 % + 40 %)</span><div class="nota-final" id="nota-producto">—</div></div>
+        </div>
+        <div id="consejo" class="nota" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">4. Preguntas de sustentación</h2>
+      <p class="bajada">Diez preguntas del estilo de las que hace el docente en la sustentación del equipo. Cada respuesta trae la explicación.</p>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 12, el = LP1.el, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ========== 1. Banco de casos ==========
+    var CASOS = [
+      ['clientes', 'dni (8 dígitos, único)|nombres (3-60)|correo (email)|telefono (9 dígitos, empieza en 9)|fecha_registro (fecha, no futura)|activo (sí/no)', 'No se elimina un cliente activo: primero se desactiva.', 'Texto en nombres o DNI'],
+      ['proveedores', 'ruc (11 dígitos, empieza en 10 o 20, único)|razon_social (3-80)|contacto (3-60)|telefono (9 dígitos)|rubro (Abarrotes, Bebidas, Lácteos, Limpieza)|activo', 'Un proveedor inactivo no se puede editar salvo para reactivarlo.', 'Combo de rubro'],
+      ['empleados', 'codigo (EMP-000, único)|nombres (3-60)|cargo (Cajero, Almacenero, Supervisor)|sueldo (930.00 a 20 000.00)|fecha_ingreso (fecha, no futura)|activo', 'El sueldo de un Supervisor no puede ser menor que 2 000.00.', 'Combo de cargo'],
+      ['marcas', 'nombre (2-40, único sin importar mayúsculas)|pais_origen (3-40)|sitio_web (URL, opcional)|activa', 'No se puede guardar una marca con el mismo nombre en otra capitalización.', 'Texto en nombre'],
+      ['almacenes', 'codigo (ALM-00, único)|nombre (3-50)|direccion (5-120)|capacidad_m3 (1 a 10 000, entero)|refrigerado (sí/no)', 'Un almacén refrigerado debe tener capacidad de al menos 20 m³.', 'Sí/no refrigerado'],
+      ['unidades_medida', 'abreviatura (1-5, mayúsculas, única)|nombre (3-30)|tipo (Peso, Volumen, Unidad)|factor_base (decimal > 0)', 'Solo puede haber una unidad con factor 1 por tipo.', 'Combo de tipo'],
+      ['metodos_pago', 'codigo (3 letras, único)|nombre (3-40)|comision_pct (0.00 a 15.00)|requiere_referencia (sí/no)|activo', 'El método "EFE" (efectivo) no puede tener comisión.', 'Sí/no activo'],
+      ['sucursales', 'codigo (SUC-00, único)|nombre (3-50)|ciudad (3-40)|telefono (9 dígitos)|fecha_apertura (fecha)|activa', 'Dos sucursales no pueden tener el mismo nombre en la misma ciudad.', 'Texto en ciudad'],
+      ['cajas', 'numero (1 a 99, único)|sucursal (3-50)|monto_apertura (0.00 a 5 000.00)|estado (Abierta, Cerrada)|fecha_apertura (fecha y hora)', 'No se elimina una caja abierta.', 'Combo de estado'],
+      ['promociones', 'codigo (PROMO-000, único)|descripcion (5-100)|descuento_pct (1 a 80)|fecha_inicio, fecha_fin (fechas)|activa', 'La fecha de fin no puede ser anterior a la de inicio.', 'Sí/no activa'],
+      ['transportistas', 'ruc (11 dígitos, único)|razon_social (3-80)|placa (ABC-123, única)|capacidad_kg (100 a 30 000)|activo', 'Un transportista con capacidad menor que 1 000 kg no puede tener placa que empiece con T.', 'Texto en razón social'],
+      ['bancos', 'codigo (3 dígitos, único)|nombre (3-60)|siglas (2-10, mayúsculas)|cuenta_soles (14 a 20 dígitos)|activo', 'Las siglas no se repiten.', 'Texto en nombre o siglas'],
+      ['cupones', 'codigo (8 caracteres alfanuméricos, único)|monto (1.00 a 500.00)|minimo_compra (decimal)|vence (fecha)|usado (sí/no)', 'El monto del cupón no puede superar el mínimo de compra.', 'Sí/no usado'],
+      ['turnos', 'nombre (3-30, único)|hora_inicio, hora_fin (horas)|dias (L-V, L-S, Fines de semana)|activo', 'La hora de fin debe ser posterior a la de inicio.', 'Combo de días'],
+      ['impuestos', 'codigo (3-10, mayúsculas, único)|nombre (3-50)|tasa_pct (0.00 a 100.00)|vigente_desde (fecha)|activo', 'Solo un impuesto con código IGV puede estar activo.', 'Sí/no activo'],
+      ['zonas_reparto', 'codigo (ZON-00, único)|nombre (3-40)|distrito (3-40)|costo_envio (0.00 a 50.00)|tiempo_min (10 a 240)', 'Un reparto con costo 0 no puede tardar más de 60 minutos.', 'Texto en distrito'],
+      ['devoluciones_motivo', 'codigo (DEV-00, único)|descripcion (5-100)|requiere_aprobacion (sí/no)|dias_maximo (1 a 30)|activo', 'Un motivo que no requiere aprobación no puede superar 7 días.', 'Sí/no requiere aprobación'],
+      ['vehiculos', 'placa (ABC-123, única)|marca (2-30)|modelo (2-30)|anio (1990 al año actual)|kilometraje (0 a 999 999)|operativo', 'El año no puede ser posterior al año actual.', 'Texto en marca o placa'],
+      ['cursos_capacitacion', 'codigo (CAP-000, único)|nombre (5-80)|horas (1 a 120)|fecha (fecha)|modalidad (Presencial, Virtual)|cupos (1 a 50)', 'Un curso virtual puede tener hasta 50 cupos; uno presencial, hasta 25.', 'Combo de modalidad'],
+      ['reclamos', 'numero (REC-0000, único)|cliente (3-60)|detalle (10-300)|fecha (fecha, no futura)|estado (Abierto, En proceso, Cerrado)', 'Un reclamo cerrado no se puede editar.', 'Combo de estado']
+    ];
+    var sel = document.getElementById('elegir');
+    CASOS.forEach(function (c, i) { sel.append(el('option', { value: i, texto: String(i + 1).padStart(2, '0') + ' · ' + c[0] })); });
+    function mostrar(i) {
+      var c = CASOS[i], k = document.getElementById('caso');
+      sel.value = i;
+      k.innerHTML = '<h3>Caso ' + String(i + 1).padStart(2, '0') + ': tabla <code>' + c[0] + '</code></h3>' +
+        '<strong>Campos</strong><ul>' + c[1].split('|').map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>' +
+        '<p style="margin:.3rem 0"><strong>Regla de negocio:</strong> ' + E(c[2]) + '</p>' +
+        '<p style="margin:.3rem 0"><strong>Filtro del listado:</strong> ' + E(c[3]) + '</p>' +
+        '<p class="pista" style="margin:.3rem 0">Entrega: carpeta <code>ApellidoNombre_Caso' + String(i + 1).padStart(2, '0') + '</code> · rutas sugeridas <code>/' + c[0].replace(/_/g, '-') + '</code></p>';
+      k.classList.remove('giro'); void k.offsetWidth; k.classList.add('giro');
+      LP1.almacen.guardar('caso-u2', i);
+    }
+    document.getElementById('sortear').addEventListener('click', function () { mostrar(Math.floor(Math.random() * CASOS.length)); });
+    sel.addEventListener('change', function () { mostrar(+sel.value); });
+    mostrar(LP1.almacen.leer('caso-u2', 0));
+
+    // ========== 2. Simulador de 3 h ==========
+    var FASES_SOLO = [
+      [10, 'Leer el caso; anotar tipos, reglas y nombres de clases.'],
+      [15, 'Proyecto en Initializr, properties, perfiles y datos de ejemplo.'],
+      [25, 'Modelo con anotaciones JPA y Bean Validation.'],
+      [25, 'DAO (interfaz + una implementación) y servicio con las reglas.'],
+      [25, 'Controlador y listado con layout.'],
+      [30, 'Formulario con errores por campo, guardar con PRG, eliminar con modal.'],
+      [15, 'Página 404 con @ControllerAdvice y filtro del listado.'],
+      [20, 'Segunda implementación del DAO y pruebas de cada regla.'],
+      [15, 'Revisión final, .zip sin target/ y commit.']
+    ];
+    var FASES_DOS = [
+      [10, 'Leer el caso; anotar tipos, reglas y nombres de clases.'],
+      [10, 'Proyecto Spring, properties y datos de ejemplo.'],
+      [20, 'Modelo, DAO (una implementación) y servicio con las reglas.'],
+      [25, 'Controlador, listado y formulario con errores por campo.'],
+      [20, 'Guardar con PRG, eliminar con modal, 404 y filtro.'],
+      [10, 'Commit del CRUD con Spring Boot.'],
+      [15, 'Otro framework: proyecto, modelo, migración y rutas.'],
+      [30, 'Otro framework: controlador, vistas y validación.'],
+      [10, 'Otro framework: eliminar y pruebas.'],
+      [30, 'Revisión de ambos, .zip y commit.']
+    ];
+    FASES_DOS[9][0] = 180 - FASES_DOS.slice(0, 9).reduce(function (s, f) { return s + f[0]; }, 0);
+    var TOTAL = 180 * 60, FASES;
+    var contFases = document.getElementById('fases'), chkFw = document.getElementById('otro-fw');
+    chkFw.checked = LP1.almacen.leer('otro-fw-u2', false);
+    function armarFases() {
+      FASES = chkFw.checked ? FASES_DOS : FASES_SOLO;
+      contFases.innerHTML = ''; var acumulado = 0;
+      FASES.forEach(function (f, i) {
+        var desde = acumulado; acumulado += f[0];
+        contFases.append(el('div', { class: 'fase', 'data-i': i, html: '<small>' + desde + '–' + acumulado + ' min</small><span>' + f[1] + '</span>' }));
+      });
+      document.getElementById('rubrica-fw-caja').hidden = !chkFw.checked;
+    }
+    var estado = LP1.almacen.leer('examen-u2', { transcurrido: 0 });
+    var corriendo = false, intervalo = null, ultimo = 0;
+    var reloj = document.getElementById('reloj'), barra = document.getElementById('barra'), bIni = document.getElementById('iniciar');
+    function fmt(s) { s = Math.max(0, Math.round(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+    function pintarReloj() {
+      var resta = TOTAL - estado.transcurrido;
+      reloj.textContent = fmt(resta);
+      reloj.classList.toggle('urgente', resta <= 15 * 60 && resta > 0);
+      barra.style.width = Math.min(100, estado.transcurrido / TOTAL * 100) + '%';
+      var min = estado.transcurrido / 60, acu = 0, actual = FASES.length - 1;
+      for (var i = 0; i < FASES.length; i++) { if (min < acu + FASES[i][0]) { actual = i; break; } acu += FASES[i][0]; }
+      contFases.querySelectorAll('.fase').forEach(function (f, i) { f.classList.toggle('actual', estado.transcurrido > 0 && i === actual && resta > 0); f.classList.toggle('hecha', i < actual && estado.transcurrido > 0); });
+      var aviso = document.getElementById('aviso-fase');
+      if (resta <= 0) aviso.innerHTML = '<strong class="mal">⏰ Tiempo terminado.</strong> Lo que no subiste no cuenta: haz commit cada vez que termines una operación del CRUD.';
+      else if (estado.transcurrido > 0) aviso.innerHTML = '<strong>Ahora:</strong> ' + FASES[actual][1] + (resta <= 15 * 60 ? ' <strong class="mal">¡Quedan menos de 15 minutos!</strong>' : '');
+      LP1.almacen.guardar('examen-u2', estado);
+    }
+    function tic(ahora) {
+      var factor = document.getElementById('rapido').checked ? 60 : 1;
+      estado.transcurrido = Math.min(TOTAL, estado.transcurrido + (ahora - ultimo) / 1000 * factor);
+      ultimo = ahora; pintarReloj();
+      if (estado.transcurrido >= TOTAL) pausar();
+    }
+    function pausar() { corriendo = false; clearInterval(intervalo); bIni.textContent = estado.transcurrido >= TOTAL ? '▶ Iniciar' : '▶ Continuar'; }
+    bIni.addEventListener('click', function () {
+      if (corriendo) return pausar();
+      if (estado.transcurrido >= TOTAL) estado.transcurrido = 0;
+      corriendo = true; ultimo = performance.now(); bIni.textContent = '⏸ Pausar';
+      intervalo = setInterval(function () { tic(performance.now()); }, 250);
+    });
+    document.getElementById('reiniciar').addEventListener('click', function () { pausar(); estado.transcurrido = 0; bIni.textContent = '▶ Iniciar'; pintarReloj(); });
+    chkFw.addEventListener('change', function () { LP1.almacen.guardar('otro-fw-u2', chkFw.checked); armarFases(); pintarReloj(); calcular(); });
+    armarFases(); pintarReloj();
+
+    var REQUISITOS = [
+      'El proyecto arranca sin errores y carga 5 o más registros de ejemplo.',
+      'Paquetes por capa: models, dao, services, controller.',
+      'Modelo con todos los campos y tipos correctos (BigDecimal, LocalDate, Boolean o enum).',
+      'Interfaz DAO con listar, buscarPorId, guardar, eliminar y la consulta de unicidad.',
+      'Al menos una implementación del DAO (JDBC o JPA); dos para el nivel A.',
+      'Servicio con la regla de unicidad y la regla de negocio del caso.',
+      'Ningún controlador usa JdbcTemplate ni un repositorio directamente.',
+      'Listado en tabla responsive con layout común (fragmentos).',
+      'Formulario nuevo/editar con los tipos de input adecuados.',
+      'Errores de validación junto a cada campo (@Valid + BindingResult).',
+      'Guardar con PRG y mensaje flash.',
+      'Eliminar con POST y confirmación (modal).',
+      'Un id inexistente muestra la 404 propia (@ControllerAdvice).',
+      'Filtro del listado con consulta parametrizada.',
+      'Sin IA ni generadores de CRUD.',
+      'Carpeta ApellidoNombre_Caso## sin target/, comprimida y subida; commit hecho.'
+    ];
+    var marcados = LP1.almacen.leer('lista-u2', {});
+    var lista = document.getElementById('lista');
+    function contar() {
+      var n = REQUISITOS.filter(function (r, i) { return marcados[i]; }).length;
+      document.getElementById('cumplidos').innerHTML = n + ' / ' + REQUISITOS.length + ' requisitos' + (n === REQUISITOS.length ? ' · <span class="ok">¡Listo para entregar! 🎉</span>' : '');
+    }
+    REQUISITOS.forEach(function (r, i) {
+      var c = el('input', { type: 'checkbox' }); c.checked = !!marcados[i];
+      c.addEventListener('change', function () { marcados[i] = c.checked; LP1.almacen.guardar('lista-u2', marcados); contar(); });
+      lista.append(el('label', {}, [c, el('span', { texto: r })]));
+    });
+    document.getElementById('limpiar-lista').addEventListener('click', function () { marcados = {}; LP1.almacen.guardar('lista-u2', marcados); lista.querySelectorAll('input').forEach(function (c) { c.checked = false; }); contar(); });
+    contar();
+
+    // ========== 3. Rúbrica ==========
+    var CRIT_SPRING = [
+      { c: 'Proyecto, capas y modelo', peso: 15 },
+      { c: 'DAO y servicio', peso: 25 },
+      { c: 'Controlador, vistas y CRUD', peso: 25 },
+      { c: 'Validación y manejo de errores', peso: 20 },
+      { c: 'Consulta parametrizada y entrega', peso: 15 }
+    ];
+    var CRIT_FW = [
+      { c: 'Modelo, migración y rutas', peso: 30 },
+      { c: 'CRUD y vistas', peso: 40 },
+      { c: 'Validación', peso: 30 }
+    ];
+    var NIVELES = [['A', 20, 'Completo'], ['B', 15, 'Detalles menores'], ['C', 10, 'A medias'], ['D', 5, 'Casi nada']];
+    var elegidos = LP1.almacen.leer('rubrica-examen-u2', {});
+    function armarRubrica(cont, crits, pref) {
+      crits.forEach(function (cr, i) {
+        var clave = pref + i, niveles = el('div', { class: 'niveles', role: 'group', 'aria-label': 'Nivel: ' + cr.c });
+        NIVELES.forEach(function (n) {
+          var b = el('button', { type: 'button', 'aria-pressed': String(elegidos[clave] === n[0]), html: '<strong>' + n[0] + '</strong> · ' + n[1] + ' pts<br><span class="pista">' + n[2] + '</span>' });
+          b.addEventListener('click', function () { elegidos[clave] = n[0]; LP1.almacen.guardar('rubrica-examen-u2', elegidos); niveles.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); calcular(); });
+          niveles.append(b);
+        });
+        cont.append(el('div', { class: 'rubrica-fila' }, [el('div', { html: '<strong>' + (i + 1) + '.</strong> ' + cr.c + ' <span class="pista">(' + cr.peso + ' %)</span>' }), niveles]));
+      });
+    }
+    armarRubrica(document.getElementById('rubrica'), CRIT_SPRING, 's');
+    armarRubrica(document.getElementById('rubrica-fw'), CRIT_FW, 'f');
+    var notaSus = document.getElementById('nota-sus');
+    notaSus.value = LP1.almacen.leer('nota-sus-u2', '');
+    notaSus.addEventListener('input', function () { LP1.almacen.guardar('nota-sus-u2', notaSus.value); calcular(); });
+    function sumar(crits, pref, debiles) {
+      var total = 0, completos = 0;
+      crits.forEach(function (cr, i) {
+        var n = NIVELES.filter(function (x) { return x[0] === elegidos[pref + i]; })[0];
+        if (n) { completos++; total += cr.peso / 100 * n[1]; if (n[1] <= 10) debiles.push(cr.c.toLowerCase()); }
+      });
+      return completos === crits.length ? total : null;
+    }
+    function calcular() {
+      var debiles = [], np = document.getElementById('nota-practica'), nprod = document.getElementById('nota-producto'), consejo = document.getElementById('consejo');
+      var ns = sumar(CRIT_SPRING, 's', debiles), nf = chkFw.checked ? sumar(CRIT_FW, 'f', debiles) : 0;
+      if (ns === null || nf === null) { np.textContent = '—'; nprod.textContent = '—'; consejo.innerHTML = 'Elige un nivel en todos los criterios' + (chkFw.checked ? ' de las dos rúbricas.' : '.'); return; }
+      var practica = chkFw.checked ? 0.7 * ns + 0.3 * nf : ns;
+      np.textContent = practica.toFixed(1); np.className = 'nota-final ' + (practica >= 13 ? 'ok' : 'mal');
+      var q = parseFloat(notaSus.value);
+      if (isNaN(q)) nprod.textContent = '—'; else { var p = 0.6 * practica + 0.4 * Math.min(20, Math.max(0, q)); nprod.textContent = p.toFixed(1); nprod.className = 'nota-final ' + (p >= 13 ? 'ok' : 'mal'); }
+      consejo.innerHTML = debiles.length ? 'Practica de nuevo: <strong>' + debiles.join(', ') + '</strong>. Repasa los laboratorios de S7 (DAO) y S8 (validación y errores).' : 'Vas bien. Sortea otro caso y mejora tu tiempo.';
+    }
+    calcular();
+
+    // ========== 4. Preguntas de sustentación ==========
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: 'Cambias <code>bomstart.persistencia=jdbc</code> por <code>jpa</code> y reinicias. ¿Qué clases cambian?', o: ['El controlador y las vistas', 'Solo la implementación del DAO que Spring inyecta; el servicio, el controlador y las vistas son los mismos', 'El modelo', 'Todas'], c: 1, e: '@ConditionalOnProperty decide qué implementación del DAO se crea; el resto depende de la interfaz.' },
+      { p: '¿Dónde se valida el formato del código y dónde que no esté repetido?', o: ['Ambos en la vista', 'El formato con Bean Validation en el modelo; la unicidad en el servicio, porque necesita consultar la base de datos', 'Ambos en el controlador', 'Ambos con JavaScript'], c: 1, e: 'Las anotaciones validan el objeto solo; la unicidad depende de los demás registros.' },
+      { p: '¿Por qué eliminar se hace con un formulario <code>POST</code> y no con un enlace?', o: ['Por estética', 'Porque un GET no debe cambiar datos: un buscador o una vista previa podrían seguir el enlace y borrar', 'Porque es más rápido', 'Porque Thymeleaf no permite enlaces'], c: 1, e: 'GET es seguro e idempotente; las acciones que cambian datos van con POST.' },
+      { p: '¿Qué resuelve el patrón PRG (Post/Redirect/Get)?', o: ['La validación', 'Que al recargar la página no se reenvíe el formulario y se duplique el registro', 'El estilo de la tabla', 'La conexión a MySQL'], c: 1, e: 'Tras el POST se redirige a un GET: recargar repite el GET, no el POST.' },
+      { p: 'En el JOIN de JDBC, ¿por qué se usa <code>c.nombre AS categoria_nombre</code>?', o: ['Por costumbre', 'Porque productos y categorías tienen columnas con el mismo nombre y el RowMapper necesita distinguirlas', 'Para ordenar', 'Para que sea más rápido'], c: 1, e: 'Sin alias, rs.getString("nombre") sería ambiguo.' },
+      { p: '¿Qué impide eliminar una categoría que tiene productos?', o: ['El navegador', 'Una regla en el servicio que cuenta los hijos antes de eliminar (y la clave foránea como respaldo)', 'Bootstrap', 'Nada'], c: 1, e: 'La regla da un mensaje claro; la FK protege si alguien salta el servicio.' },
+      { p: 'Sin <code>@Transactional</code>, la tercera línea de una venta falla por stock. ¿Qué queda en la base de datos?', o: ['Nada, igual que con transacción', 'El stock de las dos primeras líneas descontado y ninguna venta: datos inconsistentes', 'La venta completa', 'Se borra la tabla'], c: 1, e: 'Cada sentencia se confirmó sola; no hay rollback.' },
+      { p: '¿Por qué el total de la venta se calcula en el servidor?', o: ['Porque JavaScript no sabe sumar', 'Porque el navegador puede enviar cualquier valor; el servidor recalcula con los precios de la base de datos', 'Por rendimiento', 'No importa dónde'], c: 1, e: 'El total del formulario es solo una vista previa.' },
+      { p: 'En el reporte, ¿qué hace <code>GROUP BY p.codigo</code> junto con <code>SUM(d.cantidad)</code>?', o: ['Ordena los productos', 'Suma las cantidades vendidas de cada producto en una fila por producto', 'Filtra por fecha', 'Elimina duplicados de la tabla'], c: 1, e: 'Cada grupo de detalles del mismo producto se reduce a una fila.' },
+      { p: 'Te preguntan cómo sería tu sistema en Laravel. ¿Qué respuesta muestra que entiendes MVC?', o: ['Sería totalmente distinto', 'Las mismas capas: rutas en web.php, controlador, modelo Eloquent, vistas Blade, $request->validate y DB::transaction', 'No se puede hacer', 'Solo cambia el color'], c: 1, e: 'Cambian los nombres, no las responsabilidades.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

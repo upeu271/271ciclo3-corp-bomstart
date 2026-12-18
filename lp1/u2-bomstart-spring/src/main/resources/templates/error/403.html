@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- S13: 403 Prohibido. El usuario inició sesión, pero su rol no le permite esa ruta. -->
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}">
+  <meta charset="UTF-8">
+  <title>Acceso denegado · BomStart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+
+<main class="container py-5">
+  <div class="error-caja text-center mx-auto">
+    <p class="error-codigo text-danger">403</p>
+    <h1 class="h3"><i class="bi bi-shield-lock"></i> No tienes permiso para esta página</h1>
+    <p class="text-secondary">Tu usuario <strong th:text="${usuarioActual}">vendedor</strong> no tiene el rol necesario. Si crees que es un error, pide acceso al administrador.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+      <a th:href="@{/}" href="#" class="btn btn-outline-secondary"><i class="bi bi-house"></i> Inicio</a>
+      <a th:href="@{/ventas}" href="#" class="btn btn-primary"><i class="bi bi-receipt"></i> Ventas</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

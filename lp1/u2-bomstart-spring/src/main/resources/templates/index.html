@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}">
+  <meta charset="UTF-8">
+  <title>Inicio · BomStart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('inicio')}"></nav>
+
+<main>
+  <!-- Hero: la rejilla de Bootstrap pone texto e imagen en dos columnas desde lg (992 px) -->
+  <section class="hero text-white py-5">
+    <div class="container py-lg-4">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+          <span class="badge text-bg-warning mb-3">Spring Boot + Bootstrap</span>
+          <h1 class="display-5 fw-bold">Tu bodega ordenada, ahora con base de datos</h1>
+          <p class="lead">La misma landing de la Unidad 1, hecha con clases de Bootstrap y servida por Spring Boot.
+            Los números de abajo vienen de MySQL.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-warning btn-lg" th:href="@{/productos}"><i class="bi bi-box-seam"></i> Ver productos</a>
+            <a class="btn btn-outline-light btn-lg" href="#como-funciona">¿Cómo funciona?</a>
+          </div>
+        </div>
+        <div class="col-lg-6 text-center">
+          <img class="img-fluid hero-img" th:src="@{/img/hero.svg}" src="../static/img/hero.svg"
+               alt="Ilustración de una bodega con estantes y un carrito" width="420" height="320">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Indicadores: los valores llegan en el Model desde HomeController -->
+  <section class="container py-5">
+    <h2 class="h3 text-center mb-4">Tu inventario hoy</h2>
+    <div class="row g-3 text-center">
+      <div class="col-12 col-md-4">
+        <div class="card h-100 shadow-sm indicador"><div class="card-body">
+          <i class="bi bi-box-seam fs-2 text-bom"></i>
+          <p class="display-6 fw-bold mb-0" th:text="${totalProductos}">8</p>
+          <p class="text-secondary mb-0">productos registrados</p>
+        </div></div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card h-100 shadow-sm indicador"><div class="card-body">
+          <i class="bi bi-check2-circle fs-2 text-success"></i>
+          <p class="display-6 fw-bold mb-0" th:text="${activos}">7</p>
+          <p class="text-secondary mb-0">activos para la venta</p>
+        </div></div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card h-100 shadow-sm indicador"><div class="card-body">
+          <i class="bi bi-exclamation-triangle fs-2 text-danger"></i>
+          <p class="display-6 fw-bold mb-0" th:text="${stockBajo}">3</p>
+          <p class="text-secondary mb-0">con stock bajo</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo funciona: tres columnas desde md (768 px) -->
+  <section id="como-funciona" class="bg-body-tertiary py-5">
+    <div class="container">
+      <h2 class="h3 text-center mb-4">Cómo funciona</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="d-flex gap-3"><span class="paso">1</span>
+            <div><h3 class="h5">Registra</h3><p class="text-secondary">Cada producto con código, precio y stock.</p></div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex gap-3"><span class="paso">2</span>
+            <div><h3 class="h5">Organiza</h3><p class="text-secondary">Agrupa por categorías (lo verás en S9).</p></div></div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex gap-3"><span class="paso">3</span>
+            <div><h3 class="h5">Controla</h3><p class="text-secondary">Mira lo que está por agotarse.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

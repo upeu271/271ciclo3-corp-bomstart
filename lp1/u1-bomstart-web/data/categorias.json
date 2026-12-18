@@ -1,0 +1,6 @@
+[
+  { "id": 1, "nombre": "Abarrotes", "descripcion": "Arroz, azúcar, fideos, aceite y otros productos de despensa." },
+  { "id": 2, "nombre": "Bebidas", "descripcion": "Gaseosas, aguas, jugos y bebidas rehidratantes." },
+  { "id": 3, "nombre": "Lácteos", "descripcion": "Leche, yogur, queso y mantequilla." },
+  { "id": 4, "nombre": "Limpieza", "descripcion": "Detergentes, lejía, jabones y útiles de limpieza." }
+]

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- Página de error 409. Spring Boot la usa sola para su código HTTP; ManejadorGlobalErrores
+     la usa cuando atiende una excepción. ${mensaje} viene del manejador; si no está,
+     se muestra un texto general. Nunca se muestra la traza al usuario. -->
+<head th:replace="~{fragments/layout :: head('No se pudo completar la operación')}">
+  <meta charset="UTF-8">
+  <title>No se pudo completar la operación · BomStart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('')}"></nav>
+
+<main class="container py-5">
+  <div class="error-caja text-center mx-auto">
+    <p class="error-codigo text-warning">409</p>
+    <h1 class="h3"><i class="bi bi-exclamation-triangle"></i> No se pudo completar la operación</h1>
+    <p class="text-secondary" th:text="${mensaje} ?: 'La operación no cumple una regla del sistema.'">La operación no cumple una regla del sistema.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+      <a th:href="@{/}" href="#" class="btn btn-outline-secondary"><i class="bi bi-house"></i> Inicio</a>
+      <a th:href="@{/productos}" href="#" class="btn btn-primary"><i class="bi bi-box-seam"></i> Productos</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

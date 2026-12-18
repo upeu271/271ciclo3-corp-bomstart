@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reporte de ventas')}">
+  <meta charset="UTF-8">
+  <title>Reporte de ventas · BomStart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('reportes')}"></nav>
+
+<main class="container py-4">
+  <h1 class="h3 mb-3"><i class="bi bi-graph-up"></i> Reporte de ventas</h1>
+
+  <form th:action="@{/reportes/ventas}" method="get" class="row g-2 align-items-end mb-4 d-print-none">
+    <div class="col-6 col-md-3"><label for="desde" class="form-label small">Desde</label>
+      <input type="date" id="desde" name="desde" class="form-control form-control-sm" th:value="${desde}"></div>
+    <div class="col-6 col-md-3"><label for="hasta" class="form-label small">Hasta</label>
+      <input type="date" id="hasta" name="hasta" class="form-control form-control-sm" th:value="${hasta}"></div>
+    <div class="col-6 col-md-2"><label for="top" class="form-label small">Top productos</label>
+      <input type="number" id="top" name="top" min="1" max="20" class="form-control form-control-sm" th:value="${top}"></div>
+    <div class="col-6 col-md-auto"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel"></i> Aplicar</button></div>
+  </form>
+
+  <!-- Resumen: tarjetas con los indicadores del periodo -->
+  <div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-lg-3"><div class="card indicador h-100"><div class="card-body">
+      <p class="text-secondary small mb-1">Ventas</p><p class="display-6 fw-bold mb-0" th:text="${resumen.ventas()}">5</p></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card indicador h-100"><div class="card-body">
+      <p class="text-secondary small mb-1">Unidades</p><p class="display-6 fw-bold mb-0" th:text="${resumen.unidades()}">23</p></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card indicador h-100"><div class="card-body">
+      <p class="text-secondary small mb-1">Total vendido</p><p class="h3 fw-bold mb-0 text-nowrap" th:text="'S/ ' + ${#numbers.formatDecimal(resumen.total(), 1, 'COMMA', 2, 'POINT')}">S/ 230.10</p></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card indicador h-100"><div class="card-body">
+      <p class="text-secondary small mb-1">Ticket promedio</p><p class="h3 fw-bold mb-0 text-nowrap" th:text="'S/ ' + ${#numbers.formatDecimal(resumen.ticketPromedio, 1, 'COMMA', 2, 'POINT')}">S/ 46.02</p></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <section class="col-12 col-lg-6">
+      <h2 class="h5">Productos más vendidos</h2>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light"><tr><th scope="col">Producto</th><th scope="col" class="text-end">Unid.</th><th scope="col" class="text-end">Importe</th></tr></thead>
+          <tbody>
+          <tr th:each="f, i : ${masVendidos}">
+            <td>
+              <span th:text="${f.nombre()}">Arroz superior 5 kg</span>
+              <!-- Barra proporcional al primero del ranking: CSS puro, sin librerías de gráficos -->
+              <div class="barra" th:style="'--valor:' + ${f.unidades() * 100 / masVendidos[0].unidades()} + '%'"></div>
+            </td>
+            <td class="text-end" th:text="${f.unidades()}">8</td>
+            <td class="text-end text-nowrap" th:text="'S/ ' + ${#numbers.formatDecimal(f.importe(), 1, 'COMMA', 2, 'POINT')}">S/ 199.20</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(masVendidos)}"><td colspan="3" class="text-secondary text-center">Sin ventas en el periodo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="col-12 col-lg-6">
+      <h2 class="h5">Ventas por día</h2>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-light"><tr><th scope="col">Día</th><th scope="col" class="text-end">Ventas</th><th scope="col" class="text-end">Total</th></tr></thead>
+          <tbody>
+          <tr th:each="d : ${porDia}">
+            <td th:text="${#temporals.format(d.dia(), 'dd/MM/yyyy')}">05/03/2027</td>
+            <td class="text-end" th:text="${d.ventas()}">2</td>
+            <td class="text-end text-nowrap" th:text="'S/ ' + ${#numbers.formatDecimal(d.total(), 1, 'COMMA', 2, 'POINT')}">S/ 80.40</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(porDia)}"><td colspan="3" class="text-secondary text-center">Sin ventas en el periodo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <button type="button" class="btn btn-outline-primary d-print-none" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir reporte</button>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

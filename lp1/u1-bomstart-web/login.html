@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar · BomStart</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body data-pagina="login">
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="index.html">🏪 BomStart</a>
+      <button class="boton-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">☰</button>
+      <nav aria-label="Principal">
+        <ul class="menu" id="menu">
+          <li><a data-ruta="index" href="index.html">Inicio</a></li>
+          <li><a data-ruta="productos" href="productos.html">Productos</a></li>
+          <li><a data-ruta="categorias" href="categorias.html">Categorías</a></li>
+          <li><a data-ruta="login" href="login.html">Ingresar</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="contenedor">
+      <form class="tarjeta caja-login" id="form-login" novalidate>
+        <h1>🏪 BomStart</h1>
+        <p>Ingresa con tu usuario de la bodega</p>
+        <div class="campo">
+          <label for="usuario">Usuario</label>
+          <input id="usuario" name="usuario" required autocomplete="username" placeholder="vendedor01">
+          <span class="ayuda-error"></span>
+        </div>
+        <div class="campo">
+          <label for="clave">Contraseña</label>
+          <div class="grupo-clave">
+            <input id="clave" name="clave" type="password" required autocomplete="current-password">
+            <button class="boton secundario" type="button" id="ver-clave" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <span class="ayuda-error"></span>
+        </div>
+        <label class="casilla"><input type="checkbox" id="recordar" name="recordar"> Recordarme en este equipo</label>
+        <p></p>
+        <button class="boton" type="submit">Ingresar</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>BomStart · Sistema de ventas · Proyecto Integrador Ciclo 3</span>
+      <span>LP1 · UPeU · Ingeniería de Sistemas</span>
+    </div>
+  </footer>
+
+  <script src="js/menu.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/validaciones.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

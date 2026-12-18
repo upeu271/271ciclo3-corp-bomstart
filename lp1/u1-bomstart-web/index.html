@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BomStart: tu bodega ordenada. Controla productos, categorías y stock desde el celular.">
+  <title>BomStart · Tu bodega ordenada</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body data-pagina="index">
+  <header class="cabecera">
+    <div class="contenedor">
+      <a class="marca" href="index.html">🏪 BomStart</a>
+      <button class="boton-menu" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">☰</button>
+      <nav aria-label="Principal">
+        <ul class="menu" id="menu">
+          <li><a data-ruta="index" href="index.html">Inicio</a></li>
+          <li><a data-ruta="productos" href="productos.html">Productos</a></li>
+          <li><a data-ruta="categorias" href="categorias.html">Categorías</a></li>
+          <li><a data-ruta="login" href="login.html">Ingresar</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero: animación de entrada (@keyframes aparecer) e imagen flotante con filtro drop-shadow -->
+    <section class="hero" aria-labelledby="t-hero">
+      <div class="contenedor">
+        <div>
+          <h1 id="t-hero">Tu bodega ordenada, desde el celular</h1>
+          <p>Registra productos, organízalos por categoría y recibe alertas de stock bajo antes de quedarte sin mercadería.</p>
+          <div class="acciones">
+            <a class="boton acento" href="productos.html">Ver productos</a>
+            <a class="boton secundario" href="#como-funciona">¿Cómo funciona?</a>
+          </div>
+        </div>
+        <img class="hero-imagen" src="img/hero.svg" alt="Ilustración de una bodega con estantes y un carrito" width="420" height="320">
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-resumen">
+      <div class="contenedor">
+        <h2 id="t-resumen">Tu inventario hoy</h2>
+        <p class="bajada">Calculado en vivo a partir de los datos del sistema.</p>
+        <div class="rejilla cuatro revelar" id="indicadores"><p>Cargando...</p></div>
+      </div>
+    </section>
+
+    <section class="seccion banda" id="como-funciona" aria-labelledby="t-pasos">
+      <div class="contenedor">
+        <h2 id="t-pasos">Cómo funciona</h2>
+        <p class="bajada">Tres pasos para dejar el cuaderno.</p>
+        <ol class="pasos revelar">
+          <li><h3>Registra</h3><p>Ingresa cada producto con su código, precio, stock y categoría.</p></li>
+          <li><h3>Organiza</h3><p>Agrupa por categorías y encuentra cualquier producto en segundos.</p></li>
+          <li><h3>Controla</h3><p>Mira el valor del inventario y lo que está por agotarse.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-cat">
+      <div class="contenedor">
+        <h2 id="t-cat">Categorías</h2>
+        <p class="bajada">Pasa el mouse por una categoría: el filtro gris desaparece.</p>
+        <div class="rejilla cuatro revelar" id="categorias-destacadas"></div>
+      </div>
+    </section>
+
+    <section class="seccion banda" aria-labelledby="t-contacto">
+      <div class="contenedor contacto">
+        <div class="revelar">
+          <h2 id="t-contacto">¿Tienes una bodega?</h2>
+          <p>Escríbenos y te mostramos BomStart funcionando con tus propios productos.</p>
+        </div>
+        <form class="tarjeta revelar" id="form-contacto" novalidate>
+          <div class="campo">
+            <label for="c-nombre">Nombre</label>
+            <input id="c-nombre" name="nombre" required autocomplete="name">
+            <span class="ayuda-error"></span>
+          </div>
+          <div class="campo">
+            <label for="c-correo">Correo</label>
+            <input id="c-correo" name="correo" type="email" required autocomplete="email" placeholder="tu@correo.com">
+            <span class="ayuda-error"></span>
+          </div>
+          <button class="boton" type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <span>BomStart · Sistema de ventas · Proyecto Integrador Ciclo 3</span>
+      <span>LP1 · UPeU · Ingeniería de Sistemas</span>
+    </div>
+  </footer>
+
+  <script src="js/menu.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/validaciones.js"></script>
+  <script src="js/inicio.js"></script>
+  <script>
+    // Formulario de contacto: solo valida en el cliente (no hay servidor en la U1)
+    (function () {
+      const form = document.getElementById('form-contacto');
+      const validar = Validaciones.activar(form, {});
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validar()) return;
+        UI.avisar(`Gracias, ${form.nombre.value.trim()}. Te escribiremos pronto.`);
+        form.reset();
+        Validaciones.limpiar(form);
+      });
+    })();
+  </script>
+</body>
+</html>

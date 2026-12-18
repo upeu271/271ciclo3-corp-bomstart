@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S4 · Formularios y procesamiento de datos · LP1 BomStart</title>
+  <meta name="description" content="El ciclo de vida de un formulario: validar, leer con FormData, convertir tipos, enviar, manejar estados y calcular resúmenes.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .estados { display: flex; gap: .4rem; flex-wrap: wrap; margin: .6rem 0; }
+    .estados span { font: 700 .78rem var(--mono); padding: .25rem .6rem; border-radius: 999px; background: var(--fondo); border: 1px solid var(--borde); color: var(--suave); transition: all .25s; }
+    .estados span.on { background: var(--marca); border-color: var(--marca); color: #fff; transform: scale(1.06); }
+    .estados span.on.error { background: var(--error); border-color: var(--error); }
+    .estados span.on.exito { background: var(--ok); border-color: var(--ok); }
+    .barra-dato { height: 22px; background: linear-gradient(90deg, #0f5f8c, #1c87bf); border-radius: 6px; transition: width .6s ease; min-width: 2px; }
+    .cargando::after { content: ''; display: inline-block; width: .8em; height: .8em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; margin-left: .4rem; vertical-align: -.1em; animation: girar .7s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .entradas td:first-child { font-family: var(--mono); }
+    .tipo { font: 700 .72rem var(--mono); padding: .05rem .4rem; border-radius: 5px; background: var(--marca-suave); color: var(--marca); }
+    .tipo.string { background: #fff1db; color: #a35d00; }
+    :root[data-tema="oscuro"] .tipo.string { background: #3d2c0d; color: #ffd479; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 1 · Sesión 4</span>
+      <h1>Formularios, procesamiento de datos e interacción web</h1>
+      <p>Validar no basta: hay que <strong>leer</strong> los datos, <strong>convertirlos</strong> al tipo correcto, <strong>enviarlos</strong>, esperar la respuesta, mostrar si salió bien o mal y <strong>recalcular</strong> lo que el usuario ve. Hoy cierras el ciclo completo del formulario de productos.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#lab-formdata">Inspector de FormData</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="ciclo" aria-labelledby="t-ciclo">
+      <h2 id="t-ciclo">1. El ciclo de vida de un envío</h2>
+      <p class="bajada">Lo que hace <code>productos.js</code> desde que el usuario presiona <strong>Guardar</strong> hasta que ve la tabla actualizada, incluido el camino del error.</p>
+      <div class="tarjeta" id="recorrido-ciclo"></div>
+    </section>
+
+    <section id="lab-formdata" aria-labelledby="t-fd">
+      <h2 id="t-fd">2. Laboratorio: ¿qué viaja cuando envías un formulario?</h2>
+      <p class="bajada">Llena el formulario y presiona <strong>Enviar</strong>. Compara lo que entrega <code>FormData</code> (todo texto), el objeto ya convertido y la petición HTTP según el modo de envío.</p>
+      <div class="rejilla dos">
+        <form class="tarjeta" id="fd-form" novalidate>
+          <input type="hidden" name="id" value="">
+          <div class="fila">
+            <div class="campo"><label for="fd-codigo">Código</label><input id="fd-codigo" name="codigo" value="BEB-003"></div>
+            <div class="campo"><label for="fd-categoria">Categoría</label><select id="fd-categoria" name="categoriaId"><option value="1">Abarrotes</option><option value="2" selected>Bebidas</option><option value="3">Lácteos</option></select></div>
+          </div>
+          <div class="campo"><label for="fd-nombre">Nombre</label><input id="fd-nombre" name="nombre" value="Jugo de naranja 1 L"></div>
+          <div class="fila">
+            <div class="campo"><label for="fd-precio">Precio</label><input id="fd-precio" name="precio" type="number" step="0.10" value="5.50"></div>
+            <div class="campo"><label for="fd-stock">Stock</label><input id="fd-stock" name="stock" type="number" value="12"></div>
+          </div>
+          <label style="display:flex;gap:.4rem;align-items:center;margin-bottom:.8rem"><input type="checkbox" name="activo" id="fd-activo"> Producto activo</label>
+          <div class="campo"><span style="font-weight:600;font-size:.9rem">Modo de envío</span>
+            <div class="chips" id="fd-modos" role="group" aria-label="Modo de envío"></div>
+          </div>
+          <button class="boton primario" type="submit">Enviar ➜</button>
+          <p class="pista">Deja "Producto activo" sin marcar: mira qué pasa con ese campo en FormData.</p>
+        </form>
+        <div class="tarjeta">
+          <strong>1. <code>new FormData(form)</code>: lo que lee el navegador</strong>
+          <div class="tabla-desliza"><table class="tabla-lab entradas" id="fd-entradas"></table></div>
+          <strong style="display:block;margin-top:.8rem">2. Objeto convertido (<code>leerProducto</code>)</strong>
+          <pre class="codigo" id="fd-objeto"></pre>
+          <strong>3. Petición HTTP</strong>
+          <pre class="codigo" id="fd-http"></pre>
+          <p class="nota" id="fd-nota" style="margin-bottom:0"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab-estados" aria-labelledby="t-est">
+      <h2 id="t-est">3. Laboratorio: estados de la interfaz mientras esperas</h2>
+      <p class="bajada">Un servidor real tarda y a veces falla. Activa la latencia o los errores y mira cómo debe reaccionar la interfaz: botón deshabilitado, indicador de carga, mensaje de error, datos intactos.</p>
+      <div class="tarjeta">
+        <div class="fila">
+          <div class="campo"><label for="es-nombre">Nombre del producto</label><input id="es-nombre" value="Galletas de soda"></div>
+          <div class="campo"><label for="es-precio">Precio</label><input id="es-precio" type="number" step="0.10" value="1.20"></div>
+          <button class="boton primario" id="es-guardar" type="button">Guardar</button>
+        </div>
+        <div class="fila" style="gap:1.2rem">
+          <div class="campo" style="flex:0 1 240px"><label for="es-latencia">Latencia del servidor: <output id="es-o-lat">800</output> ms</label><input id="es-latencia" type="range" min="0" max="3000" step="100" value="800"></div>
+          <div class="campo"><span style="font-weight:600;font-size:.9rem">Respuesta del servidor</span><div class="chips" id="es-respuestas" role="group" aria-label="Respuesta simulada"></div></div>
+        </div>
+        <div class="estados" id="es-estados" aria-live="polite"></div>
+        <div id="es-mensaje" aria-live="polite"></div>
+        <div class="tabla-desliza"><table class="tabla-lab" id="es-tabla"></table></div>
+      </div>
+    </section>
+
+    <section id="lab-resumen" aria-labelledby="t-res">
+      <h2 id="t-res">4. Laboratorio: procesar los datos para resumirlos</h2>
+      <p class="bajada">Procesar no es solo guardar: es <strong>calcular</strong>. Con <code>reduce</code> agrupas, sumas y promedias. Elige la métrica y mira el código y el resultado. En la Unidad 2 esto lo hará SQL con <code>GROUP BY</code>.</p>
+      <div class="tarjeta">
+        <div class="chips" id="res-metricas" role="group" aria-label="Métrica"></div>
+        <div class="rejilla dos" style="margin-top:.8rem">
+          <pre class="codigo" id="res-codigo"></pre>
+          <div id="res-grafico" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lab-editor" aria-labelledby="t-ed">
+      <h2 id="t-ed">5. Editor en vivo: registrar y listar</h2>
+      <p class="bajada">Reto: el formulario ya agrega productos a la lista. Agrega la validación de precio mayor que 0, evita códigos repetidos y muestra el total del inventario debajo de la lista (con <code>reduce</code>).</p>
+      <div id="editor-s4"></div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">6. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 4, el = LP1.el, R = LP1.resaltar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ========== 1. Ciclo de vida ==========
+    LP1.recorrido(document.getElementById('recorrido-ciclo'), {
+      id: 'ciclo', ancho: 940, alto: 300, descripcion: 'Formulario, validación, FormData, Api y vista',
+      nodos: [
+        { id: 'form', x: 15, y: 110, w: 140, h: 76, texto: 'Formulario', icono: '📝' },
+        { id: 'val', x: 200, y: 110, w: 140, h: 76, texto: 'Validación', icono: '✅' },
+        { id: 'fd', x: 385, y: 110, w: 140, h: 76, texto: 'FormData →\nobjeto', icono: '🔄' },
+        { id: 'api', x: 570, y: 110, w: 150, h: 76, texto: 'Api / servidor', icono: '🖥️' },
+        { id: 'vista', x: 770, y: 30, w: 150, h: 76, texto: 'Tabla + aviso', icono: '📋' },
+        { id: 'error', x: 770, y: 200, w: 150, h: 76, texto: 'Mensaje de\nerror', icono: '⚠️' }
+      ],
+      aristas: [
+        { id: 'f-v', de: 'form', a: 'val', texto: 'submit' }, { id: 'v-f', de: 'val', a: 'form', texto: 'inválido', desplazamiento: 16 },
+        { id: 'v-d', de: 'val', a: 'fd' }, { id: 'd-a', de: 'fd', a: 'api', texto: 'crear()' },
+        { id: 'a-v', de: 'api', a: 'vista', texto: '201' }, { id: 'a-e', de: 'api', a: 'error', texto: '400/409/500' }
+      ],
+      pasos: [
+        { titulo: 'El usuario presiona Guardar', activos: ['form'], html: '<p>El navegador dispara el evento <code>submit</code>. Por defecto, enviaría el formulario y <strong>recargaría</strong> la página. Lo primero es tomar el control:</p><pre class="codigo">' + R("formulario.addEventListener('submit', async (evento) => {\n  evento.preventDefault(); // sin recarga\n  ...", 'js') + '</pre>' },
+        { titulo: 'Validar antes de nada', activos: ['form', 'val'], aristas: ['f-v'], paquete: { arista: 'f-v', texto: 'submit' }, html: '<pre class="codigo">' + R("if (!validarTodo()) {\n  formulario.querySelector('.is-invalid')?.focus();\n  return; // no se envía nada\n}", 'js') + '</pre><p>Si hay errores, se marcan los campos y el foco va al primero inválido. Fin del recorrido.</p>' },
+        { titulo: 'Si algo está mal, vuelve al formulario', activos: ['val', 'form'], aristas: ['v-f'], paquete: { arista: 'v-f', texto: 'is-invalid', color: '#c2362b' }, html: '<p>El usuario corrige y vuelve a intentar. Ninguna petición salió: la validación del cliente ahorra viajes inútiles al servidor.</p>' },
+        { titulo: 'Leer los datos con FormData', activos: ['val', 'fd'], aristas: ['v-d'], paquete: { arista: 'v-d', texto: 'new FormData(form)' }, html: '<p><code>FormData</code> recoge todos los campos con <code>name</code>. Pero <strong>todo llega como texto</strong> y los checkbox sin marcar <strong>no aparecen</strong>. Por eso convertimos:</p><pre class="codigo">' + R("const d = Object.fromEntries(new FormData(form));\nreturn {\n  precio: Number(d.precio),\n  stock: Number(d.stock),\n  activo: d.activo === 'on',\n  ...\n};", 'js') + '</pre>' },
+        { titulo: 'Regla de negocio y envío', activos: ['fd', 'api'], aristas: ['d-a'], paquete: { arista: 'd-a', texto: 'POST {json}' }, html: '<p>Antes de enviar, una regla del dominio: el código no se repite. Luego se envía y se <strong>espera</strong> la promesa con el botón deshabilitado (<code>UI.conCarga</code>):</p><pre class="codigo">' + R("const nuevo = await Api.crear('productos', producto);", 'js') + '</pre>' },
+        { titulo: 'Éxito: actualizar la vista', activos: ['api', 'vista'], aristas: ['a-v'], paquete: { arista: 'a-v', texto: '201 Created', color: '#1f8a4c' }, html: '<p>Se cierra el modal, se agrega el producto a la lista en memoria, se <strong>vuelve a pintar</strong> la tabla (con su resumen recalculado) y aparece un aviso (<em>toast</em>). Todo sin recargar.</p>' },
+        { titulo: 'Error: avisar sin perder datos', activos: ['api', 'error'], aristas: ['a-e'], paquete: { arista: 'a-e', texto: 'catch (e)', color: '#c2362b' }, html: '<pre class="codigo">' + R("} catch (e) {\n  UI.avisar(e.message, 'danger');\n}", 'js') + '</pre><p>El modal sigue abierto con lo que el usuario escribió. Nunca se borra un formulario porque el servidor falló.</p>' }
+      ]
+    }, N);
+
+    // ========== 2. Inspector de FormData ==========
+    var MODOS = [['get', 'Form clásico GET'], ['post', 'Form clásico POST'], ['fetch', 'fetch + JSON (BomStart)']];
+    var modo = 'fetch';
+    var cm = document.getElementById('fd-modos');
+    MODOS.forEach(function (m) {
+      var b = el('button', { type: 'button', texto: m[1], 'aria-pressed': String(m[0] === modo) });
+      b.addEventListener('click', function () { modo = m[0]; cm.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); inspeccionar(); });
+      cm.append(b);
+    });
+    var fdForm = document.getElementById('fd-form');
+    function leerProducto(d) {
+      return { id: d.id ? Number(d.id) : null, codigo: String(d.codigo || '').trim().toUpperCase(), nombre: String(d.nombre || '').trim(), precio: Number(Number(d.precio).toFixed(2)), stock: Number(d.stock), categoriaId: Number(d.categoriaId), activo: d.activo === 'on' };
+    }
+    function inspeccionar() {
+      var fd = new FormData(fdForm), filas = '<tr><th>name</th><th>valor</th><th>tipo</th></tr>';
+      fd.forEach(function (v, k) { filas += '<tr><td>' + k + '</td><td><code>"' + LP1.escapar(v) + '"</code></td><td><span class="tipo string">string</span></td></tr>'; });
+      if (!fd.has('activo')) filas += '<tr><td>activo</td><td colspan="2" class="mal">no aparece: el checkbox está sin marcar</td></tr>';
+      document.getElementById('fd-entradas').innerHTML = filas;
+      var obj = leerProducto(Object.fromEntries(fd));
+      document.getElementById('fd-objeto').innerHTML = R(JSON.stringify(obj, null, 2), 'json');
+      var qs = new URLSearchParams(fd).toString(), http, nota;
+      if (modo === 'get') {
+        http = 'GET /productos/guardar?' + qs + ' HTTP/1.1\nHost: bomstart.pe';
+        nota = 'Con <code>method="get"</code> los datos van <strong>en la URL</strong>: quedan en el historial y en los registros del servidor. Sirve para <strong>buscar y filtrar</strong>, nunca para guardar ni para contraseñas.';
+      } else if (modo === 'post') {
+        http = 'POST /productos HTTP/1.1\nHost: bomstart.pe\nContent-Type: application/x-www-form-urlencoded\n\n' + qs;
+        nota = 'Con <code>method="post"</code> los datos van en el <strong>cuerpo</strong>, codificados como <code>clave=valor&amp;...</code>. La página se recarga con la respuesta. Así enviarás los formularios a Spring Boot en la Unidad 2.';
+      } else {
+        http = 'POST /api/productos HTTP/1.1\nHost: bomstart.pe\nContent-Type: application/json\n\n' + JSON.stringify(obj, null, 2);
+        nota = 'Con <code>fetch</code> controlas el envío: <code>preventDefault()</code>, conviertes los tipos, mandas <strong>JSON</strong> y actualizas solo la tabla, sin recargar. Es lo que simula <code>api.js</code>.';
+      }
+      document.getElementById('fd-http').innerHTML = R(http, 'http');
+      document.getElementById('fd-nota').innerHTML = nota;
+    }
+    fdForm.addEventListener('submit', function (e) { e.preventDefault(); inspeccionar(); document.getElementById('fd-entradas').classList.add('aparecer'); });
+    fdForm.addEventListener('input', inspeccionar);
+    inspeccionar();
+
+    // ========== 3. Estados de la interfaz ==========
+    var RESP = [['201', '201 Created'], ['400', '400 datos inválidos'], ['409', '409 código repetido'], ['500', '500 error del servidor'], ['red', 'sin conexión']];
+    var resp = '201';
+    var cr = document.getElementById('es-respuestas');
+    RESP.forEach(function (r) {
+      var b = el('button', { type: 'button', texto: r[1], 'aria-pressed': String(r[0] === resp) });
+      b.addEventListener('click', function () { resp = r[0]; cr.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+      cr.append(b);
+    });
+    var lat = document.getElementById('es-latencia');
+    lat.addEventListener('input', function () { document.getElementById('es-o-lat').textContent = lat.value; });
+    var ESTADOS = ['inactivo', 'validando', 'enviando', 'éxito', 'error'];
+    var lista = [{ nombre: 'Arroz superior 5 kg', precio: 24.9 }, { nombre: 'Leche evaporada 400 g', precio: 4.3 }];
+    function marcarEstado(e) {
+      document.getElementById('es-estados').innerHTML = ESTADOS.map(function (x) { return '<span class="' + (x === e ? 'on ' + (e === 'error' ? 'error' : e === 'éxito' ? 'exito' : '') : '') + '">' + x + '</span>'; }).join('');
+    }
+    function pintarLista() {
+      document.getElementById('es-tabla').innerHTML = '<tr><th>Nombre</th><th>Precio</th></tr>' + lista.map(function (p, i) { return '<tr' + (i === lista.length - 1 && p.nuevo ? ' class="aparecer" style="background:var(--ok-suave)"' : '') + '><td>' + LP1.escapar(p.nombre) + '</td><td>S/ ' + Number(p.precio).toFixed(2) + '</td></tr>'; }).join('');
+    }
+    var bGuardar = document.getElementById('es-guardar'), msg = document.getElementById('es-mensaje');
+    bGuardar.addEventListener('click', function () {
+      var nombre = document.getElementById('es-nombre').value.trim(), precio = Number(document.getElementById('es-precio').value);
+      marcarEstado('validando'); msg.innerHTML = '';
+      setTimeout(function () {
+        if (nombre.length < 3 || !(precio > 0)) { marcarEstado('error'); msg.innerHTML = '<p class="mal">✖ Validación del cliente: nombre de 3+ letras y precio &gt; 0. No se envió nada.</p>'; return; }
+        marcarEstado('enviando');
+        bGuardar.disabled = true; bGuardar.classList.add('cargando'); bGuardar.textContent = 'Guardando';
+        setTimeout(function () {
+          bGuardar.disabled = false; bGuardar.classList.remove('cargando'); bGuardar.textContent = 'Guardar';
+          var M = { '400': 'El servidor rechazó los datos (400). Revisa los campos.', '409': 'Ya existe un producto con ese código (409).', '500': 'Error interno del servidor (500). Intenta de nuevo; tus datos siguen en el formulario.', red: 'No hay conexión (fetch lanzó TypeError). Revisa tu internet.' };
+          if (resp === '201') {
+            lista.forEach(function (p) { delete p.nuevo; });
+            lista.push({ nombre: nombre, precio: precio, nuevo: true }); pintarLista();
+            marcarEstado('éxito'); msg.innerHTML = '<p class="ok aparecer">✔ Producto registrado (201). La tabla se actualizó sin recargar.</p>';
+          } else { marcarEstado('error'); msg.innerHTML = '<p class="mal aparecer">✖ ' + M[resp] + '</p>'; }
+        }, Number(lat.value));
+      }, 250);
+    });
+    marcarEstado('inactivo'); pintarLista();
+
+    // ========== 4. Resumen con reduce ==========
+    var productos = [
+      { nombre: 'Arroz 5 kg', categoria: 'Abarrotes', precio: 24.9, stock: 18 }, { nombre: 'Azúcar 1 kg', categoria: 'Abarrotes', precio: 4.2, stock: 40 },
+      { nombre: 'Aceite 1 L', categoria: 'Abarrotes', precio: 9.5, stock: 4 }, { nombre: 'Agua 625 ml', categoria: 'Bebidas', precio: 1.8, stock: 60 },
+      { nombre: 'Gaseosa 1.5 L', categoria: 'Bebidas', precio: 6.5, stock: 0 }, { nombre: 'Leche 400 g', categoria: 'Lácteos', precio: 4.3, stock: 36 },
+      { nombre: 'Yogur 1 L', categoria: 'Lácteos', precio: 7.9, stock: 3 }, { nombre: 'Detergente 900 g', categoria: 'Limpieza', precio: 11.4, stock: 15 }
+    ];
+    var METRICAS = {
+      cantidad: { etiqueta: 'Productos por categoría', fmt: function (v) { return v; }, codigo: "const porCategoria = productos.reduce((acc, p) => {\n  acc[p.categoria] = (acc[p.categoria] ?? 0) + 1;\n  return acc;\n}, {});", calc: function (acc, p) { acc[p.categoria] = (acc[p.categoria] || 0) + 1; return acc; }, sql: 'SELECT c.nombre, COUNT(*)\nFROM producto p JOIN categoria c ON c.id = p.categoria_id\nGROUP BY c.nombre;' },
+      valor: { etiqueta: 'Valor del inventario por categoría (S/)', fmt: function (v) { return 'S/ ' + v.toFixed(2); }, codigo: "const valor = productos.reduce((acc, p) => {\n  acc[p.categoria] = (acc[p.categoria] ?? 0) + p.precio * p.stock;\n  return acc;\n}, {});", calc: function (acc, p) { acc[p.categoria] = (acc[p.categoria] || 0) + p.precio * p.stock; return acc; }, sql: 'SELECT c.nombre, SUM(p.precio * p.stock)\nFROM producto p JOIN categoria c ON c.id = p.categoria_id\nGROUP BY c.nombre;' },
+      promedio: { etiqueta: 'Precio promedio por categoría (S/)', fmt: function (v) { return 'S/ ' + v.toFixed(2); }, codigo: "const sumas = productos.reduce((acc, p) => {\n  const g = acc[p.categoria] ??= { suma: 0, n: 0 };\n  g.suma += p.precio; g.n++;\n  return acc;\n}, {});\n// promedio = suma / n", calc: null, sql: 'SELECT c.nombre, AVG(p.precio)\nFROM producto p JOIN categoria c ON c.id = p.categoria_id\nGROUP BY c.nombre;' },
+      bajo: { etiqueta: 'Productos con stock < 5 por categoría', fmt: function (v) { return v; }, codigo: "const bajos = productos\n  .filter(p => p.stock < 5)\n  .reduce((acc, p) => {\n    acc[p.categoria] = (acc[p.categoria] ?? 0) + 1;\n    return acc;\n  }, {});", calc: function (acc, p) { if (p.stock < 5) acc[p.categoria] = (acc[p.categoria] || 0) + 1; else acc[p.categoria] = acc[p.categoria] || 0; return acc; }, sql: 'SELECT c.nombre, COUNT(*)\nFROM producto p JOIN categoria c ON c.id = p.categoria_id\nWHERE p.stock < 5\nGROUP BY c.nombre;' }
+    };
+    var metrica = 'valor', cmet = document.getElementById('res-metricas');
+    Object.keys(METRICAS).forEach(function (k) {
+      var b = el('button', { type: 'button', texto: METRICAS[k].etiqueta, 'aria-pressed': String(k === metrica) });
+      b.addEventListener('click', function () { metrica = k; cmet.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); resumen(); });
+      cmet.append(b);
+    });
+    function resumen() {
+      var m = METRICAS[metrica], datos;
+      if (metrica === 'promedio') {
+        var s = productos.reduce(function (acc, p) { var g = acc[p.categoria] = acc[p.categoria] || { suma: 0, n: 0 }; g.suma += p.precio; g.n++; return acc; }, {});
+        datos = {}; Object.keys(s).forEach(function (k) { datos[k] = s[k].suma / s[k].n; });
+      } else datos = productos.reduce(m.calc, {});
+      var max = Math.max.apply(null, Object.keys(datos).map(function (k) { return datos[k]; })) || 1;
+      document.getElementById('res-codigo').innerHTML = R(m.codigo, 'js') + '\n\n<span class="c">-- En la Unidad 2, con SQL:</span>\n' + LP1.escapar(m.sql);
+      document.getElementById('res-grafico').innerHTML = '<strong>' + m.etiqueta + '</strong>' + Object.keys(datos).map(function (k) {
+        return '<div style="margin:.6rem 0"><div style="display:flex;justify-content:space-between;font-size:.88rem"><span>' + k + '</span><strong>' + m.fmt(datos[k]) + '</strong></div><div class="barra-dato" style="width:' + (datos[k] / max * 100) + '%"></div></div>';
+      }).join('');
+    }
+    resumen();
+
+    // ========== 5. Editor ==========
+    LP1.editor(document.getElementById('editor-s4'), {
+      html: '<form id="form" novalidate>\n  <input name="codigo" placeholder="Código" required>\n  <input name="nombre" placeholder="Nombre" required>\n  <input name="precio" type="number" step="0.10" placeholder="Precio">\n  <input name="stock" type="number" placeholder="Stock">\n  <button>Agregar</button>\n</form>\n<p id="error"></p>\n<ul id="lista"></ul>\n<p id="total"></p>',
+      css: 'body { font-family: system-ui; padding: 1rem; }\ninput { width: 7rem; margin: .2rem; padding: .3rem; }\n#error { color: #c2362b; font-weight: 600; }\nli { padding: .2rem 0; }',
+      js: "const form = document.getElementById('form');\nconst lista = document.getElementById('lista');\nconst error = document.getElementById('error');\nconst productos = [];\n\nfunction pintar() {\n  lista.innerHTML = productos\n    .map(p => `<li>${p.codigo} · ${p.nombre} · S/ ${p.precio.toFixed(2)} × ${p.stock}</li>`)\n    .join('');\n  // TODO: total del inventario con reduce en #total\n}\n\nform.addEventListener('submit', (e) => {\n  e.preventDefault();\n  const d = Object.fromEntries(new FormData(form));\n  const p = {\n    codigo: d.codigo.trim().toUpperCase(),\n    nombre: d.nombre.trim(),\n    precio: Number(d.precio),\n    stock: Number(d.stock)\n  };\n  console.log('FormData →', d);\n  console.log('Producto →', p);\n  // TODO: validar precio > 0 y código no repetido; mostrar el mensaje en #error\n  productos.push(p);\n  form.reset();\n  pintar();\n});"
+    });
+
+    // ========== 6. Quiz ==========
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Para qué sirve <code>evento.preventDefault()</code> en el <code>submit</code>?', o: ['Para validar los campos', 'Para evitar que el navegador envíe el formulario y recargue la página, y manejarlo con JavaScript', 'Para borrar el formulario', 'Para enviar más rápido'], c: 1, e: 'Sin él, el navegador hace su envío tradicional y recarga; con él, tú decides qué hacer con los datos.' },
+      { p: 'Un checkbox <code>name="activo"</code> está <strong>sin marcar</strong>. ¿Qué devuelve <code>new FormData(form).get("activo")</code>?', o: ['<code>false</code>', '<code>"off"</code>', '<code>null</code>, porque el campo no se envía', '<code>""</code>'], c: 2, e: 'Los checkbox sin marcar no forman parte de los datos enviados. Por eso se convierte con d.activo === "on".' },
+      { p: 'En FormData, el precio llega como <code>"5.50"</code>. ¿Qué pasa si haces <code>d.precio + 1</code> sin convertir?', o: ['6.5', '"5.501"', 'Error', 'NaN'], c: 1, e: 'Con un string, + concatena. Hay que convertir con Number(d.precio) antes de calcular.' },
+      { p: 'Un buscador de productos por nombre debería usar...', o: ['<code>method="post"</code>', '<code>method="get"</code>: los filtros en la URL se pueden compartir y volver a abrir', 'Siempre fetch con JSON', 'Un checkbox'], c: 1, e: 'GET para leer y filtrar (la URL queda compartible); POST para crear o modificar datos.' },
+      { p: 'El servidor respondió 500 mientras guardabas. ¿Qué debe hacer la interfaz?', o: ['Recargar la página', 'Borrar el formulario', 'Mostrar un mensaje de error, reactivar el botón y conservar lo que escribió el usuario', 'No hacer nada'], c: 2, e: 'El usuario no debe perder su trabajo. try/catch + mensaje claro + botón habilitado de nuevo.' },
+      { p: '¿Qué hace este código? <code>productos.reduce((s, p) =&gt; s + p.precio * p.stock, 0)</code>', o: ['Cuenta los productos', 'Calcula el valor total del inventario', 'Filtra los productos sin stock', 'Ordena por precio'], c: 1, e: 'reduce acumula: empieza en 0 y suma precio × stock de cada producto.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

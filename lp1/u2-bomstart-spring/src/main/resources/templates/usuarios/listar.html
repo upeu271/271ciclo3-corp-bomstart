@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}">
+  <meta charset="UTF-8">
+  <title>Usuarios · BomStart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('usuarios')}"></nav>
+
+<main class="container py-4">
+  <div th:replace="~{fragments/layout :: alertas}"></div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-bom text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h1 class="h4 mb-0"><i class="bi bi-people"></i> Usuarios</h1>
+      <a th:href="@{/usuarios/nuevo}" href="formulario.html" class="btn btn-warning btn-sm"><i class="bi bi-person-plus"></i> Nuevo usuario</a>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+          <tr>
+            <th scope="col">Usuario</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Rol</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="d-none d-lg-table-cell">Hash guardado (BCrypt)</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="u : ${usuarios}">
+            <td><code th:text="${u.username}">admin</code></td>
+            <td th:text="${u.nombre}">Administrador</td>
+            <td><span class="badge" th:classappend="${u.rol.name() == 'ADMIN'} ? 'text-bg-warning' : 'text-bg-info'" th:text="${u.rol}">ADMIN</span></td>
+            <td>
+              <span th:if="${u.activo}" class="badge text-bg-success">Activo</span>
+              <span th:unless="${u.activo}" class="badge text-bg-secondary">Inactivo</span>
+            </td>
+            <!-- Solo para clase: se muestra el inicio del hash para ver que la contraseña NO está en texto plano -->
+            <td class="d-none d-lg-table-cell"><code class="small text-secondary" th:text="${#strings.abbreviate(u.password, 24)}">$2a$10$jXqdSdWk0WM8...</code></td>
+            <td class="text-end">
+              <form th:action="@{/usuarios/{id}/estado(id=${u.id})}" method="post" action="#" class="d-inline" th:unless="${u.username == usuarioActual}">
+                <button type="submit" class="btn btn-sm" th:classappend="${u.activo} ? 'btn-outline-danger' : 'btn-outline-success'"
+                        th:text="${u.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+              </form>
+              <span th:if="${u.username == usuarioActual}" class="text-secondary small">(tú)</span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

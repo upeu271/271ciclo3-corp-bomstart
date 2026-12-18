@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S14 · Integración, pruebas y refinamiento · LP1 BomStart</title>
+  <meta name="description" content="Ataca BomStart como usuario malicioso, clasifica incidencias por severidad y ejecuta las pruebas automáticas de acceso antes y después de corregir.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .ataque { display: grid; gap: .5rem; padding: .7rem 0; border-bottom: 1px dashed var(--borde); }
+    @media (min-width: 760px) { .ataque { grid-template-columns: 1.3fr 1fr 1fr; align-items: start; } }
+    .ataque code { font-size: .8rem; }
+    .caja-res { border-radius: 10px; padding: .45rem .6rem; font-size: .86rem; }
+    .caja-res.mal { background: rgba(194,54,43,.12); }
+    .caja-res.bien { background: var(--ok-suave); }
+    .prueba { display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .4rem; align-items: center; padding: .28rem .4rem; border-radius: 8px; font: .8rem var(--mono); }
+    .prueba .icono { text-align: center; }
+    .prueba.verde { background: var(--ok-suave); }
+    .prueba.rojo { background: rgba(194,54,43,.12); }
+    .prueba small { color: var(--suave); font-family: var(--fuente); }
+    .resumen-pruebas { font: 700 1rem var(--mono); padding: .5rem .7rem; border-radius: 10px; margin-top: .6rem; }
+    .resumen-pruebas.verde { background: #1f8a4c; color: #fff; }
+    .resumen-pruebas.rojo { background: #c2362b; color: #fff; }
+    .incidencia { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .45rem 0; border-bottom: 1px dashed var(--borde); }
+    .incidencia span { flex: 1 1 300px; }
+    .incidencia select { font: inherit; padding: .25rem .4rem; border-radius: 8px; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 3 · Sesión 14</span>
+      <h1>Integración, pruebas y refinamiento del sistema</h1>
+      <p>Prueba BomStart como lo haría un usuario malicioso, registra lo que encuentres, corrígelo y deja una prueba automática que lo vigile.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#ataques">Ataca BomStart</a>
+        <a class="boton" href="#pruebas">Ejecutar pruebas</a>
+      </div>
+    </div>
+
+    <section id="ataques" aria-labelledby="t-ataques">
+      <h2 id="t-ataques">1. Ataca BomStart como vendedor</h2>
+      <p class="bajada">Estás conectado como <code>vendedor</code>. Compara qué pasaba con la versión de S13 y qué pasa después de las correcciones de S14.</p>
+      <div class="tarjeta">
+        <div class="chips" role="group" aria-label="Versión">
+          <button type="button" data-version="s13" aria-pressed="true">Versión de S13 (antes)</button>
+          <button type="button" data-version="s14" aria-pressed="false">Versión de S14 (después)</button>
+        </div>
+        <div id="a-lista" style="margin-top:.5rem"></div>
+      </div>
+    </section>
+
+    <section id="severidad" aria-labelledby="t-sev">
+      <h2 id="t-sev">2. Reto: clasifica la severidad</h2>
+      <p class="bajada">Alta: expone datos o permite una acción no autorizada. Media: muestra información que no corresponde o falla un flujo. Baja: detalle de presentación o experiencia.</p>
+      <div class="tarjeta">
+        <div id="v-lista"></div>
+        <div class="acciones" style="margin-top:.6rem"><button type="button" class="boton primario chico" id="v-comprobar">Comprobar</button> <span id="v-res" class="pista" aria-live="polite"></span></div>
+      </div>
+    </section>
+
+    <section id="pruebas" aria-labelledby="t-pruebas">
+      <h2 id="t-pruebas">3. Ejecuta las pruebas automáticas</h2>
+      <p class="bajada">Activa o desactiva cada corrección y ejecuta <code>./mvnw test</code>. Una prueba en rojo te dice exactamente qué se rompió.</p>
+      <div class="tarjeta">
+        <div class="fila" id="p-correcciones" style="margin-bottom:.6rem"></div>
+        <div class="acciones"><button type="button" class="boton primario chico" id="p-ejecutar">▶ ./mvnw test</button></div>
+        <div class="rejilla dos" style="margin-top:.6rem">
+          <div id="p-lista" aria-live="polite"></div>
+          <div><pre class="codigo" id="p-detalle">Ejecuta las pruebas y elige una en rojo para ver por qué falló.</pre></div>
+        </div>
+        <div class="resumen-pruebas" id="p-resumen" hidden></div>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">4. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 14, el = LP1.el, R = LP1.resaltar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ===== 1. Ataques =====
+    var ATAQUES = [
+      { a: 'Abrir el comprobante de otro vendedor cambiando el número', p: 'GET /ventas/3', antes: ['mal', '200: se muestra la venta de admin (INC-02).'], despues: ['bien', '403: VentaController.ver compara el vendedor con el usuario de la sesión.'] },
+      { a: 'Ver el listado de ventas de marzo', p: 'GET /ventas?desde=2027-03-01&hasta=2027-03-31', antes: ['mal', 'Aparecen las 5 ventas, también las de admin (INC-03).'], despues: ['bien', 'Solo sus 3 ventas y el aviso "Estás viendo solo tus ventas".'] },
+      { a: 'Registrar una venta a nombre de admin', p: 'POST /ventas/registrar … vendedor=admin', antes: ['mal', 'La venta queda a nombre de admin (INC-04).'], despues: ['bien', 'Se ignora: el controlador asigna principal.getName().'] },
+      { a: 'Abrir el reporte escribiendo la URL', p: 'GET /reportes/ventas', antes: ['bien', '403: la regla de S13 ya exigía ADMIN.'], despues: ['bien', '403: sin cambios.'] },
+      { a: 'Enviar un POST desde otra página (sin token)', p: 'POST /productos/1/eliminar', antes: ['bien', '403: CSRF activo desde S13.'], despues: ['bien', '403: sin cambios.'] },
+      { a: 'Buscar botones de administración', p: 'GET /productos', antes: ['mal', 'Ve Editar y Eliminar; al usarlos recibe 403 (INC-05).'], despues: ['bien', 'Sin botones: th:if="${esAdmin}".'] }
+    ];
+    var version = 's13';
+    function pintarAtaques() {
+      var c = document.getElementById('a-lista'); c.innerHTML = '';
+      ATAQUES.forEach(function (x) {
+        var r = version === 's13' ? x.antes : x.despues;
+        c.append(el('div', { class: 'ataque' }, [
+          el('div', {}, [el('strong', { texto: x.a }), el('br'), el('code', { texto: x.p })]),
+          el('div', { class: 'caja-res ' + r[0] + ' aparecer', texto: (r[0] === 'mal' ? '⚠️ ' : '🛡️ ') + r[1] }),
+          el('div', { class: 'pista', texto: r[0] === 'mal' ? 'Regístrala en INCIDENCIAS.md y escribe la prueba que la reproduce.' : (version === 's14' && x.antes[0] === 'mal' ? 'Corregida y cubierta por una prueba.' : 'Ya estaba protegido.') })
+        ]));
+      });
+    }
+    document.querySelectorAll('[data-version]').forEach(function (b) {
+      b.addEventListener('click', function () { version = b.dataset.version; document.querySelectorAll('[data-version]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); pintarAtaques(); });
+    });
+    pintarAtaques();
+
+    // ===== 2. Severidad =====
+    var SEV = ['Alta', 'Media', 'Baja'];
+    var INC = [
+      ['Un vendedor abre la venta de otro cambiando el número en la URL.', 0],
+      ['El listado de ventas muestra al vendedor las ventas de todos.', 1],
+      ['El botón Salir está desalineado en el celular.', 2],
+      ['Se puede registrar una venta a nombre de otro usuario enviando un campo oculto.', 0],
+      ['El reporte del mes tarda 8 segundos en cargar.', 1],
+      ['El vendedor ve botones de Editar que al usarlos devuelven 403.', 2],
+      ['La contraseña nueva de un usuario se guarda en texto plano.', 0]
+    ];
+    var vl = document.getElementById('v-lista');
+    INC.forEach(function (x, i) {
+      var s = el('select', { id: 'v-s' + i, 'aria-label': 'Severidad de la incidencia ' + (i + 1) });
+      s.innerHTML = '<option value="">Severidad…</option>' + SEV.map(function (n, j) { return '<option value="' + j + '">' + n + '</option>'; }).join('');
+      vl.append(el('div', { class: 'incidencia' }, [el('span', { texto: 'INC-' + String(i + 1).padStart(2, '0') + ' · ' + x[0] }), s, el('b', { id: 'v-r' + i })]));
+    });
+    document.getElementById('v-comprobar').addEventListener('click', function () {
+      var ok = 0;
+      INC.forEach(function (x, i) { var v = document.getElementById('v-s' + i).value, b = v !== '' && +v === x[1]; if (b) ok++; var r = document.getElementById('v-r' + i); r.className = b ? 'ok' : 'mal'; r.textContent = b ? '✔' : '✖ ' + SEV[x[1]]; });
+      document.getElementById('v-res').textContent = ok + ' de ' + INC.length + ' correctas.' + (ok === INC.length ? ' Las altas se corrigen primero.' : '');
+    });
+
+    // ===== 3. Pruebas =====
+    var CORR = [
+      { id: 'inc02', t: 'INC-02: verificar el dueño en ver()' },
+      { id: 'inc03', t: 'INC-03: listar por vendedor' },
+      { id: 'inc04', t: 'INC-04: vendedor desde Principal' },
+      { id: 'csrf', t: 'Token CSRF activo' },
+      { id: 'reglas', t: 'Reglas de S13 en orden' }
+    ];
+    var activas = { inc02: false, inc03: false, inc04: false, csrf: true, reglas: true };
+    var pc = document.getElementById('p-correcciones');
+    CORR.forEach(function (c) {
+      var k = el('input', { type: 'checkbox', id: 'c-' + c.id }); k.checked = activas[c.id];
+      k.addEventListener('change', function () { activas[c.id] = k.checked; });
+      pc.append(el('label', { class: 'pista', style: 'display:flex;gap:.35rem;align-items:center' }, [k, document.createTextNode(c.t)]));
+    });
+    var PRUEBAS = [
+      ['sinSesionRedirigeAlLogin', function () { return activas.reglas; }, 'Expected redirect to **/login but was 200'],
+      ['rutasPublicasNoPidenSesion', function () { return true; }],
+      ['loginCorrectoConLaTablaUsuarios', function () { return true; }],
+      ['loginConContrasenaIncorrecta', function () { return true; }],
+      ['usuarioDesactivadoNoPuedeEntrar', function () { return true; }],
+      ['logoutCierraLaSesion', function () { return true; }],
+      ['vendedorVeElCatalogoPeroNoLoModifica', function () { return activas.reglas; }, 'GET /productos/nuevo\nStatus expected:<403> but was:<200>'],
+      ['vendedorNoVeReportesNiUsuarios', function () { return activas.reglas; }, 'GET /reportes/ventas\nStatus expected:<403> but was:<200>'],
+      ['adminEntraATodo', function () { return true; }],
+      ['postSinTokenCsrfSeRechaza', function () { return activas.csrf; }, 'POST /productos/1/eliminar sin _csrf\nStatus expected:<403> but was:<302>'],
+      ['vendedorSoloVeSusVentas', function () { return activas.inc03; }, 'Model attribute \'ventas\'\nExpected: a collection with size <3>\n     but: collection size was <5>'],
+      ['adminVeTodasLasVentas', function () { return true; }],
+      ['vendedorNoAbreLaVentaDeOtro', function () { return activas.inc02; }, 'GET /ventas/3\nStatus expected:<403> but was:<200>'],
+      ['laVentaSeRegistraANombreDelUsuarioDeLaSesion', function () { return activas.inc04; }, 'Expecting actual:\n  ["Cliente varios", "María Quispe", "Cliente varios"]\nto contain:\n  ["Cliente de prueba"]\n(la venta quedó a nombre de admin)'],
+      ['accesoDenegadoMuestraLaPagina403', function () { return true; }]
+    ];
+    document.getElementById('p-ejecutar').addEventListener('click', function () {
+      var lista = document.getElementById('p-lista'), res = document.getElementById('p-resumen'), det = document.getElementById('p-detalle');
+      lista.innerHTML = ''; res.hidden = true; det.textContent = 'Ejecutando SeguridadWebTests…';
+      var i = 0, fallas = 0;
+      var t = setInterval(function () {
+        if (i >= PRUEBAS.length) {
+          clearInterval(t);
+          res.hidden = false; res.className = 'resumen-pruebas ' + (fallas ? 'rojo' : 'verde');
+          res.textContent = 'Tests run: ' + PRUEBAS.length + ', Failures: ' + fallas + (fallas ? ' — BUILD FAILURE' : ' — BUILD SUCCESS');
+          det.textContent = fallas ? 'Haz clic en una prueba en rojo para ver el mensaje.' : 'Todo en verde: la versión candidata está lista para etiquetar (git tag v1.0-rc).';
+          return;
+        }
+        var p = PRUEBAS[i++], ok = p[1]();
+        if (!ok) fallas++;
+        var atr = { class: 'prueba aparecer ' + (ok ? 'verde' : 'rojo') };
+        if (!ok) { atr.role = 'button'; atr.tabindex = '0'; }
+        var fila = el('div', atr, [el('span', { class: 'icono', texto: ok ? '✔' : '✖' }), el('span', { texto: p[0] }), el('small', { texto: ok ? 'ok' : 'FALLÓ' })]);
+        if (!ok) {
+          var mostrar = function () { det.innerHTML = R('SeguridadWebTests.' + p[0] + '\n\n' + p[2], 'js'); };
+          fila.style.cursor = 'pointer'; fila.addEventListener('click', mostrar); fila.addEventListener('keydown', function (e) { if (e.key === 'Enter') mostrar(); });
+        }
+        lista.append(fila);
+      }, 120);
+    });
+
+    // ===== 4. Quiz =====
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Por qué la regla <code>/ventas/**</code> de S13 no impedía ver la venta de otro vendedor?', o: ['Porque estaba mal escrita', 'Porque las reglas por ruta no conocen los datos: /ventas/1 y /ventas/3 son la misma ruta', 'Porque faltaba CSRF', 'Porque el vendedor era ADMIN'], c: 1, e: 'El control por dato se hace con el usuario de la sesión en el controlador o el servicio.' },
+      { p: '¿Con qué valor se filtran las ventas del vendedor?', o: ['Con un parámetro ?vendedor= de la URL', 'Con el usuario de la sesión (Authentication o Principal)', 'Con una cookie propia', 'Con el id de la venta'], c: 1, e: 'Lo que viene del navegador se puede cambiar; la sesión no.' },
+      { p: '¿Qué hace <code>apply(springSecurity())</code> al construir MockMvc?', o: ['Desactiva la seguridad', 'Agrega la cadena de filtros real de Spring Security a las pruebas', 'Crea usuarios', 'Levanta Tomcat'], c: 1, e: 'Así las pruebas pasan por las mismas reglas que la aplicación.' },
+      { p: '¿Qué diferencia hay entre <code>@WithMockUser</code> y <code>formLogin()</code>?', o: ['Ninguna', '@WithMockUser simula una sesión ya iniciada; formLogin() prueba el login real contra la tabla usuarios', 'formLogin() es más rápido', '@WithMockUser usa la base de datos'], c: 1, e: 'Uno prueba la autorización; el otro, la autenticación.' },
+      { p: '¿Por qué conviene escribir la prueba de una incidencia antes de corregirla?', o: ['Por costumbre', 'Para ver que la prueba falla (reproduce el problema) y luego que pasa (la corrección funciona)', 'Porque Maven lo exige', 'No conviene'], c: 1, e: 'Una prueba que nunca falló no demuestra nada.' },
+      { p: 'Un POST sin token CSRF en MockMvc devuelve 403. ¿Qué agrega el token en la prueba?', o: ['@WithMockUser', '.with(csrf())', 'formLogin()', '@Transactional'], c: 1, e: 'csrf() es un post-procesador de Spring Security Test.' },
+      { p: '¿Qué incidencia se corrige primero?', o: ['El botón desalineado', 'La que expone datos o permite acciones no autorizadas (severidad alta)', 'La más fácil', 'La última registrada'], c: 1, e: 'La severidad ordena el trabajo.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

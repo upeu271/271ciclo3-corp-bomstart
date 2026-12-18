@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S13 · Autenticación, autorización y sesiones · LP1 BomStart</title>
+  <meta name="description" content="Recorre el inicio de sesión con Spring Security, prueba reglas de acceso por rol y orden, el token CSRF y cómo se guarda una contraseña con hash y sal.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .regla { display: grid; grid-template-columns: 2rem 1fr auto; gap: .5rem; align-items: center; padding: .4rem .6rem; border: 1px solid var(--borde); border-radius: 10px; margin-bottom: .35rem; font: .8rem/1.35 var(--mono); transition: background .3s, border-color .3s, opacity .3s; }
+    .regla.evaluada { opacity: .55; }
+    .regla.gana { background: var(--marca-suave); border-color: var(--marca); opacity: 1; box-shadow: inset 0 0 0 1px var(--marca); }
+    .regla b { font-family: var(--fuente); }
+    .etiqueta-regla { font: 600 .72rem var(--fuente); padding: .1rem .45rem; border-radius: 999px; background: var(--borde); white-space: nowrap; }
+    .resultado { border-radius: 12px; padding: .8rem 1rem; font-weight: 600; }
+    .resultado.r200 { background: var(--ok-suave); }
+    .resultado.r403 { background: rgba(194,54,43,.12); color: var(--error); }
+    .resultado.r302 { background: #fff3cd; color: #664d03; }
+    .navbar-sim { display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center; background: #1b4d8f; color: #fff; padding: .55rem .9rem; border-radius: 10px; font-size: .88rem; }
+    .navbar-sim .usr { margin-left: auto; opacity: .9; }
+    .hash { font: .78rem/1.5 var(--mono); word-break: break-all; padding: .5rem .6rem; border-radius: 8px; background: #0b1020; color: #d6deeb; }
+    .hash .sal { color: #ffcb6b; } .hash .h { color: #82aaff; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 3 · Sesión 13</span>
+      <h1>Autenticación, autorización y gestión de sesiones</h1>
+      <p>Quién eres, qué puedes hacer y cómo te recuerda el servidor. Recorre el inicio de sesión, pon a prueba las reglas de acceso y mira por qué una contraseña nunca se guarda tal cual.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#simulador">Simulador de acceso</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="recorrido" aria-labelledby="t-rec">
+      <h2 id="t-rec">1. Recorrido: un inicio de sesión de principio a fin</h2>
+      <div class="tarjeta" id="rec-caja"></div>
+    </section>
+
+    <section id="simulador" aria-labelledby="t-sim">
+      <h2 id="t-sim">2. Simulador: ¿quién puede entrar a dónde?</h2>
+      <p class="bajada">Elige el usuario y la petición. Las reglas se evalúan de arriba hacia abajo: la primera que coincide decide.</p>
+      <div class="tarjeta">
+        <div class="fila" style="margin-bottom:.6rem">
+          <div class="campo"><label for="s-usuario">Usuario</label>
+            <select id="s-usuario">
+              <option value="anonimo">Sin sesión (anónimo)</option>
+              <option value="vendedor" selected>vendedor (VENDEDOR)</option>
+              <option value="admin">admin (ADMIN)</option>
+            </select></div>
+          <div class="campo"><label for="s-metodo">Método</label>
+            <select id="s-metodo"><option>GET</option><option>POST</option></select></div>
+          <div class="campo" style="flex:2 1 220px"><label for="s-ruta">Ruta</label>
+            <select id="s-ruta">
+              <option>/</option><option>/login</option><option>/css/app.css</option><option>/productos</option><option>/productos/nuevo</option>
+              <option>/productos/3/eliminar</option><option>/categorias</option><option>/ventas</option><option>/ventas/nueva</option>
+              <option>/ventas/registrar</option><option>/reportes/ventas</option><option>/usuarios</option>
+            </select></div>
+        </div>
+        <div class="fila" style="margin-bottom:.6rem">
+          <label class="pista" style="display:flex;gap:.35rem;align-items:center"><input type="checkbox" id="s-csrf" checked> El formulario POST lleva el token CSRF</label>
+          <label class="pista" style="display:flex;gap:.35rem;align-items:center"><input type="checkbox" id="s-orden"> Error común: poner <code>anyRequest().authenticated()</code> primero</label>
+        </div>
+        <div class="rejilla dos">
+          <div id="s-reglas"></div>
+          <div>
+            <div class="resultado" id="s-res" aria-live="polite"></div>
+            <p class="pista" id="s-exp"></p>
+            <strong style="display:block;margin-top:.6rem">Lo que ve en la barra de navegación</strong>
+            <div class="navbar-sim" id="s-nav"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hash" aria-labelledby="t-hash">
+      <h2 id="t-hash">3. Laboratorio: hash con sal</h2>
+      <p class="bajada">Escribe una contraseña y guárdala dos veces: con sal aleatoria, los dos hashes salen distintos. Luego prueba iniciar sesión.</p>
+      <div class="tarjeta">
+        <div class="nota" style="margin-top:0">Ilustración con SHA-256 del navegador. BCrypt hace lo mismo con una sal de 16 bytes y, además, repite el cálculo 2<sup>10</sup> veces o más para que sea lento a propósito.</div>
+        <div class="fila">
+          <div class="campo"><label for="h-clave">Contraseña a registrar</label><input id="h-clave" type="text" value="admin123" autocomplete="off"></div>
+          <button type="button" class="boton primario chico" id="h-guardar" style="align-self:end">Guardar usuario</button>
+        </div>
+        <div id="h-filas" style="margin-top:.7rem"></div>
+        <div class="fila" style="margin-top:.7rem">
+          <div class="campo"><label for="h-intento">Intento de inicio de sesión</label><input id="h-intento" type="text" value="admin123" autocomplete="off"></div>
+          <button type="button" class="boton chico" id="h-probar" style="align-self:end">Comprobar contra el último guardado</button>
+        </div>
+        <p class="nota" id="h-res" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">4. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 13, el = LP1.el, R = LP1.resaltar, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+
+    // ===== 1. Recorrido =====
+    LP1.recorrido(document.getElementById('rec-caja'), {
+      id: 'login', ancho: 900, alto: 300, intervalo: 2600,
+      descripcion: 'Inicio de sesión en BomStart: filtros de Spring Security, UserDetailsService, DAO, comparación BCrypt, sesión y cookie.',
+      nodos: [
+        { id: 'nav', x: 10, y: 110, w: 130, h: 80, texto: 'Navegador', icono: '🧭' },
+        { id: 'fil', x: 200, y: 110, w: 170, h: 80, texto: 'Filtros de\nSpring Security', icono: '🛡️' },
+        { id: 'uds', x: 430, y: 20, w: 190, h: 70, texto: 'UsuarioDetailsService\nloadUserByUsername', icono: '🔎' },
+        { id: 'dao', x: 680, y: 20, w: 190, h: 70, texto: 'UsuarioDao\n(JDBC o JPA)', icono: '🗄️' },
+        { id: 'enc', x: 430, y: 210, w: 190, h: 70, texto: 'BCryptPassword\nEncoder.matches', icono: '🔐' },
+        { id: 'ses', x: 680, y: 210, w: 190, h: 70, texto: 'Sesión en el\nservidor', icono: '🍪' }
+      ],
+      aristas: [{ id: 'n-f', de: 'nav', a: 'fil', texto: 'POST /login' }, { id: 'f-u', de: 'fil', a: 'uds' }, { id: 'u-d', de: 'uds', a: 'dao' }, { id: 'f-e', de: 'fil', a: 'enc' }, { id: 'e-s', de: 'enc', a: 'ses' }, { id: 'f-n', de: 'fil', a: 'nav', texto: '302' }],
+      pasos: [
+        { titulo: 'El formulario se envía', activos: ['nav', 'fil'], aristas: ['n-f'], paquete: { arista: 'n-f', texto: 'username, password, _csrf' }, html: '<p>El formulario de <code>login.html</code> hace <code>POST /login</code>. No hay un controlador nuestro para esa ruta: lo atiende un filtro de Spring Security. Antes verifica el token CSRF.</p>' },
+        { titulo: 'Buscar al usuario', activos: ['fil', 'uds', 'dao'], aristas: ['f-u', 'u-d'], paquete: { arista: 'u-d', texto: 'buscarPorUsername("admin")' }, html: '<p>Spring llama a nuestro <code>UsuarioDetailsServiceImpl</code>, que usa el DAO. Recibe el hash guardado, el rol y si está activo.</p><pre class="codigo">' + R('return User.withUsername(u.getUsername())\n        .password(u.getPassword())   // $2a$10$jXqd...\n        .roles(u.getRol().name())    // ROLE_ADMIN\n        .disabled(!u.getActivo())\n        .build();', 'js') + '</pre>' },
+        { titulo: 'Comparar la contraseña', activos: ['fil', 'enc'], aristas: ['f-e'], paquete: { arista: 'f-e', texto: 'matches("admin123", hash)' }, html: '<p>BCrypt toma la sal del hash guardado, calcula el hash de lo que escribiste con esa misma sal y compara. Nunca "desencripta" nada.</p>' },
+        { titulo: 'Crear la sesión', activos: ['enc', 'ses'], aristas: ['e-s'], paquete: { arista: 'e-s', texto: 'admin, ROLE_ADMIN', color: '#1f8a4c' }, html: '<p>Si coincide, el servidor guarda en la sesión quién eres y tus roles. La sesión vive en el servidor y expira tras 15 minutos sin actividad.</p>' },
+        { titulo: 'Redirigir con la cookie', activos: ['fil', 'nav'], aristas: ['f-n'], paquete: { arista: 'f-n', texto: 'Set-Cookie: JSESSIONID=…', color: '#1f8a4c' }, html: '<p>Respuesta <code>302</code> a la página que pediste antes (o a <code>/</code>). Desde ahora el navegador envía la cookie en cada petición y los filtros saben quién eres. Si la contraseña fallaba, la redirección era a <code>/login?error</code>.</p>' }
+      ]
+    }, N);
+
+    // ===== 2. Simulador =====
+    var REGLAS = [
+      { id: 'pub', txt: '"/css/**", "/js/**", "/img/**", "/login", "/estado", "/error"', quien: 'permitAll', m: function (met, r) { return /^\/(css|js|img)\//.test(r) || ['/login', '/estado', '/error'].indexOf(r) >= 0; }, roles: null },
+      { id: 'cat', txt: 'GET "/productos", "/categorias"', quien: 'ADMIN, VENDEDOR', m: function (met, r) { return met === 'GET' && (r === '/productos' || r === '/categorias'); }, roles: ['ADMIN', 'VENDEDOR'] },
+      { id: 'adm', txt: '"/productos/**", "/categorias/**", "/reportes/**", "/usuarios/**"', quien: 'ADMIN', m: function (met, r) { return /^\/(productos|categorias|reportes|usuarios)(\/|$)/.test(r); }, roles: ['ADMIN'] },
+      { id: 'ven', txt: '"/ventas/**"', quien: 'ADMIN, VENDEDOR', m: function (met, r) { return /^\/ventas(\/|$)/.test(r); }, roles: ['ADMIN', 'VENDEDOR'] },
+      { id: 'any', txt: 'anyRequest()', quien: 'authenticated', m: function () { return true; }, roles: 'auth' }
+    ];
+    var USUARIOS = { anonimo: null, vendedor: 'VENDEDOR', admin: 'ADMIN' };
+    var sU = document.getElementById('s-usuario'), sM = document.getElementById('s-metodo'), sR = document.getElementById('s-ruta'), sC = document.getElementById('s-csrf'), sO = document.getElementById('s-orden');
+    function evaluar() {
+      var rol = USUARIOS[sU.value], met = sM.value, ruta = sR.value;
+      var orden = sO.checked ? [REGLAS[4], REGLAS[0], REGLAS[1], REGLAS[2], REGLAS[3]] : REGLAS;
+      var cont = document.getElementById('s-reglas'); cont.innerHTML = '';
+      var gana = -1;
+      orden.forEach(function (r, i) { if (gana < 0 && r.m(met, ruta)) gana = i; });
+      orden.forEach(function (r, i) {
+        cont.append(el('div', { class: 'regla' + (i === gana ? ' gana' : (i < gana ? ' evaluada' : '')) }, [el('b', { texto: (i + 1) + '.' }), el('span', { texto: r.txt }), el('span', { class: 'etiqueta-regla', texto: r.quien })]));
+      });
+      var regla = orden[gana], res = document.getElementById('s-res'), exp = document.getElementById('s-exp'), codigo, texto, ex;
+      if (met === 'POST' && !sC.checked) {
+        codigo = 403; texto = '403 · Token CSRF ausente'; ex = 'El filtro CSRF corta la petición antes de mirar las reglas de acceso: un POST sin token se rechaza aunque seas ADMIN. Thymeleaf agrega el token en los formularios con th:action.';
+      } else if (met === 'POST' && ruta === '/login') {
+        codigo = 302; texto = '302 → / o /login?error'; ex = 'El POST /login lo procesa el filtro de Spring Security: compara la contraseña y redirige al inicio (correcta) o a /login?error (incorrecta).';
+      } else if (regla.roles === null) {
+        codigo = 200; texto = '200 · Pública'; ex = 'La regla permitAll deja pasar a cualquiera, con o sin sesión.';
+      } else if (!rol) {
+        codigo = 302; texto = '302 → /login'; ex = 'No hay sesión: Spring guarda la ruta pedida y redirige al login. Tras iniciar sesión, vuelve a esa ruta.';
+      } else if (regla.roles === 'auth' || regla.roles.indexOf(rol) >= 0) {
+        codigo = 200; texto = '200 · Permitido';
+        ex = regla.id === 'any' && sO.checked && /reportes|usuarios|productos\/|categorias\//.test(ruta) && rol === 'VENDEDOR'
+          ? '¡Cuidado! Como anyRequest().authenticated() está primero, coincide siempre: cualquier usuario con sesión entra, incluso a rutas de ADMIN. Las reglas específicas deben ir antes que las generales.'
+          : 'El rol ' + rol + ' cumple la regla ' + (gana + 1) + '.';
+        if (ruta === '/login') { texto = '302 → /'; codigo = 302; ex = 'Ya tienes sesión: LoginController te lleva al inicio.'; }
+      } else {
+        codigo = 403; texto = '403 → /acceso-denegado'; ex = 'Hay sesión, pero el rol ' + rol + ' no cumple la regla ' + (gana + 1) + ' (' + regla.quien + '). El controlador nunca se ejecuta.';
+      }
+      res.className = 'resultado r' + codigo; res.textContent = met + ' ' + ruta + ' → ' + texto; exp.textContent = ex;
+      var nav = document.getElementById('s-nav');
+      if (!rol) nav.innerHTML = '<span>🏪 BomStart</span><span class="usr">(sin sesión: solo ve el login)</span>';
+      else nav.innerHTML = '<span>🏪 BomStart</span><span>Inicio</span><span>Productos</span><span>Categorías</span><span>Ventas</span>' + (rol === 'ADMIN' ? '<span>Reportes</span><span>Usuarios</span>' : '') + '<span class="usr">👤 ' + sU.value + ' · ' + rol + ' · Salir</span>';
+    }
+    [sU, sM, sR, sC, sO].forEach(function (x) { x.addEventListener('change', evaluar); });
+    sR.addEventListener('change', function () { if (/eliminar|registrar/.test(sR.value)) sM.value = 'POST'; else if (sM.value === 'POST' && !/login/.test(sR.value)) sM.value = 'GET'; evaluar(); });
+    evaluar();
+
+    // ===== 3. Hash con sal =====
+    var guardados = [];
+    function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+    function hashear(clave, sal) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + clave)).then(hex);
+    }
+    function salAleatoria() { var a = new Uint8Array(8); crypto.getRandomValues(a); return hex(a.buffer); }
+    document.getElementById('h-guardar').addEventListener('click', function () {
+      var clave = document.getElementById('h-clave').value, sal = salAleatoria();
+      hashear(clave, sal).then(function (h) {
+        guardados.push({ sal: sal, h: h });
+        var filas = document.getElementById('h-filas');
+        filas.append(el('div', { class: 'aparecer', style: 'margin-bottom:.4rem' }, [
+          el('div', { class: 'pista', texto: 'Usuario ' + guardados.length + ' · lo que queda en la columna password (sal + hash):' }),
+          el('div', { class: 'hash', html: '<span class="sal">' + sal + '</span>$<span class="h">' + h + '</span>' })
+        ]));
+        document.getElementById('h-res').innerHTML = guardados.length > 1 ? 'Mira los dos últimos: si escribiste la misma contraseña, los hashes son <strong>distintos</strong> porque la sal cambia. Por eso nadie puede saber que dos usuarios usan la misma clave.' : 'Guardado. La contraseña "' + E(clave) + '" no aparece en ninguna parte de la base de datos. Guarda otro usuario con la misma contraseña.';
+      });
+    });
+    document.getElementById('h-probar').addEventListener('click', function () {
+      var r = document.getElementById('h-res');
+      if (!guardados.length) { r.textContent = 'Primero guarda un usuario.'; return; }
+      var g = guardados[guardados.length - 1], intento = document.getElementById('h-intento').value;
+      hashear(intento, g.sal).then(function (h) {
+        r.innerHTML = 'Con la sal guardada (<code>' + g.sal + '</code>) el hash del intento es <code>' + h.slice(0, 16) + '…</code> → ' + (h === g.h ? '<strong class="ok">coincide: sesión iniciada.</strong>' : '<strong class="mal">no coincide: /login?error.</strong>') + ' El servidor nunca necesitó la contraseña original.';
+      });
+    });
+
+    // ===== 4. Quiz =====
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: '¿Qué responde la autenticación?', o: ['¿Qué puedes hacer?', '¿Quién eres?', '¿Cuánto tarda la página?', '¿Qué rol tiene la ruta?'], c: 1, e: 'Autenticación: quién eres. Autorización: qué puedes hacer.' },
+      { p: 'Un vendedor con sesión abre <code>/reportes/ventas</code>. ¿Qué recibe?', o: ['El login', '403: no tiene el rol necesario', 'El reporte', '404'], c: 1, e: 'Hay sesión (no es login), pero la regla exige ROLE_ADMIN.' },
+      { p: '¿Por qué se guarda el hash BCrypt y no la contraseña?', o: ['Porque ocupa menos', 'Porque del hash no se puede obtener la contraseña: si la base de datos se filtra, las contraseñas no quedan expuestas', 'Porque es más rápido', 'Porque MySQL lo exige'], c: 1, e: 'El hash es de un solo sentido; la sal y el costo dificultan los ataques por diccionario.' },
+      { p: '¿Para qué sirve la sal?', o: ['Para cifrar la cookie', 'Para que la misma contraseña produzca hashes distintos en cada usuario', 'Para acelerar el login', 'Para guardar el rol'], c: 1, e: 'Sin sal, dos usuarios con "123456" tendrían el mismo hash.' },
+      { p: 'Pones <code>anyRequest().authenticated()</code> como primera regla. ¿Qué pasa?', o: ['Nada', 'Coincide siempre: cualquiera con sesión entra a todo, incluso a rutas de ADMIN', 'Nadie puede entrar', 'Spring da error al arrancar'], c: 1, e: 'La primera regla que coincide decide; las específicas deben ir antes.' },
+      { p: '¿Por qué ocultar el enlace "Reportes" no basta?', o: ['Sí basta', 'Porque el vendedor puede escribir la URL; la protección está en las reglas de SeguridadConfig', 'Porque Bootstrap lo muestra igual', 'Porque el navegador lo cachea'], c: 1, e: 'Ocultar mejora la experiencia; la regla protege.' },
+      { p: '¿Qué hace el token CSRF?', o: ['Cifra la contraseña', 'Prueba que el POST salió de un formulario de nuestro sitio y no de otra página', 'Guarda la sesión', 'Reemplaza la cookie'], c: 1, e: 'Otra página no conoce el token: su POST se rechaza con 403.' },
+      { p: '¿Quién procesa el <code>POST /login</code>?', o: ['LoginController', 'Un filtro de Spring Security', 'El interceptor', 'Thymeleaf'], c: 1, e: 'Nuestro controlador solo muestra la vista con GET /login.' },
+      { p: '¿Por qué el vendedor de la venta se toma de <code>Principal</code>?', o: ['Por comodidad', 'Porque un dato del formulario se puede falsificar; el usuario de la sesión no', 'Porque JPA lo exige', 'No importa'], c: 1, e: 'Lo que viene del navegador no es confiable.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>

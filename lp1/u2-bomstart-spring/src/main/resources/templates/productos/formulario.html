@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!-- El mismo formulario sirve para registrar (id vacío) y para editar (id con valor) -->
+<head th:replace="~{fragments/layout :: head(${producto.id == null ? 'Nuevo producto' : 'Editar producto'})}">
+  <meta charset="UTF-8">
+  <title>Producto · BomStart</title>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('productos')}"></nav>
+
+<main class="container py-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/productos}" href="listar.html">Productos</a></li>
+      <li class="breadcrumb-item active" aria-current="page" th:text="${producto.id == null} ? 'Nuevo' : 'Editar'">Nuevo</li>
+    </ol>
+  </nav>
+
+  <div class="card shadow-sm mx-auto" style="max-width: 760px">
+    <div class="card-header bg-bom text-white">
+      <h1 class="h4 mb-0">
+        <i class="bi" th:classappend="${producto.id == null} ? 'bi-plus-circle' : 'bi-pencil-square'"></i>
+        <span th:text="${producto.id == null} ? 'Nuevo producto' : 'Editar producto'">Nuevo producto</span>
+      </h1>
+    </div>
+    <div class="card-body">
+      <div th:replace="~{fragments/layout :: alertas}"></div>
+
+      <!--
+        th:object enlaza el formulario con el objeto "producto" del Model.
+        th:field="*{codigo}" genera id="codigo", name="codigo" y value="..." a la vez.
+        Al enviar, Spring hace lo contrario: name="codigo" → producto.setCodigo(...)
+
+        S8: novalidate apaga la validación del navegador para que veas la del SERVIDOR.
+        En producción puedes dejar ambas: la del navegador es cómoda, la del servidor es obligatoria.
+        th:errorclass="is-invalid" pinta el campo en rojo si tiene errores (clase de Bootstrap)
+        y th:errors="*{codigo}" escribe el mensaje que puso Bean Validation o el servicio.
+      -->
+      <form th:action="@{/productos/guardar}" th:object="${producto}" method="post" action="#" novalidate>
+        <div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}" role="alert">
+          <i class="bi bi-exclamation-octagon"></i> Revisa los campos marcados en rojo.
+        </div>
+        <input type="hidden" th:field="*{id}">
+
+        <div class="row g-3">
+          <div class="col-12 col-sm-4">
+            <label for="codigo" class="form-label">Código</label>
+            <input type="text" class="form-control text-uppercase" th:field="*{codigo}" th:errorclass="is-invalid"
+                   required maxlength="7" placeholder="ABR-001" pattern="[A-Za-z]{3}-[0-9]{3}"
+                   title="Tres letras, guion y tres números. Ejemplo: ABR-001">
+            <div class="invalid-feedback" th:errors="*{codigo}">El código es obligatorio.</div>
+          </div>
+          <div class="col-12 col-sm-8">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" required maxlength="60">
+            <div class="invalid-feedback" th:errors="*{nombre}">El nombre es obligatorio.</div>
+          </div>
+          <!-- S9: el select envía categoria.id; Spring crea producto.categoria con ese id -->
+          <div class="col-12">
+            <label for="categoria" class="form-label">Categoría</label>
+            <select id="categoria" name="categoria.id" class="form-select"
+                    th:classappend="${#fields.hasErrors('categoria')} ? 'is-invalid'">
+              <option value="">Elige una categoría…</option>
+              <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                      th:selected="${producto.categoria != null and producto.categoria.id == c.id}">Abarrotes</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{categoria}">Elige una categoría.</div>
+            <div class="form-text"><a th:href="@{/categorias/nueva}" href="#">¿No está la categoría? Regístrala aquí.</a></div>
+          </div>
+          <div class="col-12">
+            <label for="descripcion" class="form-label">Descripción <span class="text-secondary">(opcional)</span></label>
+            <textarea class="form-control" th:field="*{descripcion}" th:errorclass="is-invalid" rows="2" maxlength="150"></textarea>
+            <div class="invalid-feedback" th:errors="*{descripcion}">Máximo 150 caracteres.</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <label for="precio" class="form-label">Precio (S/)</label>
+            <input type="number" class="form-control" th:field="*{precio}" th:errorclass="is-invalid" required min="0.10" step="0.01">
+            <div class="invalid-feedback" th:errors="*{precio}">El precio es obligatorio.</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <label for="stock" class="form-label">Stock</label>
+            <input type="number" class="form-control" th:field="*{stock}" th:errorclass="is-invalid" required min="0" step="1">
+            <div class="invalid-feedback" th:errors="*{stock}">El stock es obligatorio.</div>
+          </div>
+          <div class="col-12 col-md-4 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <!-- Para un checkbox, th:field agrega un campo oculto "_activo": si no se marca, llega false -->
+              <input class="form-check-input" type="checkbox" role="switch" th:field="*{activo}">
+              <label class="form-check-label" th:for="${#ids.prev('activo')}" for="activo1">Activo</label>
+            </div>
+          </div>
+        </div>
+
+        <p class="small text-secondary mt-3 mb-0" th:if="${producto.id != null}">
+          Registrado el <span th:text="${#temporals.format(producto.creado, 'dd/MM/yyyy')}">01/03/2027</span>.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+          <a th:href="@{/productos}" href="listar.html" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save"></i> <span th:text="${producto.id == null} ? 'Registrar' : 'Guardar cambios'">Registrar</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

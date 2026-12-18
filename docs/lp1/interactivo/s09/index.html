@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S9 · Objetos relacionados · LP1 BomStart</title>
+  <meta name="description" content="Tablas y objetos relacionados, JOIN con alias, selección en el formulario y reglas de asociación entre Producto y Categoría.">
+  <link rel="stylesheet" href="../assets/lp1.css">
+  <style>
+    .tablas { display: grid; gap: 1rem; }
+    @media (min-width: 860px) { .tablas { grid-template-columns: 1fr 1.6fr; } }
+    .tabla-lab tr.marcada td { background: var(--marca-suave); }
+    .tabla-lab tr.fk td.fk { color: var(--acento); font-weight: 700; }
+    .tabla-lab tbody tr { cursor: pointer; transition: background .2s; }
+    .tabla-lab td.fk { font-family: var(--mono); }
+    .grafo { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; font: .85rem var(--mono); margin-top: .6rem; }
+    .grafo .nodo { border: 2px solid var(--marca); border-radius: 10px; padding: .45rem .7rem; background: var(--superficie); }
+    .grafo .nodo.vacio { border-style: dashed; opacity: .75; }
+    .grafo .flecha { color: var(--suave); }
+    .accion { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--borde); }
+    .accion span { flex: 1 1 240px; }
+  </style>
+</head>
+<body>
+  <a class="saltar" href="#principal">Saltar al contenido</a>
+  <header class="barra">
+    <div class="contenedor">
+      <a class="marca" href="../index.html">LP1 · <span>BomStart</span></a>
+      <nav class="nav-sesiones" data-nav-sesiones aria-label="Sesiones"></nav>
+      <a class="boton chico" data-enlace="guia" href="#">📘 Guía</a>
+      <button class="boton chico" type="button" data-accion="tema" aria-pressed="false">🌙 Oscuro</button>
+    </div>
+  </header>
+
+  <main id="principal" class="contenedor">
+    <div class="portada">
+      <span class="etiqueta">Unidad 2 · Sesión 9</span>
+      <h1>Gestión de objetos relacionados en aplicaciones MVC</h1>
+      <p>Un producto pertenece a una categoría. Mira esa relación como tablas con llave foránea y como objetos en Java, elígela en un formulario y comprueba qué reglas la protegen.</p>
+      <div class="acciones">
+        <a class="boton primario" data-enlace="guia" href="#">Abrir la guía de la sesión</a>
+        <a class="boton" href="#tablas">Tablas y objetos</a>
+        <a class="boton" href="#quiz">Mini-quiz</a>
+      </div>
+    </div>
+
+    <section id="tablas" aria-labelledby="t-tablas">
+      <h2 id="t-tablas">1. Laboratorio: de la llave foránea al objeto</h2>
+      <p class="bajada">Toca un producto para ver a qué categoría apunta su <code>categoria_id</code>; toca una categoría para ver sus productos (lo que hace el enlace <code>/productos?categoria=id</code>).</p>
+      <div class="tarjeta">
+        <div class="tablas">
+          <div class="tabla-desliza"><strong>categorias</strong><table class="tabla-lab" id="t-cat"></table></div>
+          <div class="tabla-desliza"><strong>productos</strong><table class="tabla-lab" id="t-prod"></table></div>
+        </div>
+        <div class="rejilla dos" style="margin-top:.8rem">
+          <div><strong>SQL</strong><pre class="codigo" id="t-sql"></pre></div>
+          <div><strong>Java</strong><pre class="codigo" id="t-java"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="alias" aria-labelledby="t-alias">
+      <h2 id="t-alias">2. Laboratorio: el JOIN y los alias</h2>
+      <p class="bajada">Las dos tablas tienen columnas <code>id</code> y <code>nombre</code>. Mira qué lee el <code>RowMapper</code> con y sin alias.</p>
+      <div class="tarjeta">
+        <div class="interruptor-chips chips" role="group" aria-label="Alias">
+          <button type="button" data-alias="no" aria-pressed="true">Sin alias</button>
+          <button type="button" data-alias="si" aria-pressed="false">Con alias</button>
+        </div>
+        <div class="rejilla dos" style="margin-top:.8rem">
+          <pre class="codigo" id="a-sql"></pre>
+          <div class="tabla-desliza"><table class="tabla-lab" id="a-res"></table></div>
+        </div>
+        <p class="nota" id="a-nota" style="margin-bottom:0"></p>
+      </div>
+    </section>
+
+    <section id="select" aria-labelledby="t-select">
+      <h2 id="t-select">3. Laboratorio: del select al objeto Categoria</h2>
+      <p class="bajada">Elige la categoría en el formulario. Mira qué viaja en la petición, qué arma Spring y qué hace el servicio.</p>
+      <div class="rejilla dos">
+        <div class="tarjeta">
+          <label class="campo"><span>Categoría</span>
+            <select id="s-sel"></select>
+          </label>
+          <pre class="codigo" id="s-html"></pre>
+        </div>
+        <div class="tarjeta">
+          <strong>1. Cuerpo de la petición</strong><pre class="codigo" id="s-body"></pre>
+          <strong>2. Lo que arma Spring (binding)</strong><div class="grafo" id="s-bind"></div>
+          <strong style="display:block;margin-top:.6rem">3. Lo que deja el servicio</strong><div class="grafo" id="s-srv"></div>
+          <p class="pista" id="s-msg" style="margin-bottom:0"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reglas" aria-labelledby="t-reglas">
+      <h2 id="t-reglas">4. Simulador: reglas de asociación</h2>
+      <p class="bajada">Intenta romper la relación. Los datos cambian de verdad en este simulador: elimina primero los productos de una categoría y luego la categoría.</p>
+      <div class="tarjeta">
+        <div id="r-acciones"></div>
+        <div id="r-msg" class="nota" aria-live="polite" style="margin-bottom:0">Elige una acción.</div>
+      </div>
+    </section>
+
+    <section id="quiz" aria-labelledby="t-quiz">
+      <h2 id="t-quiz">5. Mini-quiz</h2>
+      <div class="tarjeta" id="quiz-caja"></div>
+    </section>
+
+    <footer class="pie">LP1 · Lenguaje de Programación I · UPeU · Proyecto Integrador Ciclo 3 · BomStart</footer>
+  </main>
+
+  <script src="../assets/lp1.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var N = 9, el = LP1.el, R = LP1.resaltar, E = LP1.escapar;
+    LP1.iniciarPagina({ sesion: N });
+
+    var CATS = [{ id: 1, nombre: 'Abarrotes' }, { id: 2, nombre: 'Bebidas' }, { id: 3, nombre: 'Lácteos' }, { id: 4, nombre: 'Limpieza' }, { id: 5, nombre: 'Snacks' }];
+    var PRODS = [
+      { id: 1, codigo: 'ABR-001', nombre: 'Arroz superior 5 kg', categoria_id: 1 }, { id: 2, codigo: 'ABR-002', nombre: 'Azúcar rubia 1 kg', categoria_id: 1 },
+      { id: 3, codigo: 'ABR-003', nombre: 'Aceite vegetal 1 L', categoria_id: 1 }, { id: 4, codigo: 'BEB-001', nombre: 'Agua mineral 625 ml', categoria_id: 2 },
+      { id: 6, codigo: 'LAC-001', nombre: 'Leche evaporada 400 g', categoria_id: 3 }, { id: 7, codigo: 'LAC-002', nombre: 'Yogur de fresa 1 L', categoria_id: 3 },
+      { id: 8, codigo: 'LIM-001', nombre: 'Detergente 900 g', categoria_id: 4 }
+    ];
+    function cat(id) { return CATS.filter(function (c) { return c.id === id; })[0]; }
+
+    // ================= 1. Tablas y objetos =================
+    var tCat = document.getElementById('t-cat'), tProd = document.getElementById('t-prod');
+    function pintarTablas() {
+      tCat.innerHTML = '<thead><tr><th>id</th><th>nombre</th></tr></thead>';
+      var b1 = el('tbody');
+      CATS.forEach(function (c) { var tr = el('tr', { tabindex: '0', 'data-c': c.id, html: '<td>' + c.id + '</td><td>' + E(c.nombre) + '</td>' }); tr.addEventListener('click', function () { elegirCat(c); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') elegirCat(c); }); b1.append(tr); });
+      tCat.append(b1);
+      tProd.innerHTML = '<thead><tr><th>id</th><th>codigo</th><th>nombre</th><th>categoria_id</th></tr></thead>';
+      var b2 = el('tbody');
+      PRODS.forEach(function (p) { var tr = el('tr', { tabindex: '0', 'data-p': p.id, html: '<td>' + p.id + '</td><td>' + p.codigo + '</td><td>' + E(p.nombre) + '</td><td class="fk">' + p.categoria_id + '</td>' }); tr.addEventListener('click', function () { elegirProd(p); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') elegirProd(p); }); b2.append(tr); });
+      tProd.append(b2);
+    }
+    function limpiarMarcas() { document.querySelectorAll('#tablas tr').forEach(function (t) { t.classList.remove('marcada', 'fk'); }); }
+    function elegirProd(p) {
+      limpiarMarcas();
+      tProd.querySelector('[data-p="' + p.id + '"]').classList.add('marcada', 'fk');
+      var c = cat(p.categoria_id); tCat.querySelector('[data-c="' + c.id + '"]').classList.add('marcada');
+      document.getElementById('t-sql').innerHTML = R('SELECT p.nombre, c.nombre AS categoria_nombre\n  FROM productos p\n  JOIN categorias c ON c.id = p.categoria_id\n WHERE p.id = ' + p.id + ';\n\n-- ' + p.nombre + ' | ' + c.nombre, 'js');
+      document.getElementById('t-java').innerHTML = R('Producto p = servicio.buscar(' + p.id + 'L);\np.getCategoria().getNombre();   // "' + c.nombre + '"\n\n// En Thymeleaf:\n// th:text="${p.categoria.nombre}"', 'js');
+    }
+    function elegirCat(c) {
+      limpiarMarcas();
+      tCat.querySelector('[data-c="' + c.id + '"]').classList.add('marcada');
+      var suyos = PRODS.filter(function (p) { return p.categoria_id === c.id; });
+      suyos.forEach(function (p) { tProd.querySelector('[data-p="' + p.id + '"]').classList.add('marcada', 'fk'); });
+      document.getElementById('t-sql').innerHTML = R('SELECT ... FROM productos p\n  JOIN categorias c ON c.id = p.categoria_id\n WHERE p.categoria_id = ' + c.id + '\n ORDER BY p.nombre;\n\n-- ' + suyos.length + (suyos.length === 1 ? ' fila' : ' filas'), 'js');
+      document.getElementById('t-java').innerHTML = R('// GET /productos?categoria=' + c.id + '\nservicio.listarPorCategoria(' + c.id + 'L);\n// JPA: findByCategoriaIdOrderByNombre(' + c.id + ')\n\n// → ' + (suyos.length ? suyos.map(function (p) { return p.codigo; }).join(', ') : 'lista vacía'), 'js');
+    }
+    pintarTablas(); elegirProd(PRODS[3]);
+
+    // ================= 2. Alias =================
+    var alias = 'no';
+    function pintarAlias() {
+      var con = alias === 'si';
+      document.getElementById('a-sql').innerHTML = R('SELECT p.id, p.codigo, p.nombre,\n       c.id' + (con ? ' AS categoria_id' : '') + ', c.nombre' + (con ? ' AS categoria_nombre' : '') + '\n  FROM productos p\n  JOIN categorias c ON c.id = p.categoria_id\n\n// RowMapper\np.setNombre(fila.getString("nombre"));\nc.setNombre(fila.getString("' + (con ? 'categoria_nombre' : 'nombre') + '"));', 'js');
+      var filas = PRODS.slice(0, 3);
+      var res = document.getElementById('a-res');
+      res.innerHTML = '<tr><th>producto</th><th>categoría</th></tr>' + filas.map(function (p) {
+        var c = cat(p.categoria_id);
+        return '<tr class="aparecer"><td>' + E(p.nombre) + '</td><td class="' + (con ? 'ok' : 'mal') + '">' + E(con ? c.nombre : p.nombre) + (con ? '' : ' ✖') + '</td></tr>';
+      }).join('');
+      document.getElementById('a-nota').innerHTML = con ? '<strong class="ok">Correcto.</strong> Cada columna tiene un nombre único en el resultado, y el RowMapper lee la que corresponde.' : '<strong class="mal">Problema:</strong> el resultado tiene dos columnas llamadas <code>nombre</code>. <code>getString("nombre")</code> devuelve la primera que encuentra, así que la "categoría" sale con el nombre del producto (el resultado exacto depende del controlador de la base de datos). Con alias, el problema desaparece.';
+    }
+    document.querySelectorAll('[data-alias]').forEach(function (b) { b.addEventListener('click', function () { alias = b.dataset.alias; document.querySelectorAll('[data-alias]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); pintarAlias(); }); });
+    pintarAlias();
+
+    // ================= 3. Select =================
+    var sel = document.getElementById('s-sel');
+    function llenarSelect() {
+      sel.innerHTML = '<option value="">Elige una categoría…</option>' + CATS.map(function (c) { return '<option value="' + c.id + '">' + E(c.nombre) + '</option>'; }).join('') + '<option value="99">(id 99: alguien manipuló el HTML)</option>';
+    }
+    function pintarSelect() {
+      var v = sel.value;
+      document.getElementById('s-html').innerHTML = R('<select name="categoria.id">\n  <option value="">Elige una categoría…</option>\n' + CATS.map(function (c) { return '  <option value="' + c.id + '"' + (String(c.id) === v ? ' selected' : '') + '>' + c.nombre + '</option>'; }).join('\n') + '\n</select>', 'html');
+      document.getElementById('s-body').innerHTML = R('codigo=ABR-009&nombre=Fideos&precio=3.80&stock=25\n&categoria.id=' + v, 'js');
+      document.getElementById('s-bind').innerHTML = '<span class="nodo">Producto</span><span class="flecha">.categoria →</span><span class="nodo vacio">Categoria { id: ' + (v || 'null') + ', nombre: null }</span>';
+      var srv = document.getElementById('s-srv'), msg = document.getElementById('s-msg');
+      if (!v) { srv.innerHTML = '<span class="nodo mal">✖ ReglaNegocioException("categoria", "Elige una categoría.")</span>'; msg.textContent = 'El id llegó vacío: el error se muestra junto al select.'; }
+      else if (!cat(+v)) { srv.innerHTML = '<span class="nodo mal">✖ "La categoría elegida ya no existe."</span>'; msg.textContent = 'categoriaDao.buscarPorId(99) devolvió vacío: el servicio no confía en lo que manda el navegador.'; }
+      else { srv.innerHTML = '<span class="nodo">Producto</span><span class="flecha">.categoria →</span><span class="nodo">Categoria { id: ' + v + ', nombre: "' + E(cat(+v).nombre) + '" }</span>'; msg.textContent = 'El servicio reemplazó la categoría "vacía" por la completa, leída del DAO.'; }
+    }
+    sel.addEventListener('change', pintarSelect); llenarSelect(); sel.value = '2'; pintarSelect();
+
+    // ================= 4. Reglas =================
+    var rMsg = document.getElementById('r-msg'), rAcc = document.getElementById('r-acciones');
+    function contar(id) { return PRODS.filter(function (p) { return p.categoria_id === id; }).length; }
+    function pintarAcciones() {
+      rAcc.innerHTML = '';
+      CATS.forEach(function (c) {
+        var n = contar(c.id);
+        var fila = el('div', { class: 'accion' }, [el('span', { html: '<strong>' + E(c.nombre) + '</strong> · ' + n + (n === 1 ? ' producto' : ' productos') })]);
+        fila.append(el('button', { class: 'boton chico peligro', type: 'button', texto: 'Eliminar categoría', onclick: function () {
+          if (contar(c.id) > 0) { rMsg.innerHTML = '<strong class="mal">✖ ReglaNegocioException:</strong> No se puede eliminar ' + E(c.nombre) + ': tiene ' + n + (n === 1 ? ' producto' : ' productos') + '. Muévelos a otra categoría primero.<br><small>Si la regla no estuviera en el servicio, la llave foránea igual lo impediría, pero con un error técnico.</small>'; }
+          else { CATS = CATS.filter(function (x) { return x.id !== c.id; }); rMsg.innerHTML = '<strong class="ok">✔ Categoría eliminada:</strong> ' + E(c.nombre) + '. No tenía productos.'; pintarAcciones(); pintarTablas(); llenarSelect(); pintarSelect(); }
+        } }));
+        if (n > 0) fila.append(el('button', { class: 'boton chico', type: 'button', texto: 'Eliminar un producto suyo', onclick: function () {
+          var p = PRODS.filter(function (x) { return x.categoria_id === c.id; })[0];
+          PRODS = PRODS.filter(function (x) { return x !== p; });
+          rMsg.innerHTML = 'Producto eliminado: ' + E(p.nombre) + '. Quedan ' + contar(c.id) + ' en ' + E(c.nombre) + '.'; pintarAcciones(); pintarTablas();
+        } }));
+        rAcc.append(fila);
+      });
+      var nueva = el('div', { class: 'accion' }, [el('span', { html: 'Registrar la categoría <code>bebidas</code> (en minúsculas)' }), el('button', { class: 'boton chico', type: 'button', texto: 'Registrar', onclick: function () {
+        var existe = CATS.some(function (c) { return c.nombre.toLowerCase() === 'bebidas'; });
+        rMsg.innerHTML = existe ? '<strong class="mal">✖</strong> Ya existe la categoría bebidas. <small>(existsByNombreIgnoreCase / LOWER(nombre) = LOWER(?))</small>' : '<strong class="ok">✔</strong> Como Bebidas ya no existe, el nombre está libre.';
+      } })]);
+      rAcc.append(nueva);
+    }
+    pintarAcciones();
+
+    // ================= 5. Quiz =================
+    LP1.quiz(document.getElementById('quiz-caja'), [
+      { p: 'En la relación Producto–Categoría, ¿dónde va la llave foránea?', o: ['En categorias, una columna producto_id', 'En productos, la columna categoria_id', 'En una tercera tabla', 'En ninguna'], c: 1, e: 'El lado "muchos" (productos) guarda el id del lado "uno".' },
+      { p: '¿Qué anotación declara que muchos productos pertenecen a una categoría?', o: ['<code>@OneToMany</code>', '<code>@ManyToOne</code>', '<code>@ManyToMany</code>', '<code>@OneToOne</code>'], c: 1, e: '@ManyToOne en Producto, con @JoinColumn(name = "categoria_id").' },
+      { p: '¿Qué envía el select del formulario?', o: ['El objeto Categoria completo', 'El nombre de la categoría', 'El id, como <code>categoria.id=2</code>', 'Nada'], c: 2, e: 'Spring arma producto.categoria con ese id y el servicio carga la categoría completa.' },
+      { p: '¿Para qué sirven los alias <code>c.nombre AS categoria_nombre</code> en el JOIN?', o: ['Para que la consulta sea más rápida', 'Para que no choquen columnas con el mismo nombre de las dos tablas', 'Son obligatorios en MySQL', 'Para ordenar'], c: 1, e: 'Sin alias, el RowMapper puede leer el nombre del producto como si fuera el de la categoría.' },
+      { p: '¿Qué hace un método con <code>@ModelAttribute("categorias")</code> en el controlador?', o: ['Valida las categorías', 'Se ejecuta antes de cada método del controlador y pone la lista en el Model', 'Guarda categorías', 'Crea la tabla'], c: 1, e: 'Así el select y el filtro tienen las categorías en todas las vistas del controlador.' },
+      { p: '¿Dónde va la regla "no eliminar una categoría con productos"?', o: ['Solo en la llave foránea', 'En el servicio (con la llave foránea como última defensa)', 'En la plantilla', 'En el navegador'], c: 1, e: 'El servicio da un mensaje claro; la llave foránea protege si algo se salta el servicio.' },
+      { p: '¿Por qué el filtro por categoría usa GET?', o: ['Porque es más seguro', 'Porque solo consulta: el filtro queda en la URL y se puede recargar o compartir', 'Porque POST no admite números', 'Por costumbre'], c: 1, e: 'GET para consultar, POST para cambiar datos.' }
+    ], N);
+  })();
+  </script>
+</body>
+</html>
