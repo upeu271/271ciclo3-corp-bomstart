@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshBox Restaurante | ¡Sabor que Hace Historia!</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Estilos principales -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- Audio de fondo -->
+    <audio id="bg-music" loop preload="auto" autoplay>
+        <source src="assets/audio/mickeyscat-african-adventure-background-music-no-copyright-634462.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <!-- Controles Flotantes (Regresar al Menú Principal + Música) -->
+    <div class="floating-controls">
+        <!-- Botón para regresar al menú principal al bajar el scroll -->
+        <a href="#inicio" id="scroll-top-btn" class="scroll-top-btn" aria-label="Regresar al menú principal" title="Regresar al menú principal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+            <span>Menú Principal</span>
+        </a>
+
+        <!-- Botón flotante para silenciar/activar música -->
+        <button id="floating-music-btn" class="floating-music-btn" type="button" aria-label="Silenciar o activar música" title="Silenciar / Activar música de fondo">
+            <span class="music-bars" id="music-bars">
+                <span></span><span></span><span></span><span></span>
+            </span>
+            <span id="floating-music-text">Silenciar Música</span>
+        </button>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Contenedor Principal Estilo Marco -->
+    <div class="page-wrapper">
+
+        <!-- ================= CABECERA Y NAVEGACIÓN ================= -->
+        <header class="site-header" id="inicio">
+            <nav class="navbar container" data-animar="fade-down" data-duracion="700">
+                <a href="#inicio" class="brand-logo">FreshBox</a>
+
+                <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú">
+                    <span></span><span></span><span></span>
+                </button>
+
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#menu-semanal" class="active">Menú Semanal</a></li>
+                    <li><a href="#planes">Planes</a></li>
+                    <li><a href="#mercado">Mercado</a></li>
+                    <li><a href="#recetas">Recetas</a></li>
+                    <li><a href="#nosotros">Nosotros</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                </ul>
+
+                <div class="nav-actions">
+                    <button class="icon-btn" id="search-toggle-btn" aria-label="Buscar plato" title="Buscar en el menú">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
+
+                    <button class="icon-btn music-nav-btn" id="nav-music-btn" aria-label="Controlar música" title="Silenciar / Activar música">
+                        <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <svg id="icon-sound-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+
+                    <button class="cart-btn" id="cart-open-btn" aria-label="Ver pedido">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <span class="cart-count" id="cart-count">0</span>
+                    </button>
+
+                    <a href="#menu-semanal" class="btn-order-nav">ORDENAR AHORA</a>
+                </div>
+            </nav>
+
+            <!-- Barra de búsqueda desplegable -->
+            <div class="search-bar-drawer hidden" id="search-drawer">
+                <div class="container search-drawer-inner">
+                    <input type="text" id="dish-search-input" placeholder="Busca tu plato favorito: Arroz Chaufa, Lomo Saltado, Pollo Broaster, Pizza, Caldo Blanco...">
+                    <button type="button" id="search-close-btn" class="search-close-btn">Cerrar</button>
+                </div>
+            </div>
+
+            <!-- ================= SECCIÓN HERO ================= -->
+            <section class="hero-section">
+                <div class="hero-stage container">
+                    <!-- Íconos flotantes del diseño original -->
+                    <img src="assets/img/hero-burger.png" alt="Hamburguesa artesanal" class="hero-floating-burger" data-animar="zoom-in" data-retraso="250">
+                    <img src="assets/img/hero-tomato.png" alt="Tomate fresco" class="hero-floating-tomato" data-animar="zoom-in" data-retraso="350">
+
+                    <!-- Texto Gigante de Fondo -->
+                    <h1 class="hero-giant-title" aria-label="¡Sabor que hace historia!" data-animar="zoom-out" data-duracion="900">
+                        <span class="hero-line">¡SABOR</span>
+                        <span class="hero-line">QUE HACE</span>
+                        <span class="hero-line">HISTORIA!</span>
+                    </h1>
+
+                    <!-- Imagen central recortada superpuesta al texto -->
+                    <div class="hero-person-wrapper">
+                        <img src="assets/img/hero-person.png" alt="Cliente disfrutando fideos en FreshBox" class="hero-person-img" data-animar="fade-up" data-retraso="150" data-duracion="950">
+                    </div>
+                </div>
+            </section>
+        </header>
+
+        <!-- ================= MENÚ DIARIO SELECCIONADO ================= -->
+        <section class="curated-menu-section" id="menu-semanal">
+            <div class="container">
+                <h2 class="section-heading" data-animar="fade-up">MENÚ DIARIO SELECCIONADO</h2>
+
+                <!-- 6 Tarjetas de Categoría Interactivas (idénticas al diseño) -->
+                <div class="category-grid" role="tablist" aria-label="Categorías de comida">
+                    <button class="category-card" data-category="hamburguesa" role="tab" aria-selected="false" data-animar="fade-up" data-retraso="50">
+                        <div class="category-icon-box">
+                            <img src="assets/img/cat-burger.png" alt="Hamburguesas">
+                        </div>
+                        <span class="category-label">Hamburguesa</span>
+                    </button>
+
+                    <button class="category-card" data-category="pizza" role="tab" aria-selected="false" data-animar="fade-up" data-retraso="100">
+                        <div class="category-icon-box">
+                            <img src="assets/img/cat-pizza.png" alt="Pizzas">
+                        </div>
+                        <span class="category-label">Pizza</span>
+                    </button>
+
+                    <button class="category-card active" data-category="pollo" role="tab" aria-selected="true" data-animar="fade-up" data-retraso="150">
+                        <div class="category-icon-box">
+                            <img src="assets/img/cat-chicken.png" alt="Pollo Crujiente">
+                        </div>
+                        <span class="category-label">Pollo Crujiente</span>
+                    </button>
+
+                    <button class="category-card" data-category="salteados" role="tab" aria-selected="false" data-animar="fade-up" data-retraso="200">
+                        <div class="category-icon-box">
+                            <img src="assets/img/cat-fries.png" alt="Papas y Salteados">
+                        </div>
+                        <span class="category-label">Salteados y Papas</span>
+                    </button>
+
+                    <button class="category-card" data-category="tradicional" role="tab" aria-selected="false" data-animar="fade-up" data-retraso="250">
+                        <div class="category-icon-box">
+                            <img src="assets/img/cat-sandwich.png" alt="Sándwiches y Caldos">
+                        </div>
+                        <span class="category-label">Sándwich y Caldos</span>
+                    </button>
+
+                    <button class="category-card" data-category="arroces" role="tab" aria-selected="false" data-animar="fade-up" data-retraso="300">
+                        <div class="category-icon-box">
+                            <img src="assets/img/cat-pasta.png" alt="Pastas y Arroces">
+                        </div>
+                        <span class="category-label">Pastas y Arroces</span>
+                    </button>
+                </div>
+
+                <!-- 2 Tarjetas Destacadas Principales (idénticas a diseño_pagina.png) -->
+                <div class="featured-banners-grid">
+                    <!-- Tarjeta Izquierda: Arroz Frito / Chaufa -->
+                    <article class="featured-banner banner-brown" data-animar="fade-right" data-retraso="100">
+                        <div class="featured-banner-content">
+                            <h3>ARROZ CHAUFA</h3>
+                            <p>Delicioso arroz frito al wok lleno de sabor, vegetales crujientes y frescura inigualable.</p>
+                            <div class="featured-price-block">
+                                <span class="featured-price">$11.50</span>
+                                <button class="btn-buy btn-buy-gold" data-add-dish="Arroz Chaufa Especial" data-price="11.50">
+                                    COMPRAR AHORA
+                                </button>
+                            </div>
+                        </div>
+                        <div class="featured-banner-img-wrap">
+                            <a href="assets/img/card-fried-rice.png" class="lightbox" data-galeria="galeria-platos" data-titulo="Arroz Chaufa Especial — $11.50" data-descripcion="Arroz frito al wok con vegetales frescos, trozos dorados y especias orientales.">
+                                <img src="assets/img/card-fried-rice.png" alt="Tazón de Arroz Frito Especial">
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta Derecha: Pizza -->
+                    <article class="featured-banner banner-gold" data-animar="fade-left" data-retraso="200">
+                        <div class="featured-banner-content">
+                            <h3>PIZZA</h3>
+                            <p>Deliciosa pizza artesanal a la piedra llena de sabor, queso fundido y frescura única.</p>
+                            <div class="featured-price-block">
+                                <span class="featured-price">$12.50</span>
+                                <button class="btn-buy btn-buy-white" data-add-dish="Pizza Artesanal Suprema" data-price="12.50">
+                                    COMPRAR AHORA
+                                </button>
+                            </div>
+                        </div>
+                        <div class="featured-banner-img-wrap banner-pizza-wrap">
+                            <a href="assets/img/card-pizza.png" class="lightbox" data-galeria="galeria-platos" data-titulo="Pizza Artesanal Suprema — $12.50" data-descripcion="Masa artesanal horneada a la leña con mozzarella fundido, pepperoni y aceitunas negras.">
+                                <img src="assets/img/card-pizza.png" alt="Pizza Artesanal y Sándwich Club">
+                            </a>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Cabecera de filtro de platos locales + catálogo interactivo -->
+                <div class="dishes-catalog-header" data-animar="fade-up">
+                    <div>
+                        <span class="sub-badge">NUESTRA CARTA COMPLETA (CLIC EN LA FOTO PARA AMPLIAR)</span>
+                        <h3 class="catalog-title">Especialidades de la Casa</h3>
+                    </div>
+                    <div class="catalog-filter-pills">
+                        <button class="filter-pill active" data-category="todos">Ver Todos</button>
+                        <button class="filter-pill" data-category="pollo">Pollo Crujiente</button>
+                        <button class="filter-pill" data-category="salteados">Salteados</button>
+                        <button class="filter-pill" data-category="arroces">Arroces y Pastas</button>
+                        <button class="filter-pill" data-category="tradicional">Caldos y Tradición</button>
+                        <button class="filter-pill" data-category="pizza">Pizzas y Burgers</button>
+                    </div>
+                </div>
+
+                <!-- Cuadrícula de Platos (visor nativo y animaciones al hacer scroll) -->
+                <div class="dishes-grid" id="dishes-grid">
+                    <!-- 1. Pollo Broaster -->
+                    <article class="dish-card" data-category="pollo" data-name="Pollo Broaster Crujiente" data-animar="fade-up" data-retraso="50">
+                        <a href="assets/img/pollo_broster.jpg" class="dish-img-container lightbox" data-galeria="galeria-platos" data-titulo="Pollo Broaster Dorado — $10.90" data-descripcion="Piezas de pollo marinadas en especias secretas, empanizado extra crujiente con papas doradas y ensalada fresca.">
+                            <img src="assets/img/pollo_broster.jpg" alt="Pollo Broaster Crujiente">
+                            <span class="dish-tag">Más Pedido</span>
+                            <span class="lightbox-zoom-hint">🔍 Ampliar</span>
+                        </a>
+                        <div class="dish-body">
+                            <div class="dish-meta">
+                                <span class="dish-cat">Pollo Crujiente</span>
+                                <span class="dish-rating">★ 4.9</span>
+                            </div>
+                            <h4>Pollo Broaster Dorado</h4>
+                            <p>Piezas de pollo marinadas en especias secretas, empanizado extra crujiente con papas doradas y ensalada fresca.</p>
+                            <div class="dish-footer">
+                                <span class="dish-price">$10.90</span>
+                                <button class="btn-add-cart" data-add-dish="Pollo Broaster Dorado" data-price="10.90">
+                                    + Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 2. Lomo Saltado -->
+                    <article class="dish-card" data-category="salteados" data-name="Lomo Saltado Tradicional" data-animar="fade-up" data-retraso="120">
+                        <a href="assets/img/saltado.jpg" class="dish-img-container lightbox" data-galeria="galeria-platos" data-titulo="Lomo Saltado al Wok — $13.50" data-descripcion="Trozos jugosos de lomo fino flameados al wok con cebolla roja, tomate, ají amarillo, papas nativas y arroz graneado.">
+                            <img src="assets/img/saltado.jpg" alt="Lomo Saltado Tradicional">
+                            <span class="dish-tag tag-chef">Recomendado</span>
+                            <span class="lightbox-zoom-hint">🔍 Ampliar</span>
+                        </a>
+                        <div class="dish-body">
+                            <div class="dish-meta">
+                                <span class="dish-cat">Salteados y Papas</span>
+                                <span class="dish-rating">★ 5.0</span>
+                            </div>
+                            <h4>Lomo Saltado al Wok</h4>
+                            <p>Trozos jugosos de lomo fino flameados al wok con cebolla roja, tomate, ají amarillo, papas nativas y arroz graneado.</p>
+                            <div class="dish-footer">
+                                <span class="dish-price">$13.50</span>
+                                <button class="btn-add-cart" data-add-dish="Lomo Saltado al Wok" data-price="13.50">
+                                    + Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 3. Arroz Chaufa -->
+                    <article class="dish-card" data-category="arroces" data-name="Arroz Chaufa de la Casa" data-animar="fade-up" data-retraso="190">
+                        <a href="assets/img/arroz-chaufa.jpg" class="dish-img-container lightbox" data-galeria="galeria-platos" data-titulo="Arroz Chaufa de la Casa — $11.50" data-descripcion="Arroz salteado a fuego alto con sillao artesanal, aceite de ajonjolí, tortilla de huevo, cebolla china y carnes selectas.">
+                            <img src="assets/img/arroz-chaufa.jpg" alt="Arroz Chaufa de la Casa">
+                            <span class="dish-tag">Clásico</span>
+                            <span class="lightbox-zoom-hint">🔍 Ampliar</span>
+                        </a>
+                        <div class="dish-body">
+                            <div class="dish-meta">
+                                <span class="dish-cat">Pastas y Arroces</span>
+                                <span class="dish-rating">★ 4.8</span>
+                            </div>
+                            <h4>Arroz Chaufa de la Casa</h4>
+                            <p>Arroz salteado a fuego alto con sillao artesanal, aceite de ajonjolí, tortilla de huevo, cebolla china y carnes selectas.</p>
+                            <div class="dish-footer">
+                                <span class="dish-price">$11.50</span>
+                                <button class="btn-add-cart" data-add-dish="Arroz Chaufa de la Casa" data-price="11.50">
+                                    + Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 4. Caldo Blanco -->
+                    <article class="dish-card" data-category="tradicional" data-name="Caldo Blanco Reconfortante" data-animar="fade-up" data-retraso="240">
+                        <a href="assets/img/caldo-blanco.jpg" class="dish-img-container lightbox" data-galeria="galeria-platos" data-titulo="Caldo Blanco Especial — $9.80" data-descripcion="Concentrado sustancioso cocinado lentamente con presa selecta, yuca suave, papa, garbanzos, apio y hierbas aromáticas.">
+                            <img src="assets/img/caldo-blanco.jpg" alt="Caldo Blanco Reconfortante">
+                            <span class="dish-tag">Tradicional</span>
+                            <span class="lightbox-zoom-hint">🔍 Ampliar</span>
+                        </a>
+                        <div class="dish-body">
+                            <div class="dish-meta">
+                                <span class="dish-cat">Sándwich y Caldos</span>
+                                <span class="dish-rating">★ 4.9</span>
+                            </div>
+                            <h4>Caldo Blanco Especial</h4>
+                            <p>Concentrado sustancioso cocinado lentamente con presa selecta, yuca suave, papa, garbanzos, apio y hierbas aromáticas.</p>
+                            <div class="dish-footer">
+                                <span class="dish-price">$9.80</span>
+                                <button class="btn-add-cart" data-add-dish="Caldo Blanco Especial" data-price="9.80">
+                                    + Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 5. Pata de Res -->
+                    <article class="dish-card" data-category="tradicional" data-name="Pata de Res a la Criolla" data-animar="fade-up" data-retraso="300">
+                        <a href="assets/img/para-res.jpg" class="dish-img-container lightbox" data-galeria="galeria-platos" data-titulo="Pata de Res con Maní — $11.90" data-descripcion="Plato tradicional preparado con cocción lenta, salsa cremosa de maní tostado, ají panca, papas doradas y arroz blanco.">
+                            <img src="assets/img/para-res.jpg" alt="Especialidad Pata de Res">
+                            <span class="dish-tag tag-chef">Receta de Casa</span>
+                            <span class="lightbox-zoom-hint">🔍 Ampliar</span>
+                        </a>
+                        <div class="dish-body">
+                            <div class="dish-meta">
+                                <span class="dish-cat">Sándwich y Caldos</span>
+                                <span class="dish-rating">★ 4.8</span>
+                            </div>
+                            <h4>Pata de Res con Maní</h4>
+                            <p>Plato tradicional preparado con cocción lenta, salsa cremosa de maní tostado, ají panca, papas doradas y arroz blanco.</p>
+                            <div class="dish-footer">
+                                <span class="dish-price">$11.90</span>
+                                <button class="btn-add-cart" data-add-dish="Pata de Res con Maní" data-price="11.90">
+                                    + Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 6. Hamburguesa Doble Piña & Tocino -->
+                    <article class="dish-card" data-category="hamburguesa pizza" data-name="Hamburguesa Doble Grill" data-animar="fade-up" data-retraso="360">
+                        <a href="assets/img/bento-burger.png" class="dish-img-container lightbox" data-galeria="galeria-platos" data-titulo="Burger Doble Brasa & Piña — $12.90" data-descripcion="Doble carne angus a la parrilla, queso cheddar fundido, tocino ahumado crujiente, piña asada y pan brioche artesanal.">
+                            <img src="assets/img/bento-burger.png" alt="Hamburguesa Doble Grill">
+                            <span class="dish-tag">Nuevo</span>
+                            <span class="lightbox-zoom-hint">🔍 Ampliar</span>
+                        </a>
+                        <div class="dish-body">
+                            <div class="dish-meta">
+                                <span class="dish-cat">Hamburguesa</span>
+                                <span class="dish-rating">★ 5.0</span>
+                            </div>
+                            <h4>Burger Doble Brasa &amp; Piña</h4>
+                            <p>Doble carne angus a la parrilla, queso cheddar fundido, tocino ahumado crujiente, piña asada y pan brioche artesanal.</p>
+                            <div class="dish-footer">
+                                <span class="dish-price">$12.90</span>
+                                <button class="btn-add-cart" data-add-dish="Burger Doble Brasa & Piña" data-price="12.90">
+                                    + Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECCIÓN NOSOTROS / EXPERIENCIA (CON VIDEO DE FONDO #1) ================= -->
+        <section class="video-feature-section" id="nosotros">
+            <!-- Video de fondo 1: Horno de leña artesanal -->
+            <video class="section-bg-video" autoplay loop muted playsinline>
+                <source src="assets/video/17177-278954650_medium.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+
+            <div class="container video-feature-container">
+                <div class="split-feature-card" data-animar="zoom-in" data-duracion="850">
+                    <div class="split-feature-text">
+                        <h2>SIÉNTATE, SABOREA O PIDE RÁPIDO: TU COMIDA, TUS REGLAS.</h2>
+                        <p>Visita nuestro restaurante o realiza tu pedido al instante desde nuestra plataforma web: ingredientes siempre frescos, atención rápida y el auténtico fuego artesanal en cada plato.</p>
+                        <div class="split-feature-actions">
+                            <a href="#contacto" class="btn-gold-pill">RESERVAR UNA MESA</a>
+                            <a href="assets/video/17177-278954650_medium.mp4" class="btn-video-lightbox lightbox" data-galeria="videos-restaurante" data-titulo="Nuestro Horno Artesanal a Leña">
+                                ▶ Ver Video del Horno
+                            </a>
+                        </div>
+                    </div>
+                    <div class="split-feature-image">
+                        <a href="assets/img/chef-cooking.png" class="lightbox" data-galeria="galeria-platos" data-titulo="Pasión Culinaria en Cada Plato">
+                            <img src="assets/img/chef-cooking.png" alt="Nuestro chef preparando platos al instante">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECCIÓN BENTO: HISTORIA Y SABOR ================= -->
+        <section class="bento-history-section">
+            <div class="container">
+                <div class="bento-grid">
+                    <!-- Tarjeta Superior Amarilla -->
+                    <article class="bento-card bento-top-gold" data-animar="fade-up">
+                        <div class="bento-top-text">
+                            <h3>SABOR CREADO PARA LOS LIBROS DE HISTORIA</h3>
+                            <p>Combinamos técnicas tradicionales al wok y horno de piedra con insumos locales seleccionados cada mañana.</p>
+                        </div>
+                        <div class="bento-top-img">
+                            <a href="assets/img/bento-platter.png" class="lightbox" data-galeria="galeria-platos" data-titulo="Banquete de Alitas, Burger y Papas Crujientes">
+                                <img src="assets/img/bento-platter.png" alt="Bandeja de alitas, hamburguesa y papas fritas">
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta Inferior Izquierda Verde Oliva Oscuro -->
+                    <article class="bento-card bento-bottom-olive" data-animar="fade-right" data-retraso="100">
+                        <div class="bento-olive-img">
+                            <a href="assets/img/bento-burger.png" class="lightbox" data-galeria="galeria-platos" data-titulo="Sabores Audaces que Definen la Historia">
+                                <img src="assets/img/bento-burger.png" alt="Hamburguesa artesanal doble carne">
+                            </a>
+                        </div>
+                        <div class="bento-olive-text">
+                            <h3>SABORES AUDACES QUE DEFINEN LA HISTORIA</h3>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta Inferior Derecha Terracota -->
+                    <article class="bento-card bento-bottom-rust" data-animar="fade-left" data-retraso="200">
+                        <div class="bento-rust-img">
+                            <a href="assets/img/bento-pizza.png" class="lightbox" data-galeria="galeria-platos" data-titulo="Pizza con Queso Fundido al Horno de Piedra">
+                                <img src="assets/img/bento-pizza.png" alt="Porción de pizza con queso derretido">
+                            </a>
+                        </div>
+                        <div class="bento-rust-text">
+                            <h3>EL GUSTO QUE RESISTE EL PASO DEL TIEMPO</h3>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECCIÓN PLANES Y AHORRO (CON VIDEO DE FONDO #2) ================= -->
+        <section class="savings-video-section" id="planes">
+            <!-- Video de fondo 2: Preparación de pizza con queso -->
+            <video class="section-bg-video" autoplay loop muted playsinline>
+                <source src="assets/video/176-135788455_medium.mp4" type="video/mp4">
+            </video>
+            <div class="video-overlay"></div>
+
+            <div class="container savings-container">
+                <!-- Tarjeta central idéntica al diseño "MORE BITES, MORE SAVINGS!" -->
+                <div class="savings-main-card" data-animar="fade-up">
+                    <div class="savings-left">
+                        <h2>¡MÁS BOCADOS,<br>MÁS AHORRO!</h2>
+
+                        <div class="savings-badges">
+                            <div class="saving-item" data-animar="fade-right" data-retraso="100">
+                                <strong>25% de Descuento</strong>
+                                <span>En tu primer pedido online</span>
+                            </div>
+                            <div class="saving-item" data-animar="fade-right" data-retraso="180">
+                                <strong>Bebidas Happy Hour</strong>
+                                <span>Todos los días 8:00 PM - 10:00 PM</span>
+                            </div>
+                            <div class="saving-item" data-animar="fade-right" data-retraso="260">
+                                <strong>Combos Especiales</strong>
+                                <span>Plato Principal + Bebida + Postre</span>
+                            </div>
+                        </div>
+
+                        <div class="split-feature-actions">
+                            <a href="#menu-semanal" class="btn-gold-pill">ORDENAR AHORA</a>
+                            <a href="assets/video/176-135788455_medium.mp4" class="btn-video-lightbox lightbox" data-galeria="videos-restaurante" data-titulo="Arte Culinario y Queso Recién Rallado">
+                                ▶ Ver Video en Vivo
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="savings-right">
+                        <img src="assets/img/savings-girl.png" alt="Cliente disfrutando papas fritas crujientes">
+                    </div>
+                </div>
+
+                <!-- Tarjetas de Planes Semanales para completar la sección "Planes" -->
+                <div class="plans-cards-grid">
+                    <article class="plan-card" data-animar="flip-up" data-retraso="80">
+                        <span class="plan-badge">Plan Individual</span>
+                        <h3>Almuerzo Ejecutivo</h3>
+                        <p class="plan-price">$45.00 <span>/ semana (5 días)</span></p>
+                        <ul class="plan-features">
+                            <li>✓ 5 platos de fondo a elección (Chaufa, Saltado o Pollo)</li>
+                            <li>✓ Bebida natural del día incluida</li>
+                            <li>✓ Entrega programada sin costo adicional</li>
+                        </ul>
+                        <button class="btn-plan-select" data-add-dish="Plan Semanal Ejecutivo (5 días)" data-price="45.00">Elegir Plan</button>
+                    </article>
+
+                    <article class="plan-card plan-card-featured" data-animar="flip-up" data-retraso="180">
+                        <span class="plan-badge">Más Popular</span>
+                        <h3>Plan Dúo Gourmet</h3>
+                        <p class="plan-price">$79.00 <span>/ semana</span></p>
+                        <ul class="plan-features">
+                            <li>✓ 10 platos variados de toda nuestra carta</li>
+                            <li>✓ 2 Pizzas artesanales o Burgers de regalo</li>
+                            <li>✓ Postre artesanal y prioridad en reservaciones</li>
+                        </ul>
+                        <button class="btn-plan-select" data-add-dish="Plan Dúo Gourmet Semanal" data-price="79.00">Elegir Plan</button>
+                    </article>
+
+                    <article class="plan-card" data-animar="flip-up" data-retraso="280">
+                        <span class="plan-badge">Para Compartir</span>
+                        <h3>Banquete Familiar</h3>
+                        <p class="plan-price">$115.00 <span>/ fin de semana</span></p>
+                        <ul class="plan-features">
+                            <li>✓ 4 Platos criollos + 1 Pizza familiar a la leña</li>
+                            <li>✓ Guarniciones extra y jarra de bebida de 2L</li>
+                            <li>✓ Ideal para reuniones de 4 a 6 personas</li>
+                        </ul>
+                        <button class="btn-plan-select" data-add-dish="Plan Banquete Familiar" data-price="115.00">Elegir Plan</button>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECCIÓN MERCADO Y RECETAS (CON VIDEO DE FONDO #3) ================= -->
+        <section class="market-recipes-section" id="mercado">
+            <div class="container">
+                <div class="section-header-center" data-animar="fade-up">
+                    <span class="sub-badge">DEL RESTAURANTE A TU HOGAR</span>
+                    <h2 class="section-heading">MERCADO ARTESANAL &amp; RECETAS</h2>
+                    <p class="section-subtitle">Lleva nuestros ingredientes secretos a casa o aprende paso a paso cómo preparamos nuestros platos emblemáticos.</p>
+                </div>
+
+                <!-- Productos de Mercado -->
+                <div class="market-grid">
+                    <article class="market-item" data-animar="fade-up" data-retraso="60">
+                        <div class="market-icon">🌶️</div>
+                        <h4>Salsa Criolla &amp; Ají de la Casa</h4>
+                        <p>Frasco artesanal de 350g preparado con ají amarillo seleccionado y hierbas frescas.</p>
+                        <div class="market-bottom">
+                            <span class="market-price">$4.50</span>
+                            <button class="btn-market-add" data-add-dish="Frasco de Ají de la Casa (350g)" data-price="4.50">Agregar</button>
+                        </div>
+                    </article>
+
+                    <article class="market-item" data-animar="fade-up" data-retraso="160">
+                        <div class="market-icon">🥢</div>
+                        <h4>Salsa Oriental Wok Premium</h4>
+                        <p>Mezcla secreta de sillao envejecido, jengibre y ajonjolí tostado para un Chaufa perfecto.</p>
+                        <div class="market-bottom">
+                            <span class="market-price">$5.90</span>
+                            <button class="btn-market-add" data-add-dish="Salsa Oriental Wok Premium" data-price="5.90">Agregar</button>
+                        </div>
+                    </article>
+
+                    <article class="market-item" data-animar="fade-up" data-retraso="260">
+                        <div class="market-icon">🍕</div>
+                        <h4>Kit Masa Madre para Pizza (2 unid.)</h4>
+                        <p>Bolas de masa fermentada por 48 horas listas para estirar y hornear en casa con salsa pomodoro.</p>
+                        <div class="market-bottom">
+                            <span class="market-price">$7.50</span>
+                            <button class="btn-market-add" data-add-dish="Kit Masa Madre para Pizza" data-price="7.50">Agregar</button>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Bloque de Recetas con Video de Fondo #3 (Ambiente velas y copas) -->
+                <div class="recipes-showcase" id="recetas" data-animar="zoom-in">
+                    <video class="recipes-bg-video" autoplay loop muted playsinline>
+                        <source src="assets/video/3152-166336023_medium.mp4" type="video/mp4">
+                    </video>
+                    <div class="recipes-video-overlay"></div>
+
+                    <div class="recipes-content">
+                        <div class="recipes-intro">
+                            <div class="split-feature-actions" style="margin-bottom: 10px;">
+                                <span class="video-live-badge">● Secretos del Chef</span>
+                                <a href="assets/video/3152-166336023_medium.mp4" class="btn-video-lightbox lightbox" data-galeria="videos-restaurante" data-titulo="Ambiente Nocturno y Experiencia en FreshBox">
+                                    ▶ Ver Video del Ambiente
+                                </a>
+                            </div>
+                            <h3>APRENDE NUESTRAS RECETAS PASO A PASO</h3>
+                            <p>Descubre el punto exacto del fuego al wok y la cocción lenta de nuestros caldos tradicionales.</p>
+                        </div>
+
+                        <div class="recipes-cards-row">
+                            <article class="recipe-card" data-animar="fade-up" data-retraso="100">
+                                <a href="assets/img/saltado.jpg" class="lightbox" data-galeria="galeria-platos" data-titulo="Receta: El Secreto del Lomo Saltado Ahumado">
+                                    <img src="assets/img/saltado.jpg" alt="Receta Lomo Saltado">
+                                </a>
+                                <div class="recipe-card-info">
+                                    <span>⏱ 20 min • Dificultad Media</span>
+                                    <h4>El Secreto del Lomo Saltado Ahumado</h4>
+                                    <button class="btn-recipe-view" data-recipe="saltado">Ver Receta</button>
+                                </div>
+                            </article>
+
+                            <article class="recipe-card" data-animar="fade-up" data-retraso="200">
+                                <a href="assets/img/arroz-chaufa.jpg" class="lightbox" data-galeria="galeria-platos" data-titulo="Receta: Arroz Chaufa Graneado al Wok">
+                                    <img src="assets/img/arroz-chaufa.jpg" alt="Receta Arroz Chaufa">
+                                </a>
+                                <div class="recipe-card-info">
+                                    <span>⏱ 15 min • Fácil</span>
+                                    <h4>Arroz Chaufa Graneado al Wok</h4>
+                                    <button class="btn-recipe-view" data-recipe="chaufa">Ver Receta</button>
+                                </div>
+                            </article>
+
+                            <article class="recipe-card" data-animar="fade-up" data-retraso="300">
+                                <a href="assets/img/caldo-blanco.jpg" class="lightbox" data-galeria="galeria-platos" data-titulo="Receta: Caldo Blanco Sustancioso de Casa">
+                                    <img src="assets/img/caldo-blanco.jpg" alt="Receta Caldo Blanco">
+                                </a>
+                                <div class="recipe-card-info">
+                                    <span>⏱ 45 min • Tradicional</span>
+                                    <h4>Caldo Blanco Sustancioso de Casa</h4>
+                                    <button class="btn-recipe-view" data-recipe="caldo">Ver Receta</button>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= BANNER "¿CON HAMBRE? ESTAMOS LISTOS." (IDÉNTICO AL DISEÑO) ================= -->
+        <section class="hungry-cta-banner">
+            <div class="hungry-banner-inner container">
+                <img src="assets/img/footer-nuggets.png" alt="Bocaditos crujientes con salsa" class="hungry-img-left" data-animar="fade-right">
+
+                <div class="hungry-center-text" data-animar="zoom-in">
+                    <h2>¿CON HAMBRE?<br>ESTAMOS LISTOS.</h2>
+                    <p>Reserva una mesa o pide ahora: tu próxima comida favorita te está esperando.</p>
+                    <a href="#contacto" class="btn-white-pill">RESERVAR MESA</a>
+                </div>
+
+                <img src="assets/img/footer-hotdog.png" alt="Hotdog gourmet" class="hungry-img-right" data-animar="fade-left">
+            </div>
+        </section>
+
+        <!-- ================= SECCIÓN CONTACTO Y RESERVACIONES ================= -->
+        <section class="contact-section" id="contacto">
+            <div class="container contact-grid">
+                <div class="contact-info" data-animar="fade-right">
+                    <span class="sub-badge">VISÍTANOS O ESCRÍBENOS</span>
+                    <h2>Reserva tu Mesa o Contáctanos</h2>
+                    <p>Disfruta de una velada inolvidable con música ambiental, platos recién salidos del horno y atención personalizada.</p>
+
+                    <div class="contact-details">
+                        <div class="contact-detail-item">
+                            <strong>📍 Dirección:</strong>
+                            <span>Av. Gastronómica 450, Centro Histórico</span>
+                        </div>
+                        <div class="contact-detail-item">
+                            <strong>⏰ Horario de Atención:</strong>
+                            <span>Lunes a Domingo: 12:00 PM – 11:00 PM</span>
+                        </div>
+                        <div class="contact-detail-item">
+                            <strong>📞 Teléfono y WhatsApp:</strong>
+                            <span>+51 987 654 321</span>
+                        </div>
+                        <div class="contact-detail-item">
+                            <strong>✉️ Correo Electrónico:</strong>
+                            <span>reservas@freshboxrestaurante.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="reservation-form" id="reservation-form" data-animar="fade-left">
+                    <h3>Reservar una Mesa</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="res-name">Nombre completo</label>
+                            <input type="text" id="res-name" required placeholder="Ej. Carlos Mendoza">
+                        </div>
+                        <div class="form-group">
+                            <label for="res-phone">Teléfono</label>
+                            <input type="tel" id="res-phone" required placeholder="Ej. 987 654 321">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="res-date">Fecha</label>
+                            <input type="date" id="res-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="res-guests">Personas</label>
+                            <select id="res-guests" required>
+                                <option value="2 personas">2 Personas</option>
+                                <option value="4 personas" selected>4 Personas</option>
+                                <option value="6 personas">6 Personas</option>
+                                <option value="Mesa Familiar (8+)">Mesa Familiar (8+)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="res-notes">Plato preferido o comentario especial</label>
+                        <textarea id="res-notes" rows="3" placeholder="Ej. Mesa cerca a la terraza, ordenaremos Lomo Saltado y Pizza Artesanal..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit-res">CONFIRMAR RESERVACIÓN</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= PIE DE PÁGINA ================= -->
+        <footer class="site-footer">
+            <div class="container footer-inner">
+                <div class="footer-brand">
+                    <span class="brand-logo">FreshBox</span>
+                    <p>¡Sabor que hace historia! Tradición peruana e internacional preparada al instante.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#menu-semanal">Menú Semanal</a>
+                    <a href="#planes">Planes</a>
+                    <a href="#mercado">Mercado</a>
+                    <a href="#recetas">Recetas</a>
+                    <a href="#nosotros">Nosotros</a>
+                    <a href="#contacto">Contacto</a>
+                </div>
+                <div class="footer-copy">
+                    <p>&copy; 2026 FreshBox Restaurante. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ================= MODAL DE CARRITO / PEDIDO ================= -->
+    <div class="modal-backdrop hidden" id="cart-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Tu Pedido en FreshBox</h3>
+                <button class="modal-close" id="cart-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body" id="cart-items-container">
+                <p class="empty-cart-msg">Aún no has agregado platos a tu pedido.</p>
+            </div>
+            <div class="modal-footer">
+                <div class="cart-total-row">
+                    <span>Total Estimado:</span>
+                    <strong id="cart-total-price">$0.00</strong>
+                </div>
+                <button class="btn-checkout" id="checkout-btn">ENVIAR PEDIDO AHORA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL DE RECETAS ================= -->
+    <div class="modal-backdrop hidden" id="recipe-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="recipe-modal-title">Receta del Chef</h3>
+                <button class="modal-close" id="recipe-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body" id="recipe-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ================= VISOR DE IMÁGENES Y VIDEOS (<dialog> nativo) ================= -->
+    <dialog class="visor" id="visor" aria-labelledby="visor-titulo">
+        <button type="button" class="visor-cerrar" id="visor-cerrar" aria-label="Cerrar">&times;</button>
+        <button type="button" class="visor-nav visor-anterior" id="visor-anterior" aria-label="Anterior">&#8249;</button>
+        <figure class="visor-figura">
+            <div class="visor-medio" id="visor-medio"></div>
+            <figcaption>
+                <strong id="visor-titulo"></strong>
+                <span id="visor-descripcion"></span>
+                <small id="visor-contador"></small>
+            </figcaption>
+        </figure>
+        <button type="button" class="visor-nav visor-siguiente" id="visor-siguiente" aria-label="Siguiente">&#8250;</button>
+    </dialog>
+
+    <!-- Scripts principales -->
+    <script src="js/scripts.js"></script>
+</body>
+</html>
